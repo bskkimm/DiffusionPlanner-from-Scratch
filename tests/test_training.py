@@ -524,3 +524,61 @@ def test_dataset_identity_exposes_content_hashes_for_split_leakage(tmp_path):
     dataset_identity(tmp_path, train, {}, files_out=train_hashes)
     dataset_identity(tmp_path, val, {}, files_out=val_hashes)
     assert train_hashes & val_hashes
+
+
+def test_epoch_losses_weight_neighbor_terms_by_valid_points():
+    from diffusion_planner.training import LossAccumulator
+
+    metrics = LossAccumulator()
+    metrics.add(
+        {
+            "ego_planning_loss": torch.tensor(2.0),
+            "neighbor_prediction_loss": torch.tensor(0.0),
+            "gradient_norm": torch.tensor(1.0),
+        },
+        batch_size=3,
+        valid_neighbors=1,
+    )
+    metrics.add(
+        {
+            "ego_planning_loss": torch.tensor(4.0),
+            "neighbor_prediction_loss": torch.tensor(10.0),
+            "gradient_norm": torch.tensor(3.0),
+        },
+        batch_size=1,
+        valid_neighbors=9,
+    )
+    result = metrics.summary(planning_weight=2.0)
+    assert result["ego_planning_loss"] == 2.5
+    assert result["neighbor_prediction_loss"] == 9
+    assert result["loss"] == 14
+    assert result["gradient_norm"] == 1.5
+
+
+@pytest.mark.parametrize(("valid_counts", "neighbor_loss"), [((1, 3), 4.0), ((0, 0), 0.0)])
+def test_validation_weights_loss_by_valid_neighbor_points(valid_counts, neighbor_loss):
+    from test_model import config, inputs
+
+    from diffusion_planner import DiffusionPlanner
+    from diffusion_planner.training import validate
+
+    cfg = config()
+    model = DiffusionPlanner(cfg)
+    batches = []
+    # The initial prediction is zero. The two poses have normalized squared errors 1 and 5.
+    for batch_size, x, valid in zip((2, 1), (10.0, 50.0), valid_counts, strict=True):
+        pose = torch.tensor([x, 0.0, 1.0, 0.0])
+        ego = pose.expand(batch_size, cfg.future_len, 4)
+        neighbors = pose.expand(batch_size, cfg.predicted_neighbor_num, cfg.future_len, 4)
+        mask = torch.ones(neighbors.shape[:-1], dtype=torch.bool)
+        mask.view(-1)[:valid] = False
+        batches.append((inputs(cfg, batch=batch_size), ego, neighbors, mask))
+
+    result = validate(model, batches, device=torch.device("cpu"), seed=9, planning_weight=3.0)
+    assert result == pytest.approx(
+        {
+            "ego_planning_loss": 7.0 / 3.0,
+            "neighbor_prediction_loss": neighbor_loss,
+            "loss": 7.0 + neighbor_loss,
+        }
+    )

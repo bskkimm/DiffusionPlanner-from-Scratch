@@ -40,3 +40,5 @@ Synthetic tests cannot establish planning performance.
 - `--augment` uses the released default perturbation ranges and Pacifica wheelbase. A seeded synthetic CPU comparison against upstream differed by at most `6.3e-5` in the tested future positions/headings, consistent with solving the quintic system instead of multiplying by a precomputed inverse. GPU parity, additional edge cases and real samples remain unverified.
 
 - `checkpoint_import.py` maps the pinned upstream model names with strict key/shape validation. A reduced randomly initialized upstream model compared against this implementation in training mode with mapped weights and matched inputs produced maximum context error `4.8e-7` and trajectory output error `1.8e-7` on the tested CPU. Released checkpoint files and their provenance have not been verified.
+
+- The released frame transform treats neighbor future `(x, y) == (0, 0)` as missing even when yaw is nonzero. This implementation uses all three raw fields, matching the loss mask and preserving valid origin states. This intentional edge-case deviation avoids discarding labels.

@@ -22,6 +22,7 @@ from diffusion_planner.data import NuPlanDataset, encode_future, normalize_obser
 from diffusion_planner.tracking import Tracker
 from diffusion_planner.training import (
     ExponentialMovingAverage,
+    LossAccumulator,
     dataset_identity,
     estimate_progress,
     load_checkpoint,
@@ -188,13 +189,7 @@ def main(argv=None):
     status = "FAILED"
     try:
         for epoch in range(start, args.epochs):
-            totals = {
-                "loss": 0.0,
-                "ego_planning_loss": 0.0,
-                "neighbor_prediction_loss": 0.0,
-                "gradient_norm": 0.0,
-            }
-            count = 0
+            epoch_losses = LossAccumulator()
             for inputs, ego, neighbors, mask in loader:
                 inputs = {key: value.to(device) for key, value in inputs.items()}
                 ego, neighbors, mask = ego.to(device), neighbors.to(device), mask.to(device)
@@ -213,9 +208,10 @@ def main(argv=None):
                     planning_weight=args.planning_weight,
                 )
                 ema.update(model)
-                for name in totals:
-                    totals[name] += losses[name].item() * ego.size(0)
-                count += ego.size(0)
+                epoch_losses.add(
+                    losses, batch_size=ego.size(0), valid_neighbors=int((~mask).sum().item())
+                )
+            training = epoch_losses.summary(planning_weight=args.planning_weight)
             validation = (
                 validate(
                     model,
@@ -248,7 +244,7 @@ def main(argv=None):
             )
             tracker.log(
                 {
-                    **{name: value / count for name, value in totals.items()},
+                    **training,
                     **(
                         {f"validation_{name}": value for name, value in validation.items()}
                         if validation
@@ -268,7 +264,7 @@ def main(argv=None):
             if validation is not None:
                 print(f"validation_loss={validation['loss']:.6f}", flush=True)
             print(
-                f"epoch {epoch + 1}/{args.epochs} loss={totals['loss'] / count:.6f} "
+                f"epoch {epoch + 1}/{args.epochs} loss={training['loss']:.6f} "
                 f"active_seconds={elapsed:.1f} wall_seconds={wall_elapsed:.1f} "
                 f"remaining_seconds={progress['remaining_seconds']:.1f} "
                 f"finish={progress['finish'].isoformat()} provisional={progress['provisional']}",

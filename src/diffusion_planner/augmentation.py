@@ -91,7 +91,7 @@ def to_ego_frame(
     ego[..., 2] = torch.atan2(
         torch.sin(ego[..., 2] - yaw[:, None]), torch.cos(ego[..., 2] - yaw[:, None])
     )
-    missing = ~neighbors[..., :2].ne(0).any(dim=-1)
+    missing = ~neighbors[..., :3].ne(0).any(dim=-1)
     neighbors[..., :2] = rotate(neighbors[..., :2], translate=True)
     relative = neighbors[..., 2] - yaw[:, None, None]
     neighbors[..., 2] = torch.atan2(relative.sin(), relative.cos())

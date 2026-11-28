@@ -1,4 +1,4 @@
-"""Epoch-boundary checkpoint utilities for training experiments."""
+"""Training steps, epoch metrics, and checkpoint utilities."""
 
 import os
 import random
@@ -129,6 +129,43 @@ def train_step(
     }
 
 
+class LossAccumulator:
+    """Average ego and gradient metrics by sample, and neighbor loss by valid future point."""
+
+    def __init__(self) -> None:
+        self._samples = 0
+        self._ego_loss_sum = 0.0
+        self._valid_neighbor_points = 0
+        self._neighbor_loss_sum = 0.0
+        self._gradient_samples = 0
+        self._gradient_norm_sum = 0.0
+
+    def add(
+        self, losses: dict[str, torch.Tensor], *, batch_size: int, valid_neighbors: int
+    ) -> None:
+        self._samples += batch_size
+        self._ego_loss_sum += losses["ego_planning_loss"].item() * batch_size
+        self._valid_neighbor_points += valid_neighbors
+        self._neighbor_loss_sum += losses["neighbor_prediction_loss"].item() * valid_neighbors
+        if "gradient_norm" in losses:
+            self._gradient_samples += batch_size
+            self._gradient_norm_sum += losses["gradient_norm"].item() * batch_size
+
+    def summary(self, *, planning_weight: float) -> dict[str, float]:
+        if not self._samples:
+            raise ValueError("cannot summarize losses for an empty loader")
+        ego = self._ego_loss_sum / self._samples
+        neighbor = self._neighbor_loss_sum / max(1, self._valid_neighbor_points)
+        result = {
+            "ego_planning_loss": ego,
+            "neighbor_prediction_loss": neighbor,
+            "loss": planning_weight * ego + neighbor,
+        }
+        if self._gradient_samples:
+            result["gradient_norm"] = self._gradient_norm_sum / self._gradient_samples
+        return result
+
+
 def dataset_identity(data_dir, manifest, recipe: dict, *, files_out: set[str] | None = None) -> str:
     """Hash ordered split contents and the resolved recipe before training/resume."""
     import hashlib
@@ -182,8 +219,7 @@ def validate(model, loader, *, device: torch.device, seed: int, planning_weight:
         if device.type == "cuda"
         else []
     )
-    sums = {"ego_planning_loss": 0.0, "neighbor_prediction_loss": 0.0}
-    count = 0
+    metrics = LossAccumulator()
     try:
         with torch.random.fork_rng(devices=devices), torch.no_grad():
             torch.random.default_generator.manual_seed(seed)
@@ -197,15 +233,9 @@ def validate(model, loader, *, device: torch.device, seed: int, planning_weight:
                 losses = model.diffusion_loss(
                     inputs, ego.to(device), neighbors.to(device), mask.to(device)
                 )
-                for name in sums:
-                    sums[name] += losses[name].item() * ego.size(0)
-                count += ego.size(0)
+                metrics.add(
+                    losses, batch_size=ego.size(0), valid_neighbors=int((~mask).sum().item())
+                )
     finally:
         model.train(was_training)
-    if count == 0:
-        raise ValueError("validation loader is empty")
-    result = {name: value / count for name, value in sums.items()}
-    result["loss"] = (
-        planning_weight * result["ego_planning_loss"] + result["neighbor_prediction_loss"]
-    )
-    return result
+    return metrics.summary(planning_weight=planning_weight)

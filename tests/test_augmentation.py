@@ -90,3 +90,19 @@ def test_perturbation_matches_upstream_cpu_fixture():
         ]
     )
     torch.testing.assert_close(actual[0, [0, 5, 19]], expected, rtol=1e-4, atol=1e-4)
+
+
+def test_ego_frame_keeps_neighbor_at_origin_with_nonzero_yaw():
+    from diffusion_planner.augmentation import to_ego_frame
+
+    inputs = {
+        "ego_current_state": torch.tensor([[0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]),
+        "neighbor_agents_past": torch.zeros(1, 1, 1, 11),
+        "static_objects": torch.zeros(1, 1, 10),
+        "lanes": torch.zeros(1, 1, 1, 12),
+        "route_lanes": torch.zeros(1, 1, 1, 12),
+    }
+    ego = torch.zeros(1, 1, 3)
+    neighbor = torch.tensor([[[[0.0, 0.0, 1.0]]]])
+    _, _, actual = to_ego_frame(inputs, ego, neighbor)
+    torch.testing.assert_close(actual, neighbor)
