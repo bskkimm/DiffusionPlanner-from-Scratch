@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="630" viewBox="0 0 1024 630" role="img" aria-labelledby="title description">
+<title id="title">How box overlap creates a lateral correction</title>
+<desc id="description">Two padded boxes overlap along the lateral axis. A downward arrow shows the ego correction away from the upper neighbor. The diagram identifies the time gate and detached headings and neighbor positions.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="630" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">INFERENCE  /  COLLISION GUIDANCE</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">How box overlap creates a lateral correction</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The released-style score measures oriented boxes in meters and backpropagates a smoothed side-to-side signal.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="150" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Vehicle geometry · physical ego frame</text>
+<text x="573" y="150" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Project onto a separating axis</text>
+<rect x="36" y="165" width="505" height="290" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.25"/>
+<line x1="78" y1="177" x2="78" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="116" y1="177" x2="116" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="154" y1="177" x2="154" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="192" y1="177" x2="192" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="230" y1="177" x2="230" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="268" y1="177" x2="268" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="306" y1="177" x2="306" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="344" y1="177" x2="344" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="382" y1="177" x2="382" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="420" y1="177" x2="420" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="458" y1="177" x2="458" y2="437" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="425" x2="527" y2="425" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="387" x2="527" y2="387" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="349" x2="527" y2="349" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="311" x2="527" y2="311" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="273" x2="527" y2="273" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="235" x2="527" y2="235" stroke="#cbd6d3" stroke-width="0.8"/>
+<line x1="50" y1="197" x2="527" y2="197" stroke="#cbd6d3" stroke-width="0.8"/>
+<rect x="198.46" y="178" width="190" height="114" rx="3" fill="#f8e5cf" stroke="#944413" stroke-width="2"/>
+<rect x="176.116" y="286.357" width="234.688" height="125.286" rx="3" fill="#d8eee8" stroke="#00695f" stroke-width="2"/>
+<rect x="198.46" y="286.357" width="190" height="5.643" rx="0" fill="#944413"/>
+<text x="293.46" y="219" fill="#944413" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">neighbor</text>
+<circle cx="293.46" cy="235" r="4" fill="#944413"/>
+<text x="321.46" y="384" fill="#00695f" font-size="18" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">ego</text>
+<circle cx="293.46" cy="349" r="4" fill="#00695f"/>
+<path d="M188 349 L188 389" fill="none" stroke="#00695f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<text x="175" y="382" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="end">−y</text>
+<circle cx="230" cy="349" r="5" fill="#ffffff" stroke="#173641" stroke-width="2"/>
+<line x1="230" y1="349" x2="288.46" y2="349" stroke="#173641" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="225" y="338" fill="#173641" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="end">rear axle</text>
+<text x="261" y="372" fill="#173641" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">1.67 m</text>
+<line x1="96" y1="395" x2="134" y2="395" stroke="#173641" stroke-width="2"/>
+<line x1="96" y1="391" x2="96" y2="399" stroke="#173641" stroke-width="2"/>
+<line x1="134" y1="391" x2="134" y2="399" stroke="#173641" stroke-width="2"/>
+<text x="114" y="422" fill="#173641" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">1 m</text>
+<path d="M467 383 L467 338" fill="none" stroke="#173641" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+<path d="M467 383 L512 383" fill="none" stroke="#173641" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+<text x="464" y="325" fill="#173641" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">+y</text>
+<text x="497" y="406" fill="#173641" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">+x</text>
+<text x="572" y="191" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Parallel, x-facing boxes</text>
+<text x="572" y="223" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Full padded widths</text>
+<text x="572" y="251" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Ego  3.297 m   ·   Neighbor  3.000 m</text>
+<text x="572" y="289" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Lateral center spacing</text>
+<text x="572" y="318" fill="#173641" font-size="21" font-family="DejaVu Sans" font-weight="700" text-anchor="start">3.000 m</text>
+<text x="572" y="354" fill="#173641" font-size="19" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">3 − (3.297 + 3) / 2</text>
+<text x="572" y="387" fill="#944413" font-size="22" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="start">= −0.1485 m</text>
+<text x="572" y="421" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The negative gap marks overlap.</text>
+<text x="572" y="446" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The longitudinal overlap is deeper.</text>
+<rect x="36" y="476" width="952" height="95" rx="8" fill="#153947"/>
+<text x="52" y="502" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Active time</text>
+<text x="52" y="529" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">0.005 &lt; t &lt; 0.1</text>
+<text x="52" y="552" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">e.g. t = 0.05</text>
+<text x="281" y="502" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Physical score</text>
+<text x="281" y="529" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">detach headings</text>
+<text x="281" y="552" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">and neighbor paths</text>
+<text x="510" y="502" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Ego gradient</text>
+<text x="510" y="529" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">keep lateral part</text>
+<text x="510" y="552" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">smooth over 21 times</text>
+<text x="764" y="502" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Solver correction</text>
+<text x="764" y="529" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">identity gradient</text>
+<text x="764" y="552" fill="#ffffff" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">through x-start proxy</text>
+<path d="M242 520 L264 520" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+<path d="M477 520 L499 520" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+<path d="M726 520 L748 520" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+<line x1="36" y1="587" x2="988" y2="587" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="613" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Worked geometry • Ego and neighbor sizes include a 1 m buffer on full length and width. Padded neighbors are excluded.</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="580" viewBox="0 0 1024 580" role="img" aria-labelledby="title description">
+<title id="title">Two paths meet in one condition vector</title>
+<desc id="description">Route geometry is flattened and pooled on one path. A sinusoid encodes diffusion time on another. Both feature vectors meet at a componentwise addition.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="580" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">CONDITIONING  /  NAVIGATION AND NOISE LEVEL</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Two paths meet in one condition vector</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Every participant receives the same per-scene navigation and diffusion-time condition.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="153" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Route geometry</text>
+<text x="560" y="153" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Diffusion time</text>
+<rect x="36" y="168" width="473" height="238" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.25"/>
+<rect x="539" y="168" width="449" height="238" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.25"/>
+<path d="M54 280 L74 278 L95 273 L114 265 L135 253 L154 241" fill="none" stroke="#b5c6c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="54" cy="280" r="3" fill="#54717a"/>
+<circle cx="74" cy="278" r="3" fill="#54717a"/>
+<circle cx="95" cy="273" r="3" fill="#54717a"/>
+<circle cx="114" cy="265" r="3" fill="#54717a"/>
+<circle cx="135" cy="253" r="3" fill="#54717a"/>
+<circle cx="154" cy="241" r="3" fill="#54717a"/>
+<path d="M54 301 L74 299 L95 294 L114 286 L135 274 L154 262" fill="none" stroke="#00695f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="54" cy="301" r="3" fill="#00695f"/>
+<circle cx="74" cy="299" r="3" fill="#00695f"/>
+<circle cx="95" cy="294" r="3" fill="#00695f"/>
+<circle cx="114" cy="286" r="3" fill="#00695f"/>
+<circle cx="135" cy="274" r="3" fill="#00695f"/>
+<circle cx="154" cy="262" r="3" fill="#00695f"/>
+<path d="M54 322 L74 320 L95 315 L114 307 L135 295 L154 283" fill="none" stroke="#b5c6c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="54" cy="322" r="3" fill="#54717a"/>
+<circle cx="74" cy="320" r="3" fill="#54717a"/>
+<circle cx="95" cy="315" r="3" fill="#54717a"/>
+<circle cx="114" cy="307" r="3" fill="#54717a"/>
+<circle cx="135" cy="295" r="3" fill="#54717a"/>
+<circle cx="154" cy="283" r="3" fill="#54717a"/>
+<text x="50" y="200" fill="#00695f" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">25 lanes × 20 points</text>
+<text x="50" y="227" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">First 4 of 12 fields</text>
+<text x="173" y="258" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">500 × 4 geometry</text>
+<text x="173" y="287" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Per-point MLP  →  500 × 64</text>
+<text x="173" y="315" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Point-axis MLP  →   32 × 64</text>
+<text x="50" y="352" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Mixer → mean over 32 tokens → projection</text>
+<rect x="50" y="365" width="161" height="29" rx="7" fill="#d8eee8"/>
+<text x="130.5" y="385" fill="#00695f" font-size="15" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">route ∈ ℝ¹⁹²</text>
+<text x="554" y="201" fill="#225b88" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Time t = 0.5</text>
+<line x1="565" y1="287" x2="737" y2="287" stroke="#cbd6d3" stroke-width="2"/>
+<line x1="565" y1="245" x2="565" y2="329" stroke="#cbd6d3" stroke-width="2"/>
+<path d="M565.00 245.00 L570.73 245.02 L576.47 245.09 L582.20 245.21 L587.93 245.37 L593.67 245.58 L599.40 245.84 L605.13 246.14 L610.87 246.48 L616.60 246.88 L622.33 247.31 L628.07 247.79 L633.80 248.32 L639.53 248.88 L645.27 249.49 L651.00 250.14 L656.73 250.83 L662.47 251.56 L668.20 252.34 L673.93 253.15 L679.67 253.99 L685.40 254.88 L691.13 255.80 L696.87 256.75 L702.60 257.74 L708.33 258.76 L714.07 259.81 L719.80 260.89 L725.53 262.00 L731.27 263.14 L737.00 264.31" fill="none" stroke="#225b88" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M565.00 287.00 L570.73 285.60 L576.47 284.20 L582.20 282.81 L587.93 281.42 L593.67 280.03 L599.40 278.66 L605.13 277.29 L610.87 275.93 L616.60 274.59 L622.33 273.26 L628.07 271.94 L633.80 270.64 L639.53 269.36 L645.27 268.10 L651.00 266.86 L656.73 265.65 L662.47 264.45 L668.20 263.29 L673.93 262.14 L679.67 261.03 L685.40 259.94 L691.13 258.89 L696.87 257.86 L702.60 256.87 L708.33 255.91 L714.07 254.99 L719.80 254.10 L725.53 253.25 L731.27 252.43 L737.00 251.66" fill="none" stroke="#944413" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="651" y1="242" x2="651" y2="287" stroke="#54717a" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="651" cy="250.142" r="4" fill="#225b88"/>
+<circle cx="651" cy="266.864" r="4" fill="#944413"/>
+<text x="558" y="309" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">0</text>
+<text x="652" y="309" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">0.5</text>
+<text x="737" y="309" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">1</text>
+<text x="755" y="252" fill="#225b88" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">cos(0.5) ≈ 0.878</text>
+<text x="755" y="282" fill="#944413" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">sin(0.5) ≈ 0.479</text>
+<text x="554" y="352" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">128 frequency pairs → 256 values → MLP</text>
+<rect x="554" y="365" width="162" height="29" rx="7" fill="#e0edf7"/>
+<text x="635" y="385" fill="#225b88" font-size="15" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">time ∈ ℝ¹⁹²</text>
+<path d="M274 407 V429 H474" fill="none" stroke="#00695f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<path d="M761 407 V429 H520" fill="none" stroke="#225b88" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<circle cx="497" cy="429" r="17" fill="#ffffff" stroke="#173641" stroke-width="2"/>
+<text x="497" y="437" fill="#173641" font-size="25" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">+</text>
+<text x="36" y="477" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Two illustrative embedding channels</text>
+<text x="412" y="478" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">[0.20, −0.30] + [0.40, 0.10] = [0.60, −0.20]</text>
+<text x="36" y="514" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">When every route point is padded, the route encoder returns a zero vector and the time term carries the condition.</text>
+<line x1="36" y1="537" x2="988" y2="537" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="563" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The route branch reads normalized route geometry. Map lanes for scene cross-attention follow a separate encoder.</text>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="586" viewBox="0 0 1024 586" role="img" aria-labelledby="title description">
+<title id="title">What survives a training restart?</title>
+<desc id="description">Two sessions of an epoch timeline surround an atomic checkpoint. A contents ledger and an elapsed-time calculation explain a reproducible restart.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="586" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">EXPERIMENTS  /  EPOCH-BOUNDARY RECOVERY</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">What survives a training restart?</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The practical trainer restores an epoch boundary after checking the data and recipe identity.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="150" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Resume after epoch 6</text>
+<text x="989" y="150" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="end">Worked timeline · 10 planned epochs</text>
+<line x1="96" y1="206" x2="168" y2="206" stroke="#b5c6c7" stroke-width="3"/>
+<circle cx="85" cy="206" r="11" fill="#54717a" stroke="#54717a" stroke-width="2"/>
+<text x="85" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">1</text>
+<line x1="190" y1="206" x2="262" y2="206" stroke="#b5c6c7" stroke-width="3"/>
+<circle cx="179" cy="206" r="11" fill="#54717a" stroke="#54717a" stroke-width="2"/>
+<text x="179" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">2</text>
+<line x1="284" y1="206" x2="356" y2="206" stroke="#b5c6c7" stroke-width="3"/>
+<circle cx="273" cy="206" r="11" fill="#54717a" stroke="#54717a" stroke-width="2"/>
+<text x="273" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">3</text>
+<line x1="378" y1="206" x2="450" y2="206" stroke="#b5c6c7" stroke-width="3"/>
+<circle cx="367" cy="206" r="11" fill="#54717a" stroke="#54717a" stroke-width="2"/>
+<text x="367" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">4</text>
+<line x1="472" y1="206" x2="544" y2="206" stroke="#b5c6c7" stroke-width="3"/>
+<circle cx="461" cy="206" r="11" fill="#54717a" stroke="#54717a" stroke-width="2"/>
+<text x="461" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">5</text>
+<line x1="566" y1="206" x2="638" y2="206" stroke="#00695f" stroke-width="3"/>
+<circle cx="555" cy="206" r="11" fill="#54717a" stroke="#54717a" stroke-width="2"/>
+<text x="555" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">6</text>
+<line x1="660" y1="206" x2="732" y2="206" stroke="#00695f" stroke-width="3"/>
+<circle cx="649" cy="206" r="11" fill="#00695f" stroke="#00695f" stroke-width="2"/>
+<text x="649" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">7</text>
+<line x1="754" y1="206" x2="826" y2="206" stroke="#b5c6c7" stroke-width="3" stroke-dasharray="5 5"/>
+<circle cx="743" cy="206" r="11" fill="#00695f" stroke="#00695f" stroke-width="2"/>
+<text x="743" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">8</text>
+<line x1="848" y1="206" x2="920" y2="206" stroke="#b5c6c7" stroke-width="3" stroke-dasharray="5 5"/>
+<circle cx="837" cy="206" r="11" fill="#faf9f5" stroke="#54717a" stroke-width="2"/>
+<text x="837" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">9</text>
+<circle cx="931" cy="206" r="11" fill="#faf9f5" stroke="#54717a" stroke-width="2"/>
+<text x="931" y="240" fill="#173641" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">10</text>
+<text x="85" y="184" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">earlier session</text>
+<text x="651" y="184" fill="#00695f" font-size="15" font-family="DejaVu Sans" font-weight="700" text-anchor="start">24 s active</text>
+<text x="837" y="184" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">remaining</text>
+<path d="M555 251 V270 H319 V289" fill="none" stroke="#54717a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+<path d="M743 251 V291" fill="none" stroke="#00695f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<rect x="36" y="293" width="535" height="206" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.25"/>
+<text x="51" y="322" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Atomic checkpoint</text>
+<text x="51" y="355" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Weights and optimizer</text>
+<text x="51" y="379" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">model, EMA, AdamW state</text>
+<text x="308" y="355" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Schedule and progress</text>
+<text x="308" y="379" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">scheduler, completed epoch</text>
+<text x="51" y="411" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Random state</text>
+<text x="51" y="435" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Python, NumPy, PyTorch</text>
+<text x="51" y="456" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">and CUDA when present</text>
+<text x="308" y="411" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Recipe and split</text>
+<text x="308" y="435" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">ordered content + recipe</text>
+<text x="308" y="456" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">identity checked on load</text>
+<text x="51" y="484" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Write to a temporary file, flush, then replace latest.pt.</text>
+<rect x="592" y="293" width="396" height="206" rx="9" fill="#e0edf7"/>
+<text x="608" y="322" fill="#225b88" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Estimate at epoch 8</text>
+<text x="608" y="357" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Current session  8 − 6 = 2 epochs</text>
+<text x="608" y="388" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Budget left        10 − 8 = 2 epochs</text>
+<text x="608" y="428" fill="#225b88" font-size="22" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="start">24 s / 2 × 2 = 24 s</text>
+<text x="608" y="459" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Finish = current UTC time + 24 s.</text>
+<text x="608" y="484" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Elapsed time includes checkpointing.</text>
+<text x="36" y="531" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The CLI records a session for each invocation. Its ETA uses this session’s observed pace, including validation when enabled.</text>
+<line x1="36" y1="543" x2="988" y2="543" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="569" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">CPU recovery • Verified at epoch boundaries with a zero-worker loader. The first estimate in each session is provisional.</text>
+</svg>

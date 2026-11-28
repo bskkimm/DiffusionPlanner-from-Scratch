@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="595" viewBox="0 0 1024 595" role="img" aria-labelledby="title description">
+<title id="title">Different masks, different denominators</title>
+<desc id="description">A variance-preserving noise calculation and a masked error grid lead to separate ego and neighbor means and a backward pass.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="595" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">TRAINING  /  X-START OBJECTIVE</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Different masks, different denominators</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The network predicts the clean normalized future. Each grid entry below sums four squared channel errors.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="151" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Noise one future channel</text>
+<text x="510" y="151" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Reduce a toy error grid</text>
+<rect x="36" y="164" width="444" height="272" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.25"/>
+<text x="52" y="194" fill="#00695f" font-size="18" font-family="DejaVu Sans" font-weight="700" text-anchor="start">VP schedule at t = 0.25</text>
+<text x="52" y="228" fill="#173641" font-size="21" font-family="DejaVu Sans" font-weight="700" text-anchor="start">α ≈ 0.724</text>
+<text x="246" y="228" fill="#173641" font-size="21" font-family="DejaVu Sans" font-weight="700" text-anchor="start">σ ≈ 0.690</text>
+<text x="52" y="265" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">x₀ = 0.40</text>
+<text x="246" y="265" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">ε = −0.50</text>
+<text x="52" y="302" fill="#00695f" font-size="19" font-family="DejaVu Sans" font-weight="700" text-anchor="start">xₜ = α x₀ + σ ε ≈ −0.0556</text>
+<line x1="53" y1="322" x2="458" y2="322" stroke="#cbd6d3" stroke-width="2"/>
+<text x="52" y="351" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Index 0 is the observed current state.</text>
+<text x="52" y="379" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Only future states receive VP noise.</text>
+<text x="52" y="408" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The target remains x₀.</text>
+<text x="707" y="197" fill="#3d5962" font-size="15" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">k = 1</text>
+<text x="789" y="197" fill="#3d5962" font-size="15" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">k = 2</text>
+<text x="871" y="197" fill="#3d5962" font-size="15" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">k = 3</text>
+<text x="507" y="241" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">ego</text>
+<rect x="666" y="210" width="82" height="50" rx="3" fill="#f8e5cf" stroke="#ffffff" stroke-width="2"/>
+<text x="707" y="241" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">1</text>
+<rect x="748" y="210" width="82" height="50" rx="3" fill="#f8e5cf" stroke="#ffffff" stroke-width="2"/>
+<text x="789" y="241" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">4</text>
+<rect x="830" y="210" width="82" height="50" rx="3" fill="#f8e5cf" stroke="#ffffff" stroke-width="2"/>
+<text x="871" y="241" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">1</text>
+<text x="507" y="291" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">neighbor 1</text>
+<rect x="666" y="260" width="82" height="50" rx="3" fill="#d8eee8" stroke="#ffffff" stroke-width="2"/>
+<text x="707" y="291" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">4</text>
+<rect x="748" y="260" width="82" height="50" rx="3" fill="url(#masked)" stroke="#ffffff" stroke-width="2"/>
+<text x="789" y="291" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">×</text>
+<rect x="830" y="260" width="82" height="50" rx="3" fill="#d8eee8" stroke="#ffffff" stroke-width="2"/>
+<text x="871" y="291" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">1</text>
+<text x="507" y="341" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">neighbor 2</text>
+<rect x="666" y="310" width="82" height="50" rx="3" fill="url(#masked)" stroke="#ffffff" stroke-width="2"/>
+<text x="707" y="341" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">×</text>
+<rect x="748" y="310" width="82" height="50" rx="3" fill="url(#masked)" stroke="#ffffff" stroke-width="2"/>
+<text x="789" y="341" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">×</text>
+<rect x="830" y="310" width="82" height="50" rx="3" fill="#d8eee8" stroke="#ffffff" stroke-width="2"/>
+<text x="871" y="341" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">4</text>
+<text x="507" y="394" fill="#944413" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Ego  (1 + 4 + 1) / 3 = 2</text>
+<text x="507" y="424" fill="#00695f" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Neighbors  (4 + 1 + 4) / 3 = 3</text>
+<rect x="36" y="458" width="952" height="76" rx="8" fill="#153947"/>
+<text x="52" y="488" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Total at ego weight 2</text>
+<text x="52" y="515" fill="#ffffff" font-size="21" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="start">2 × 2 + 3 = 7</text>
+<path d="M315 496 L354 496" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+<text x="369" y="502" fill="#ffffff" font-size="18" font-family="DejaVu Sans" font-weight="700" text-anchor="start">backward</text>
+<path d="M482 496 L521 496" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+<text x="537" y="502" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">clip gradient norm</text>
+<path d="M733 496 L767 496" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-white)"/>
+<text x="784" y="502" fill="#ffffff" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">AdamW update</text>
+<line x1="36" y1="552" x2="988" y2="552" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="578" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Full horizon • 80 future states. When every neighbor label is padded, the neighbor loss is zero.</text>
+</svg>

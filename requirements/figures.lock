@@ -1,0 +1,10 @@
+# CPython 3.11 / 3.12 on Linux x86-64 (the figure CI runner).
+# Install with --no-deps. Only the TTF files from the two typeface wheels are used.
+--only-binary=:all:
+--require-hashes
+resvg-py==0.5.0 \
+    --hash=sha256:84f2378ecc7a8e38b03429efaefc816daec1b1970114909a6f973393b297c91b
+rinoh-typeface-dejavusans==0.1.0 \
+    --hash=sha256:33969baf201b9249979f4e923e973d48de2bb6e049ffaf0714ddd57d82f647b4
+rinoh-typeface-dejavusansmono==0.1.0 \
+    --hash=sha256:72dcb91a09f1eec0178d4753a127d3c32f3ea4ddea9084a5bdee059dffb75b3e
