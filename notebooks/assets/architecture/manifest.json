@@ -1,0 +1,390 @@
+{
+  "generation": "resvg renders each editable SVG with pinned fonts to a lossless PNG.",
+  "install": "python -m pip install --no-deps -r requirements/figures.lock",
+  "regenerate": "python scripts/build_notebook_figures.py",
+  "check": "python scripts/build_notebook_figures.py --check",
+  "renderer": {
+    "resvg-py": "0.5.0",
+    "resvg": "0.48.1",
+    "width_px": 1200,
+    "format": "lossless PNG, white background",
+    "system_fonts": false,
+    "fonts": [
+      {
+        "file": "DejaVuSans.ttf",
+        "version": "2.37",
+        "package": "rinoh-typeface-dejavusans",
+        "package_version": "0.1.0",
+        "sha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954"
+      },
+      {
+        "file": "DejaVuSans-Bold.ttf",
+        "version": "2.37",
+        "package": "rinoh-typeface-dejavusans",
+        "package_version": "0.1.0",
+        "sha256": "e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724"
+      },
+      {
+        "file": "DejaVuSansMono.ttf",
+        "version": "2.37",
+        "package": "rinoh-typeface-dejavusansmono",
+        "package_version": "0.1.0",
+        "sha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582"
+      }
+    ]
+  },
+  "figures": [
+    {
+      "id": "pipeline",
+      "anchor": "7fb27b941602401d91542211134fc71a",
+      "alt": "An ego-frame scene feeds a context encoder. Route and diffusion time condition the same joint denoiser in the training and sampling paths.",
+      "caption": "During training the future labels supply both a noisy input and a clean target. At inference the solver starts with noise and reuses the scene encoding across steps.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/model/planner.py",
+          "sha256": "92f9728d9de1dadc847dc171b3bbffa0f6b92bd33fd1e3fab32825c91fd86123"
+        },
+        {
+          "path": "src/diffusion_planner/model/dit.py",
+          "sha256": "9d9d2084e19a904a023bba3e44c4fbabb3ade72bcea9f9204b7d4d297dd16f03"
+        },
+        {
+          "path": "src/diffusion_planner/sampling.py",
+          "sha256": "47d99d9ebcef5c06f4ad0f8ee09570b0d1ee9123527427a4565e9a0ad00c4195"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/pipeline.svg",
+        "sha256": "18f2fa95a5b82321a5a731f8d49ca378baa433de98d93c09508999290f725ffd"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/pipeline.png",
+        "sha256": "8201b9d45114df6258752a560b1b2d5bd33c0abd365aa5c95bc5c22b07ad2274",
+        "width": 1200,
+        "height": 725
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "inputs",
+      "anchor": "72eea5119410473aa328ad9291626812",
+      "alt": "An ego-frame grid and a three-row table follow a real label, a padded neighbor and a valid origin through heading encoding and normalization.",
+      "caption": "The raw neighbor triple determines validity. At (10 m, 4 m), a heading of π/2 encodes as (0, 1), and the normalized position becomes (0, 0.20).",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/data.py",
+          "sha256": "f523ff33d2d1adb8c3b04f362a865c5d2eeea63fdb7e715451b8a4abc66f81de"
+        },
+        {
+          "path": "src/diffusion_planner/normalizer.py",
+          "sha256": "d3584681ca215db8a3073dad2381ebc21541d1db9f9f686c33f9f47e2cd59f2a"
+        },
+        {
+          "path": "src/diffusion_planner/model/planner.py",
+          "sha256": "92f9728d9de1dadc847dc171b3bbffa0f6b92bd33fd1e3fab32825c91fd86123"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/inputs.svg",
+        "sha256": "767006198d3a3ae34fb67be1cf7a4d40a7b59463b0363ebf8933b2895e415458"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/inputs.png",
+        "sha256": "49f6c690dabf333de5a5f8907364911baaaba11a5e731da0997211d990907a03",
+        "width": 1200,
+        "height": 654
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "mixer",
+      "anchor": "504fb2a444614c0babb325280ed9130a",
+      "alt": "Three two-column encoder feature grids trace token mixing, channel mixing and the two residual additions.",
+      "caption": "With dropout off and chosen weights, the token branch copies half of normalized row t2 into t0. The channel branch adds half of normalized c0 into c1. Values are rounded to one decimal.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/model/mixer.py",
+          "sha256": "2fcf3cf37ba498082ba3e10315ddc4f6d37c4ed707b0deedde186c3e867776cf"
+        },
+        {
+          "path": "src/diffusion_planner/model/encoder.py",
+          "sha256": "1ea80e6e6cbfeb4cb405083968d149bfe67b0e1b7ac5b661fb2b52878fba9a78"
+        },
+        {
+          "path": "src/diffusion_planner/model/dit.py",
+          "sha256": "9d9d2084e19a904a023bba3e44c4fbabb3ade72bcea9f9204b7d4d297dd16f03"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/mixer.svg",
+        "sha256": "9a6d17e2aea9a82f0d9fdeb9498d8bf69f43de9fb93689915832beb2900961cd"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/mixer.png",
+        "sha256": "b7ecbdcf65a27f6bc75498a60174f135a8eec07eca0a6e4064143dda7c527536",
+        "width": 1200,
+        "height": 654
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "context",
+      "anchor": "28d3efd5258a48a79c179ea5c6759f01",
+      "alt": "A segmented scene-token axis leads to a four-key attention heatmap. The first key remains accessible even when every input token is padded.",
+      "caption": "The encoder retains its original validity mask for callers. Inside fusion it opens key zero for attention. With all four original keys padded, every query can still read this single slot.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/model/encoder.py",
+          "sha256": "1ea80e6e6cbfeb4cb405083968d149bfe67b0e1b7ac5b661fb2b52878fba9a78"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/context.svg",
+        "sha256": "b5e93eceb8475d66b330383424efde4191eb26739f223f6f1354482436d030f4"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/context.png",
+        "sha256": "d085344b7a29ac94d2f62ab780e42370aec018162084538257e9d1e3fe4a3281",
+        "width": 1200,
+        "height": 673
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "dit",
+      "anchor": "1944c39560714e6e80c856f20744a8e5",
+      "alt": "A DiT circuit shows two gated residual joins followed by a direct cross-attention and MLP path, with a one-query attention calculation.",
+      "caption": "At initialization the self-attention and first MLP gates are zero. Cross-attention still reads scene values, and a second MLP writes the block output. The separate final trajectory projection starts at zero.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/model/dit.py",
+          "sha256": "9d9d2084e19a904a023bba3e44c4fbabb3ade72bcea9f9204b7d4d297dd16f03"
+        },
+        {
+          "path": "src/diffusion_planner/model/planner.py",
+          "sha256": "92f9728d9de1dadc847dc171b3bbffa0f6b92bd33fd1e3fab32825c91fd86123"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/dit.svg",
+        "sha256": "8637570dbe071361dc05c6f6afc1fe469f00994c059370706fb810958ea55975"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/dit.png",
+        "sha256": "92343a4ab9f9444178681ed85eb2b8e280ec1327256f9044327f529644893c60",
+        "width": 1200,
+        "height": 684
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "route-time",
+      "anchor": "35ffc1ce1c7b4df9ace1bc936b8b1dc2",
+      "alt": "Route geometry is flattened and pooled on one path. A sinusoid encodes diffusion time on another. Both feature vectors meet at a componentwise addition.",
+      "caption": "Only the first four route features enter the encoder. An empty route contributes zero, so the decoder still receives its diffusion-time embedding.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/model/dit.py",
+          "sha256": "9d9d2084e19a904a023bba3e44c4fbabb3ade72bcea9f9204b7d4d297dd16f03"
+        },
+        {
+          "path": "src/diffusion_planner/config.py",
+          "sha256": "1b8910cd99c43c78299792957e2b1f2004ea08eb6e9a2d7a7967aaf0fed71dde"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/route-time.svg",
+        "sha256": "b876031a0ea0178530fbc087e4cc8084e38aeb31ad3901df3b4c7bc4db682806"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/route-time.png",
+        "sha256": "dfc2f9d0ea309a180628040da89370d577b4705e399f36f8ae21355ecce48178",
+        "width": 1200,
+        "height": 680
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "assembly",
+      "anchor": "81ff116bae5b45f6b6dae177083008cf",
+      "alt": "An expanded time-by-channel grid is flattened per participant, denoised as eleven tokens and unfolded into predicted states.",
+      "caption": "State index 2 and channel y occupy offset 9 of one participant’s 324-vector. The eleven participant tokens interact inside the DiT. The 107 scene tokens supply its separate attention memory.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/model/planner.py",
+          "sha256": "92f9728d9de1dadc847dc171b3bbffa0f6b92bd33fd1e3fab32825c91fd86123"
+        },
+        {
+          "path": "src/diffusion_planner/model/dit.py",
+          "sha256": "9d9d2084e19a904a023bba3e44c4fbabb3ade72bcea9f9204b7d4d297dd16f03"
+        },
+        {
+          "path": "src/diffusion_planner/config.py",
+          "sha256": "1b8910cd99c43c78299792957e2b1f2004ea08eb6e9a2d7a7967aaf0fed71dde"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/assembly.svg",
+        "sha256": "eed4c00d132f3c000df282be3b4202f158c955bbdbee0096d10bf6f93a7272e9"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/assembly.png",
+        "sha256": "eff2216db12ebb94e8bb8d2d0ad809a80a10f2e62d35331f8b79d4201ef15e30",
+        "width": 1200,
+        "height": 659
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "loss",
+      "anchor": "72c31777baf4441b988909d29205560c",
+      "alt": "A variance-preserving noise calculation and a masked error grid lead to separate ego and neighbor means and a backward pass.",
+      "caption": "Each cell holds a sum of four squared channel errors. The toy ego mean is 2 and the valid-neighbor mean is 3. With ego weight 2, the scalar sent to backward is 7.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/diffusion.py",
+          "sha256": "508feb041ded59053ff8544125c1f4f7b65e8d48b16dd41cf867eb737e11605b"
+        },
+        {
+          "path": "src/diffusion_planner/model/planner.py",
+          "sha256": "92f9728d9de1dadc847dc171b3bbffa0f6b92bd33fd1e3fab32825c91fd86123"
+        },
+        {
+          "path": "src/diffusion_planner/training.py",
+          "sha256": "b09a616f33459ed527c786f943f24c217d1fa79dc01574c44c05f35d50c28fa7"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/loss.svg",
+        "sha256": "eb42af9d0615104fb6610b3af5e7e68a5f17d589e160a95da5145a4d53b6e217"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/loss.png",
+        "sha256": "e262a4ff9e1a42a5fb2a89039ba25b7369bfb651628213a2324a02904a24287c",
+        "width": 1200,
+        "height": 698
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "sample",
+      "anchor": "27531e93873647d9a5bf1112f2051a59",
+      "alt": "Four half-log-SNR nodes show first- and second-order solver updates, with a worked extrapolation and a pinned current state.",
+      "caption": "With three updates, only the middle step uses two x-start predictions. The final network call at ε returns the clean estimate, and the supplied current state is restored at every step.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/sampling.py",
+          "sha256": "47d99d9ebcef5c06f4ad0f8ee09570b0d1ee9123527427a4565e9a0ad00c4195"
+        },
+        {
+          "path": "src/diffusion_planner/diffusion.py",
+          "sha256": "508feb041ded59053ff8544125c1f4f7b65e8d48b16dd41cf867eb737e11605b"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/sample.svg",
+        "sha256": "82eb60d3e2f1cf54551f29887702768d9ebdf0b86d123eebc9694bcae023e535"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/sample.png",
+        "sha256": "79a90fb0b31776188a688e17fc50212eb602f476050165a6c128b6a21a8b38ae",
+        "width": 1200,
+        "height": 690
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "guidance",
+      "anchor": "collision-guidance",
+      "alt": "Two padded boxes overlap along the lateral axis. A downward arrow shows the ego correction away from the upper neighbor. The diagram identifies the time gate and detached headings and neighbor positions.",
+      "caption": "For these parallel boxes the signed lateral gap is −0.1485 m. With the neighbor on the left (+y), the active collision score gives the ego a smoothed correction toward −y. The solver scales the normalized score gradient by σ²/α and the chosen guidance strength.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/guidance.py",
+          "sha256": "3039756e201ec6e68e4fdffd72267248661e048c77280f52b54561d96f65338a"
+        },
+        {
+          "path": "src/diffusion_planner/sampling.py",
+          "sha256": "47d99d9ebcef5c06f4ad0f8ee09570b0d1ee9123527427a4565e9a0ad00c4195"
+        },
+        {
+          "path": "src/diffusion_planner/evaluate.py",
+          "sha256": "c40ad16d4dc39ccfaf904c6bd006d5453fed5288045c92f15ed858da62e6014d"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/guidance.svg",
+        "sha256": "74454357a826747432aacadc9ebdaf05ef622e0a914b91faaa00d48e51eb5864"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/guidance.png",
+        "sha256": "a7dc602a0d41ef516b5c5a20444b2e1249cc3c51d3a61fafe4eaec68e5350528",
+        "width": 1200,
+        "height": 739
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "metrics",
+      "anchor": "94ae71b6e24e4355a139fb9fe2e09b64",
+      "alt": "A metric-space plot joins four predictions to their targets, highlights the two valid errors and marks the last eligible time.",
+      "caption": "Steps 1 and 3 are marked valid. The other two target coordinates are fixture placeholders. The valid errors give ADE of 2 m and FDE of 3 m. The evaluator uses all 80 labels for standard full-horizon ego evaluation.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/metrics.py",
+          "sha256": "03381022433881799562d7cde13eb34fc562f1305dd81d59c36ad19c371ae124"
+        },
+        {
+          "path": "src/diffusion_planner/evaluate.py",
+          "sha256": "c40ad16d4dc39ccfaf904c6bd006d5453fed5288045c92f15ed858da62e6014d"
+        },
+        {
+          "path": "src/diffusion_planner/normalizer.py",
+          "sha256": "d3584681ca215db8a3073dad2381ebc21541d1db9f9f686c33f9f47e2cd59f2a"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/metrics.svg",
+        "sha256": "caac20d24ba7a7835b98ba29cf2a011f697f6aad38c133cdded84b2335a0dabf"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/metrics.png",
+        "sha256": "3f68bee04c63cdf7217c7fcebd93599b3c60069971de56ce0be9ea4fd19c8735",
+        "width": 1200,
+        "height": 651
+      },
+      "mime_type": "image/png"
+    },
+    {
+      "id": "recovery",
+      "anchor": "epoch-recovery",
+      "alt": "Two sessions of an epoch timeline surround an atomic checkpoint. A contents ledger and an elapsed-time calculation explain a reproducible restart.",
+      "caption": "A session restarting after epoch 6 reaches epoch 8 in 24 seconds. With ten epochs scheduled, two remain and the estimated time left is 24 seconds.",
+      "sources": [
+        {
+          "path": "src/diffusion_planner/train.py",
+          "sha256": "f5833f04d754f806e3a43f1d11fa745cf5fa1f574fda58e974effb4f9166f622"
+        },
+        {
+          "path": "src/diffusion_planner/training.py",
+          "sha256": "b09a616f33459ed527c786f943f24c217d1fa79dc01574c44c05f35d50c28fa7"
+        },
+        {
+          "path": "src/diffusion_planner/tracking.py",
+          "sha256": "597eb1b1108bb18b62b8b9dc515dafaf1fdd3da92d09c333cffb74101d92188b"
+        }
+      ],
+      "svg": {
+        "path": "notebooks/assets/architecture/recovery.svg",
+        "sha256": "d2817d8fdc127e867e5b8554488e9f1ce316cc22e36b81278c6935114d102435"
+      },
+      "png": {
+        "path": "notebooks/assets/architecture/recovery.png",
+        "sha256": "8e9810d048aff6b5dcf2c95c6d7b05f528f86106af0423aee25959a34c2a375a",
+        "width": 1200,
+        "height": 687
+      },
+      "mime_type": "image/png"
+    }
+  ]
+}

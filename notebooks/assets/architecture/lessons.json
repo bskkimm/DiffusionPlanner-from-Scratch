@@ -1,0 +1,129 @@
+[
+  {
+    "id": "pipeline",
+    "anchor": "7fb27b941602401d91542211134fc71a",
+    "alt": "An ego-frame scene feeds a context encoder. Route and diffusion time condition the same joint denoiser in the training and sampling paths.",
+    "caption": "During training the future labels supply both a noisy input and a clean target. At inference the solver starts with noise and reuses the scene encoding across steps.",
+    "sources": [
+      "src/diffusion_planner/model/planner.py",
+      "src/diffusion_planner/model/dit.py",
+      "src/diffusion_planner/sampling.py"
+    ]
+  },
+  {
+    "id": "inputs",
+    "anchor": "72eea5119410473aa328ad9291626812",
+    "alt": "An ego-frame grid and a three-row table follow a real label, a padded neighbor and a valid origin through heading encoding and normalization.",
+    "caption": "The raw neighbor triple determines validity. At (10 m, 4 m), a heading of π/2 encodes as (0, 1), and the normalized position becomes (0, 0.20).",
+    "sources": [
+      "src/diffusion_planner/data.py",
+      "src/diffusion_planner/normalizer.py",
+      "src/diffusion_planner/model/planner.py"
+    ]
+  },
+  {
+    "id": "mixer",
+    "anchor": "504fb2a444614c0babb325280ed9130a",
+    "alt": "Three two-column encoder feature grids trace token mixing, channel mixing and the two residual additions.",
+    "caption": "With dropout off and chosen weights, the token branch copies half of normalized row t2 into t0. The channel branch adds half of normalized c0 into c1. Values are rounded to one decimal.",
+    "sources": [
+      "src/diffusion_planner/model/mixer.py",
+      "src/diffusion_planner/model/encoder.py",
+      "src/diffusion_planner/model/dit.py"
+    ]
+  },
+  {
+    "id": "context",
+    "anchor": "28d3efd5258a48a79c179ea5c6759f01",
+    "alt": "A segmented scene-token axis leads to a four-key attention heatmap. The first key remains accessible even when every input token is padded.",
+    "caption": "The encoder retains its original validity mask for callers. Inside fusion it opens key zero for attention. With all four original keys padded, every query can still read this single slot.",
+    "sources": [
+      "src/diffusion_planner/model/encoder.py"
+    ]
+  },
+  {
+    "id": "dit",
+    "anchor": "1944c39560714e6e80c856f20744a8e5",
+    "alt": "A DiT circuit shows two gated residual joins followed by a direct cross-attention and MLP path, with a one-query attention calculation.",
+    "caption": "At initialization the self-attention and first MLP gates are zero. Cross-attention still reads scene values, and a second MLP writes the block output. The separate final trajectory projection starts at zero.",
+    "sources": [
+      "src/diffusion_planner/model/dit.py",
+      "src/diffusion_planner/model/planner.py"
+    ]
+  },
+  {
+    "id": "route-time",
+    "anchor": "35ffc1ce1c7b4df9ace1bc936b8b1dc2",
+    "alt": "Route geometry is flattened and pooled on one path. A sinusoid encodes diffusion time on another. Both feature vectors meet at a componentwise addition.",
+    "caption": "Only the first four route features enter the encoder. An empty route contributes zero, so the decoder still receives its diffusion-time embedding.",
+    "sources": [
+      "src/diffusion_planner/model/dit.py",
+      "src/diffusion_planner/config.py"
+    ]
+  },
+  {
+    "id": "assembly",
+    "anchor": "81ff116bae5b45f6b6dae177083008cf",
+    "alt": "An expanded time-by-channel grid is flattened per participant, denoised as eleven tokens and unfolded into predicted states.",
+    "caption": "State index 2 and channel y occupy offset 9 of one participant’s 324-vector. The eleven participant tokens interact inside the DiT. The 107 scene tokens supply its separate attention memory.",
+    "sources": [
+      "src/diffusion_planner/model/planner.py",
+      "src/diffusion_planner/model/dit.py",
+      "src/diffusion_planner/config.py"
+    ]
+  },
+  {
+    "id": "loss",
+    "anchor": "72c31777baf4441b988909d29205560c",
+    "alt": "A variance-preserving noise calculation and a masked error grid lead to separate ego and neighbor means and a backward pass.",
+    "caption": "Each cell holds a sum of four squared channel errors. The toy ego mean is 2 and the valid-neighbor mean is 3. With ego weight 2, the scalar sent to backward is 7.",
+    "sources": [
+      "src/diffusion_planner/diffusion.py",
+      "src/diffusion_planner/model/planner.py",
+      "src/diffusion_planner/training.py"
+    ]
+  },
+  {
+    "id": "sample",
+    "anchor": "27531e93873647d9a5bf1112f2051a59",
+    "alt": "Four half-log-SNR nodes show first- and second-order solver updates, with a worked extrapolation and a pinned current state.",
+    "caption": "With three updates, only the middle step uses two x-start predictions. The final network call at ε returns the clean estimate, and the supplied current state is restored at every step.",
+    "sources": [
+      "src/diffusion_planner/sampling.py",
+      "src/diffusion_planner/diffusion.py"
+    ]
+  },
+  {
+    "id": "guidance",
+    "anchor": "collision-guidance",
+    "alt": "Two padded boxes overlap along the lateral axis. A downward arrow shows the ego correction away from the upper neighbor. The diagram identifies the time gate and detached headings and neighbor positions.",
+    "caption": "For these parallel boxes the signed lateral gap is −0.1485 m. With the neighbor on the left (+y), the active collision score gives the ego a smoothed correction toward −y. The solver scales the normalized score gradient by σ²/α and the chosen guidance strength.",
+    "sources": [
+      "src/diffusion_planner/guidance.py",
+      "src/diffusion_planner/sampling.py",
+      "src/diffusion_planner/evaluate.py"
+    ]
+  },
+  {
+    "id": "metrics",
+    "anchor": "94ae71b6e24e4355a139fb9fe2e09b64",
+    "alt": "A metric-space plot joins four predictions to their targets, highlights the two valid errors and marks the last eligible time.",
+    "caption": "Steps 1 and 3 are marked valid. The other two target coordinates are fixture placeholders. The valid errors give ADE of 2 m and FDE of 3 m. The evaluator uses all 80 labels for standard full-horizon ego evaluation.",
+    "sources": [
+      "src/diffusion_planner/metrics.py",
+      "src/diffusion_planner/evaluate.py",
+      "src/diffusion_planner/normalizer.py"
+    ]
+  },
+  {
+    "id": "recovery",
+    "anchor": "epoch-recovery",
+    "alt": "Two sessions of an epoch timeline surround an atomic checkpoint. A contents ledger and an elapsed-time calculation explain a reproducible restart.",
+    "caption": "A session restarting after epoch 6 reaches epoch 8 in 24 seconds. With ten epochs scheduled, two remain and the estimated time left is 24 seconds.",
+    "sources": [
+      "src/diffusion_planner/train.py",
+      "src/diffusion_planner/training.py",
+      "src/diffusion_planner/tracking.py"
+    ]
+  }
+]

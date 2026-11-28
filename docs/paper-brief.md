@@ -12,6 +12,6 @@
 - Budget: no full-training or paid-compute authorization; synthetic CPU verification only by default.
 - Training recipe: paper Appendix C.1 reports 1 million nuPlan scenarios, 8 A100 GPUs, global batch 2048, 500 epochs, 5-epoch warmup and AdamW at 5e-4; local practical runner differs. Official simulator evaluation remains unverified.
 - Evaluation: real-data and closed-loop official metrics remain unmeasured.
-- Notebook: local architecture definitions, fresh-process CPU execution, package loss/gradient parity, optimization and an inference walkthrough are tested. Final illustrations and visual checks are deferred per skill default.
-- Reviewer: existing pra cloud configuration uses Claude for own repositories, skips drafts and posts COMMENT reviews. Current-head review is pending. GitHub reports no main-branch protection or rulesets.
+- Notebook: local architecture definitions, fresh-process CPU execution, package loss/gradient parity, optimization and an inference walkthrough are tested. The user requested the final illustrations. Twelve editable figures cover the pipeline, conditioning, inference, evaluation and recovery. The repository and standalone editions use the same scientific content.
+- Reviewer: existing pra cloud configuration uses Claude for own repositories, skips drafts and posts COMMENT reviews. GitHub enforces pull requests, the current GitHub Actions aggregate and conversation resolution on main. The project also checks the trusted review against the PR head.
 - Delivery authorization: user-invoked skill authorizes merge of this paper project's PRs after all required gates pass, overriding the playbook's generic no-merge instruction.

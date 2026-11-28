@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="588" viewBox="0 0 1024 588" role="img" aria-labelledby="title description">
+<title id="title">Denoise in evenly spaced half-log-SNR steps</title>
+<desc id="description">Four half-log-SNR nodes show first- and second-order solver updates, with a worked extrapolation and a pinned current state.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="588" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">INFERENCE  /  DPM-SOLVER++</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Denoise in evenly spaced half-log-SNR steps</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">As noise falls, λ = log(α/σ) rises. It equals half the logarithm of the signal-to-noise power ratio.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="152" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Three-update example</text>
+<text x="987" y="152" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="end">Default • 10 updates + final denoise</text>
+<path d="M116 221 L352 221" fill="none" stroke="#54717a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+<text x="235" y="197" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">first order</text>
+<path d="M378 221 L614 221" fill="none" stroke="#00695f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<text x="497" y="197" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">second order</text>
+<path d="M640 221 L876 221" fill="none" stroke="#54717a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+<text x="759" y="197" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">first order</text>
+<circle cx="104" cy="221" r="9" fill="#ffffff" stroke="#54717a" stroke-width="2.7"/>
+<text x="104" y="259" fill="#173641" font-size="17" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">λ −5.025</text>
+<text x="104" y="285" fill="#3d5962" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">t 1.000</text>
+<circle cx="366" cy="221" r="9" fill="#00695f" stroke="#00695f" stroke-width="2.7"/>
+<text x="366" y="259" fill="#173641" font-size="17" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">λ −1.831</text>
+<text x="366" y="285" fill="#3d5962" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">t 0.604</text>
+<circle cx="628" cy="221" r="9" fill="#ffffff" stroke="#54717a" stroke-width="2.7"/>
+<text x="628" y="259" fill="#173641" font-size="17" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">λ 1.363</text>
+<text x="628" y="285" fill="#3d5962" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">t 0.075</text>
+<circle cx="890" cy="221" r="9" fill="#ffffff" stroke="#54717a" stroke-width="2.7"/>
+<text x="890" y="259" fill="#173641" font-size="17" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">λ 4.558</text>
+<text x="890" y="285" fill="#3d5962" font-size="16" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="middle">t 0.001</text>
+<rect x="36" y="313" width="548" height="191" rx="9" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.2"/>
+<text x="51" y="342" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Middle update · two predictions</text>
+<text x="51" y="373" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Previous x-start = 0.20   ·   Current x-start = 0.60</text>
+<text x="51" y="407" fill="#00695f" font-size="19" font-family="DejaVu Sans" font-weight="700" text-anchor="start">D = 0.60 + (0.60 − 0.20) / 2 = 0.80</text>
+<text x="51" y="444" fill="#173641" font-size="20" font-family="DejaVu Sans" font-weight="400" text-anchor="start">xₜ = (σₜ / σₛ) xₛ + αₜ (1 − e⁻ʰ) D</text>
+<text x="51" y="479" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">s → t is one reverse step, h = λₜ − λₛ.</text>
+<rect x="604" y="313" width="384" height="191" rx="9" fill="#e0edf7"/>
+<text x="622" y="342" fill="#225b88" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">A fixed prefix at every step</text>
+<rect x="621" y="363" width="47" height="33" rx="4" fill="#ffffff" stroke="#225b88" stroke-width="1"/>
+<text x="644" y="386" fill="#225b88" font-size="15" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">0.25</text>
+<path d="M670 379 L709 379" fill="none" stroke="#225b88" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<rect x="712" y="363" width="47" height="33" rx="4" fill="#ffffff" stroke="#225b88" stroke-width="1"/>
+<text x="735" y="386" fill="#225b88" font-size="15" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">0.25</text>
+<path d="M761 379 L800 379" fill="none" stroke="#225b88" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<rect x="803" y="363" width="47" height="33" rx="4" fill="#ffffff" stroke="#225b88" stroke-width="1"/>
+<text x="826" y="386" fill="#225b88" font-size="15" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">0.25</text>
+<path d="M852 379 L899 379" fill="none" stroke="#225b88" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<rect x="902" y="363" width="47" height="33" rx="4" fill="#ffffff" stroke="#225b88" stroke-width="1"/>
+<text x="925" y="386" fill="#225b88" font-size="15" font-family="DejaVu Sans Mono" font-weight="700" text-anchor="middle">0.25</text>
+<text x="621" y="430" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">One observed, normalized channel.</text>
+<text x="621" y="460" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Replace state 0 after each update</text>
+<text x="621" y="484" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">and after the final clean prediction.</text>
+<text x="36" y="535" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">For fewer than ten updates the final update also uses first order. At t = ε the solver calls the denoiser once more.</text>
+<line x1="36" y1="545" x2="988" y2="545" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="571" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The time ticks use the implemented continuous VP schedule with ε = 0.001. The two scalar predictions are illustrative.</text>
+</svg>

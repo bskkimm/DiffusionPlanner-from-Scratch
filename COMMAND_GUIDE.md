@@ -86,6 +86,16 @@ To opt into MLflow, install `.[tracking]`, pass
 `mlflow ui --backend-store-uri sqlite:///mlflow.db`. Each resumed session starts
 a new run linked by its recipe/data identity. Logging failures are visible.
 
-The notebook is `notebooks/diffusion_planner_walkthrough.ipynb`; it runs on
-CPU with synthetic data and empty stored outputs. Its final illustrations and
-their visual checks are deferred; see `docs/notebook-figures.md`.
+## Illustrated notebook
+
+Open the [GitHub edition](notebooks/diffusion_planner_walkthrough.ipynb) in the repository, or download the [standalone edition](notebooks/diffusion_planner_walkthrough_offline.ipynb) for offline use. Both carry the same executable cells, default to seeded CPU examples and have empty stored outputs.
+
+To change a figure, edit its SVG or its entry in `notebooks/assets/architecture/lessons.json`. From the repository root, build both editions in a dedicated Linux/Python 3.11 environment.
+
+```bash
+python -m pip install --no-deps --require-hashes -r requirements/figures.lock
+python scripts/build_notebook_figures.py
+python scripts/build_notebook_figures.py --check
+```
+
+The renderer and fonts are required only for editing or rebuilding the assets. [Figure inventory](notebooks/assets/architecture/README.md)

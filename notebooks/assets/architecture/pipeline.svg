@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="618" viewBox="0 0 1024 618" role="img" aria-labelledby="title description">
+<title id="title">One scene, two uses of the denoiser</title>
+<desc id="description">An ego-frame scene feeds a context encoder. Route and diffusion time condition the same joint denoiser in the training and sampling paths.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="618" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">MODEL OVERVIEW  /  JOINT PLANNING</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">One scene, two uses of the denoiser</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">The planner predicts the ego vehicle and ten neighbors together in an ego-centered frame.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="149" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Observed scene</text>
+<text x="378" y="149" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Shared model</text>
+<text x="751" y="149" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Clean-state estimate</text>
+<rect x="36" y="164" width="279" height="190" rx="10" fill="#edf3ee" stroke="#cbd6d3" stroke-width="1.25"/>
+<defs><clipPath id="map-frame"><rect x="36" y="164" width="279" height="190" rx="10"/></clipPath></defs><g clip-path="url(#map-frame)">
+<path d="M42 321 C115 318 164 292 202 250 S276 197 309 198" fill="none" stroke="#c5d4d2" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 321 C115 318 164 292 202 250 S276 197 309 198" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 9"/>
+<path d="M134 302 C184 284 224 297 299 317" fill="none" stroke="#c5d4d2" stroke-width="31" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M134 302 C184 284 224 297 299 317" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8"/>
+<path d="M51 326 C126 325 172 291 207 253 S266 207 298 206" fill="none" stroke="#00695f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<g transform="translate(134,304) rotate(-24)">
+<rect x="-12" y="-6" width="24" height="12" rx="3" fill="#225b88" stroke="#ffffff" stroke-width="1.5"/>
+</g>
+<circle cx="238" cy="238" r="2.6" fill="#944413"/>
+<circle cx="250" cy="230" r="2.6" fill="#944413"/>
+<circle cx="263" cy="226" r="2.6" fill="#944413"/>
+<g transform="translate(274,222) rotate(-17)">
+<rect x="-10" y="-5" width="20" height="10" rx="2" fill="#944413" stroke="#ffffff" stroke-width="1.4"/>
+</g>
+</g>
+<text x="50" y="188" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Top view · schematic</text>
+<line x1="43" y1="373" x2="65" y2="373" stroke="#00695f" stroke-width="3"/>
+<text x="71" y="378" fill="#173641" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">route</text>
+<rect x="124" y="368" width="12" height="9" rx="2" fill="#225b88"/>
+<text x="143" y="378" fill="#173641" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">ego now</text>
+<circle cx="223" cy="373" r="4" fill="#944413"/>
+<text x="234" y="378" fill="#173641" font-size="13" font-family="DejaVu Sans" font-weight="400" text-anchor="start">neighbor past</text>
+<text x="359" y="183" fill="#173641" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Neighbor histories, lanes, objects</text>
+<text x="359" y="251" fill="#173641" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Route geometry + diffusion time</text>
+<path d="M316 203 H349" fill="none" stroke="#225b88" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<path d="M316 268 H349" fill="none" stroke="#00695f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<rect x="351" y="192" width="258" height="35" rx="6" fill="#e0edf7"/>
+<text x="480" y="215" fill="#225b88" font-size="15" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">Context encoder → 107 tokens</text>
+<rect x="351" y="260" width="258" height="35" rx="6" fill="#d8eee8"/>
+<text x="480" y="283" fill="#00695f" font-size="15" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">Route + time → 1 condition</text>
+<path d="M609 209 H638 V274" fill="none" stroke="#225b88" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<path d="M609 278 H620 V299 H634" fill="none" stroke="#00695f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<rect x="636" y="276" width="105" height="84" rx="9" fill="#153947"/>
+<text x="688" y="310" fill="#ffffff" font-size="25" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">DiT</text>
+<text x="688" y="337" fill="#ffffff" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">3 blocks</text>
+<path d="M741 317 L758 317" fill="none" stroke="#173641" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+<rect x="760" y="198" width="228" height="158" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.2"/>
+<path d="M777 306 Q816 310 846 289 T967 252" fill="none" stroke="#00695f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M777 299 Q816 303 846 280 T967 243" fill="none" stroke="#54717a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M777 292 Q816 296 846 271 T967 234" fill="none" stroke="#54717a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M777 285 Q816 289 846 262 T967 225" fill="none" stroke="#54717a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="775" y="224" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">11 trajectories</text>
+<text x="775" y="339" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">81 states × 4 channels</text>
+<text x="36" y="421" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Two ways to supply the trajectory input</text>
+<rect x="351" y="317" width="258" height="35" rx="6" fill="#f8e5cf"/>
+<text x="480" y="340" fill="#944413" font-size="15" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">Current state + noisy futures</text>
+<path d="M609 335 L634 335" fill="none" stroke="#944413" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-rust)"/>
+<rect x="36" y="434" width="952" height="59" rx="9" fill="#f8e5cf"/>
+<text x="50" y="459" fill="#944413" font-size="18" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Train</text>
+<text x="133" y="458" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Clean futures + sampled noise</text>
+<text x="133" y="480" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">keep the observed state at index 0</text>
+<path d="M396 465 L434 465" fill="none" stroke="#944413" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-rust)"/>
+<text x="450" y="471" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">DiT prediction</text>
+<path d="M591 465 L628 465" fill="none" stroke="#944413" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-rust)"/>
+<text x="643" y="459" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Compare against clean futures</text>
+<text x="643" y="480" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">ego and valid neighbor errors</text>
+<rect x="36" y="505" width="952" height="59" rx="9" fill="#e0edf7"/>
+<text x="50" y="532" fill="#225b88" font-size="18" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Sample</text>
+<text x="133" y="530" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Noise + observed state</text>
+<text x="133" y="552" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">start at diffusion time 1</text>
+<path d="M396 536 L434 536" fill="none" stroke="#225b88" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="450" y="532" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">DiT + solver</text>
+<text x="450" y="552" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">repeat over time</text>
+<path d="M591 536 L628 536" fill="none" stroke="#225b88" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="643" y="530" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Inverse-normalize the futures</text>
+<text x="643" y="552" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="start">read ego positions in meters</text>
+<line x1="36" y1="575" x2="988" y2="575" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="601" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Full configuration • One participant token represents a whole trajectory. The sampled future paths are schematic.</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="558" viewBox="0 0 1024 558" role="img" aria-labelledby="title description">
+<title id="title">Find padding before encoding the heading</title>
+<desc id="description">An ego-frame grid and a three-row table follow a real label, a padded neighbor and a valid origin through heading encoding and normalization.</desc>
+<defs>
+<marker id="arrow-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#173641"/></marker>
+<marker id="arrow-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#00695f"/></marker>
+<marker id="arrow-blue" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#225b88"/></marker>
+<marker id="arrow-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#944413"/></marker>
+<marker id="arrow-plum" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#714481"/></marker>
+<marker id="arrow-slate" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#54717a"/></marker>
+<marker id="arrow-white" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4 L0 8 Z" fill="#ffffff"/></marker>
+<pattern id="masked" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0eb"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" fill="none" stroke="#bdc9c6" stroke-width="1.2"/></pattern></defs>
+<rect x="0" y="0" width="1024" height="558" rx="0" fill="#faf9f5"/>
+<rect x="0" y="0" width="10" height="100" rx="0" fill="#00695f"/>
+<text x="35" y="29" fill="#00695f" font-size="14" font-family="DejaVu Sans" font-weight="700" text-anchor="start">DATA  /  FUTURE LABELS</text>
+<text x="34" y="70" fill="#173641" font-size="35" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Find padding before encoding the heading</text>
+<text x="36" y="99" fill="#3d5962" font-size="17" font-family="DejaVu Sans" font-weight="400" text-anchor="start">A valid position can lie at the origin. The raw neighbor label uses all three values to identify padding.</text>
+<line x1="36" y1="119" x2="988" y2="119" stroke="#cbd6d3" stroke-width="1.5"/>
+<text x="36" y="151" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Physical frame</text>
+<text x="409" y="151" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Trace three neighbor rows</text>
+<rect x="36" y="164" width="344" height="258" rx="10" fill="#ffffff" stroke="#cbd6d3" stroke-width="1.25"/>
+<line x1="103" y1="188" x2="103" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="123" y1="188" x2="123" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="143" y1="188" x2="143" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="163" y1="188" x2="163" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="183" y1="188" x2="183" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="203" y1="188" x2="203" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="223" y1="188" x2="223" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="243" y1="188" x2="243" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="263" y1="188" x2="263" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="283" y1="188" x2="283" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="303" y1="188" x2="303" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="323" y1="188" x2="323" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="343" y1="188" x2="343" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="199" x2="351" y2="199" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="219" x2="351" y2="219" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="239" x2="351" y2="239" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="259" x2="351" y2="259" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="279" x2="351" y2="279" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="299" x2="351" y2="299" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="319" x2="351" y2="319" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="339" x2="351" y2="339" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="359" x2="351" y2="359" stroke="#cbd6d3" stroke-width="1"/>
+<line x1="65" y1="379" x2="351" y2="379" stroke="#cbd6d3" stroke-width="1"/>
+<path d="M70 359 L348 359" fill="none" stroke="#173641" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+<path d="M103 381 L103 184" fill="none" stroke="#173641" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-ink)"/>
+<text x="310" y="391" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">x (m)</text>
+<text x="51" y="187" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">y (m)</text>
+<text x="103" y="381" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">0</text>
+<text x="203" y="381" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">5</text>
+<text x="303" y="381" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="middle">10</text>
+<text x="90" y="323" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="end">2</text>
+<text x="90" y="283" fill="#3d5962" font-size="14" font-family="DejaVu Sans" font-weight="400" text-anchor="end">4</text>
+<path d="M103 279 H303 V359" fill="none" stroke="#54717a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<circle cx="303" cy="279" r="6" fill="#00695f"/>
+<path d="M303 279 L303 236" fill="none" stroke="#00695f" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<text x="268" y="221" fill="#00695f" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="middle">yaw = π/2</text>
+<circle cx="103" cy="359" r="5" fill="#225b88"/>
+<path d="M105 352 L105 328" fill="none" stroke="#225b88" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
+<text x="49" y="410" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Heading is measured from +x toward +y.</text>
+<text x="410" y="194" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">raw (x, y, yaw)</text>
+<text x="619" y="194" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">masked?</text>
+<text x="731" y="194" fill="#173641" font-size="16" font-family="DejaVu Sans" font-weight="700" text-anchor="start">encoded (x, y, c, s)</text>
+<rect x="403" y="210" width="585" height="44" rx="6" fill="#d8eee8"/>
+<text x="414" y="238" fill="#00695f" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">(10, 4, π/2)</text>
+<text x="636" y="238" fill="#00695f" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">no</text>
+<text x="731" y="238" fill="#00695f" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">(10, 4, 0, 1)</text>
+<rect x="403" y="263" width="585" height="44" rx="6" fill="url(#masked)"/>
+<text x="414" y="291" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">(0, 0, 0)</text>
+<text x="636" y="291" fill="#173641" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">yes</text>
+<text x="731" y="291" fill="#173641" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">(0, 0, 0, 0)</text>
+<rect x="403" y="316" width="585" height="44" rx="6" fill="#e0edf7"/>
+<text x="414" y="344" fill="#225b88" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">(0, 0, π/2)</text>
+<text x="636" y="344" fill="#225b88" font-size="17" font-family="DejaVu Sans" font-weight="700" text-anchor="start">no</text>
+<text x="731" y="344" fill="#225b88" font-size="18" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">(0, 0, 0, 1)</text>
+<text x="411" y="391" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Ego labels use every row. A zero-yaw ego at (0, 0)</text>
+<text x="411" y="414" fill="#3d5962" font-size="16" font-family="DejaVu Sans" font-weight="400" text-anchor="start">therefore encodes as (0, 0, 1, 0).</text>
+<rect x="36" y="445" width="952" height="56" rx="9" fill="#153947"/>
+<text x="51" y="479" fill="#ffffff" font-size="18" font-family="DejaVu Sans" font-weight="700" text-anchor="start">Normalize the first row</text>
+<text x="325" y="479" fill="#ffffff" font-size="19" font-family="DejaVu Sans Mono" font-weight="400" text-anchor="start">((10 − 10)/20, 4/20, 0, 1)  =  (0, 0.20, 0, 1)</text>
+<line x1="36" y1="515" x2="988" y2="515" stroke="#cbd6d3" stroke-width="1.3"/>
+<text x="37" y="541" fill="#3d5962" font-size="15" font-family="DejaVu Sans" font-weight="400" text-anchor="start">Full input • 32 neighbor histories × 21 frames × 11 features. The loss clears masked future rows after normalization.</text>
+</svg>

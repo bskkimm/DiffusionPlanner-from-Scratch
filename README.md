@@ -10,7 +10,7 @@ python3 -m pytest
 jupyter notebook notebooks/diffusion_planner_walkthrough.ipynb
 ```
 
-The notebook is the recommended entry point. It derives the architecture in execution order, shows the global tensor flow, and ends with an official-dimension synthetic shape trace.
+Start with the [illustrated walkthrough](notebooks/diffusion_planner_walkthrough.ipynb). Its twelve figures trace a scene through joint planning, from heading and padding conventions to the collision-guided solver and displacement metrics. Each figure sits beside executable PyTorch code. For a single file with embedded images, download the [offline notebook](notebooks/diffusion_planner_walkthrough_offline.ipynb).
 
 ## What is implemented
 
@@ -19,19 +19,19 @@ The notebook is the recommended entry point. It derives the architecture in exec
 - Official route MLP-Mixer encoder and route-plus-timestep conditioning.
 - Official DiT block order, adaLN-Zero modulation, agent identity embeddings, and final adaLN projection.
 - Continuous VP-SDE, released `x_start` loss construction, state normalization, and current-state preservation.
-- An unguided second-order DPM-Solver++ sampler and denoiser callback; numerical verification is limited to fixed CPU operator fixtures.
-- `notebooks/diffusion_planner_walkthrough.ipynb`, a module-by-module architecture study with input/output traces.
+- Second-order DPM-Solver++ sampling with an optional physical collision score, diagnostic displacement metrics, and upstream checkpoint-key mapping.
+- A single-process NPZ trainer with augmentation, epoch-boundary recovery, EMA, validation, optional MLflow, and CPU throughput measurements.
 
-> **Scope.** This is an incomplete implementation, not a complete nuPlan benchmark reproduction. It omits nuPlan's SDK-dependent raw-data preprocessing, verified released checkpoint compatibility, the upstream DPM-Solver dependency, distributed training, and closed-loop runners. The model is intended to follow the official release; operator and checkpoint parity remain unverified. See [the source audit](docs/paper-to-code.md), [paper brief](docs/paper-brief.md), and [diagnostic results manifest](reports/results.json).
+The source audit records matched-weight comparisons on reduced CPU fixtures. Released checkpoint verification, real-data training, distributed training, and official nuPlan closed-loop evaluation remain open. [Source audit](docs/paper-to-code.md) · [Paper brief](docs/paper-brief.md) · [Measured synthetic results](reports/results.json)
 
 ## Learn the architecture
 
-Open `notebooks/diffusion_planner_walkthrough.ipynb` and run its cells in order. It covers:
+The notebook defines the model locally and runs with seeded CPU tensors. Follow the worked examples in order or open the [figure inventory and editable SVGs](notebooks/assets/architecture/README.md).
 
-1. The global architecture map: scene encoders, context fusion, route/time conditioning, DiT denoising, and losses.
-2. Module I/O cards for every utility and model component, including shape-changing operations, masks, and embeddings.
-3. Mathematical derivations for normalization, VP-SDE noising, attention, adaLN, and the released `x_start` objective.
-4. An executed tensor ledger over synthetic official-dimension inputs.
+1. Encode a future heading and distinguish a missing neighbor from a real point at the origin.
+2. Follow both axes of the Mixer, scene-key masking, route and time conditioning, and the two gated residuals inside a DiT block.
+3. Pack a participant’s 81 states, apply noise to its future, and differentiate the masked objective.
+4. Step through DPM-Solver++, inspect a collision-guidance gradient, compute ADE and last-valid FDE, and resume an epoch checkpoint.
 
 ## Install and test
 
