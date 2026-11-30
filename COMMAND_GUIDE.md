@@ -117,7 +117,7 @@ The practical map provider does not perform released route correction or connect
 fields, while this provider uses current SDK dynamics. Both preprocessing parity
 and actual SDK compatibility remain unverified. The boundary normalizes observations, samples joint trajectories
 and converts ego predictions into SDK trajectory states. It is tested with SDK
-mocks and synthetic tensors. A compatible SDK environment, preprocessing parity and real-scenario validation remain open.
+mocks and synthetic tensors. A synthetic smoke test ran with SDK commit `7814310e0bd65c6e21f06b81eedfec2ac9a06aa9` and mock map geometry in an isolated Python 3.11 environment. Real-map integration, preprocessing parity and real-scenario validation remain open.
 
 ## Illustrated notebook
 

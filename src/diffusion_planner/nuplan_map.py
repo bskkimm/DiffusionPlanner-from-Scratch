@@ -72,7 +72,6 @@ class MapProvider:
                 distance = np.linalg.norm(center - [ego.x, ego.y], axis=1).min()
                 items.append((distance, str(obj.id), obj, center, left, right))
         items.sort(key=lambda item: (item[0], item[1]))
-        items = items[: self.config.lane_num]
         statuses = {}
         for light in current_input.traffic_light_data or []:
             key = str(light.lane_connector_id)
@@ -85,9 +84,10 @@ class MapProvider:
         has_speed = torch.zeros(1, self.config.lane_num, 1, dtype=torch.bool)
         route = torch.zeros(1, self.config.route_num, self.config.lane_len, 12)
         route_ids = set(initialization.route_roadblock_ids)
-        route_index = 0
         rotation = np.array([[c, -s], [s, c]])
-        for index, (_, identifier, obj, center, left, right) in enumerate(items):
+
+        def encode(item):
+            _, identifier, obj, center, left, right = item
             center, left, right = [
                 (points - [ego.x, ego.y]) @ rotation for points in (center, left, right)
             ]
@@ -98,15 +98,19 @@ class MapProvider:
                 raise ValueError(f"unknown traffic-light status {state}")
             traffic[:, status_index[state]] = 1
             value = np.concatenate((center, delta, left - center, right - center, traffic), axis=1)
-            lanes[0, index] = torch.from_numpy(value.astype(np.float32))
+            return torch.from_numpy(value.astype(np.float32))
+
+        for index, item in enumerate(items[: self.config.lane_num]):
+            _, identifier, obj, _, _, _ = item
+            lanes[0, index] = encode(item)
             if obj.speed_limit_mps is not None:
                 if not math.isfinite(obj.speed_limit_mps) or obj.speed_limit_mps < 0:
                     raise ValueError(f"invalid speed limit for lane {identifier}")
                 speed[0, index, 0] = obj.speed_limit_mps
                 has_speed[0, index, 0] = True
-            if obj.get_roadblock_id() in route_ids and route_index < self.config.route_num:
-                route[0, route_index] = lanes[0, index]
-                route_index += 1
+        route_items = [item for item in items if item[2].get_roadblock_id() in route_ids]
+        for index, item in enumerate(route_items[: self.config.route_num]):
+            route[0, index] = encode(item)
         return {
             "lanes": lanes,
             "lanes_speed_limit": speed,

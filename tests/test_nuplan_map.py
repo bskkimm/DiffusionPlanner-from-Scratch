@@ -116,3 +116,14 @@ def test_map_provider_composes_with_agent_provider():
         "route_lanes",
     }
     assert result["lanes"][0, 0].count_nonzero() > 0
+
+
+def test_route_lanes_are_not_lost_when_scene_lane_capacity_is_full():
+    cfg = config()
+    cfg.lane_num = 1
+    cfg.route_num = 2
+    current, init = setup([lane("nonroute", 0, "other"), lane("route", 6, "r")])
+    provider = MapProvider(cfg, layers=("lane", "connector"), point_factory=lambda x, y: (x, y))
+    result = provider(current, init)
+    assert result["lanes"][0, 0, 0, 0] == 0
+    assert result["route_lanes"][0, 0, 0, 0] == 6
