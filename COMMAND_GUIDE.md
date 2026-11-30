@@ -108,6 +108,16 @@ a new run linked by its recipe/data identity. Logging failures are visible. Add
 `--log-trajectory` for a sampled open-loop diagnostic SVG or `--log-checkpoint`
 to upload checkpoints. Both require `--mlflow-uri`.
 
+## Optional nuPlan planner boundary
+
+`diffusion_planner.nuplan_adapter.NuPlanPlanner` accepts a model with loaded
+weights and an injected feature provider. The provider converts SDK history,
+map, route and traffic lights into the raw batched observation tensors documented
+in the adapter. The boundary normalizes observations, samples joint trajectories
+and converts ego predictions into SDK trajectory states. It is tested with SDK
+mocks and synthetic tensors. A faithful feature provider, compatible SDK
+environment and real-scenario validation remain open.
+
 ## Illustrated notebook
 
 Open the [GitHub edition](notebooks/diffusion_planner_walkthrough.ipynb) in the repository, or download the [standalone edition](notebooks/diffusion_planner_walkthrough_offline.ipynb) for offline use. Both carry the same executable cells, default to seeded CPU examples and have empty stored outputs.

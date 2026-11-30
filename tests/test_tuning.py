@@ -318,3 +318,13 @@ def test_tuner_device_defaults_and_unavailable_cuda(tmp_path):
             resolve_device("cuda")
         with pytest.raises(SystemExit):
             main(args + ["--device", "cuda"])
+
+
+def test_unindexed_cuda_uses_current_device(monkeypatch):
+    from diffusion_planner.tuning import resolve_device
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 1)
+    assert resolve_device("cuda") == torch.device("cuda:1")
+    assert resolve_device("cuda:0") == torch.device("cuda:0")

@@ -49,7 +49,9 @@ def resolve_device(name):
     if device.type == "cuda":
         if not torch.cuda.is_available():
             raise ValueError("CUDA is unavailable")
-        if device.index is not None and device.index >= torch.cuda.device_count():
+        if device.index is None:
+            device = torch.device("cuda", torch.cuda.current_device())
+        if device.index >= torch.cuda.device_count():
             raise ValueError("CUDA device index is unavailable")
     return device
 
