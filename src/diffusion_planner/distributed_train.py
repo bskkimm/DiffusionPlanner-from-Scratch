@@ -12,8 +12,10 @@ import os
 import random
 import tempfile
 import time
+from contextlib import nullcontext
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
+from itertools import islice
 from pathlib import Path
 
 import numpy as np
@@ -23,8 +25,15 @@ from torch.nn.parallel import DistributedDataParallel
 from torch.utils.data import DataLoader, DistributedSampler
 
 from diffusion_planner import DiffusionPlanner, PlannerConfig
-from diffusion_planner.data import NuPlanDataset, normalize_observations
-from diffusion_planner.training import ExponentialMovingAverage, dataset_identity, estimate_progress
+from diffusion_planner.augmentation import perturb_and_reframe
+from diffusion_planner.data import NuPlanDataset, encode_future, normalize_observations
+from diffusion_planner.tracking import Tracker
+from diffusion_planner.training import (
+    ExponentialMovingAverage,
+    dataset_identity,
+    estimate_progress,
+    validate,
+)
 
 
 class LossForward(torch.nn.Module):
@@ -72,21 +81,30 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--manifest", required=True)
+    parser.add_argument("--val-manifest")
     parser.add_argument("--output", required=True)
     parser.add_argument("--config")
     parser.add_argument("--epochs", type=int, required=True)
     parser.add_argument("--batch-size", type=int, default=1, help="per-rank batch size")
+    parser.add_argument("--accumulation-steps", type=int, default=1)
+    parser.add_argument("--precision", choices=("fp32", "bf16"), default="fp32")
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--warmup-epochs", type=int, default=5)
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--planning-weight", type=float, default=1.0)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--augment", action="store_true")
+    parser.add_argument("--mlflow-uri")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--distributed-timeout-seconds", type=int, default=1800)
     args = parser.parse_args(argv)
+    if args.distributed_timeout_seconds <= 0:
+        parser.error("distributed timeout must be positive")
     if (
         args.epochs < 1
         or args.batch_size < 1
+        or args.accumulation_steps < 1
         or args.lr <= 0
         or args.warmup_epochs < 2
         or not 0 <= args.ema_decay < 1
@@ -99,14 +117,21 @@ def main(argv=None):
         if not torch.cuda.is_available() or local_rank >= torch.cuda.device_count():
             parser.error("CUDA requires one available GPU per local rank")
         torch.cuda.set_device(local_rank)
+        if args.precision == "bf16" and not torch.cuda.is_bf16_supported():
+            parser.error("bf16 is not supported by this CUDA device")
     device = torch.device("cuda", local_rank) if args.device == "cuda" else torch.device("cpu")
     dist.init_process_group(
-        "nccl" if args.device == "cuda" else "gloo", timeout=timedelta(seconds=120)
+        "nccl" if args.device == "cuda" else "gloo",
+        timeout=timedelta(seconds=args.distributed_timeout_seconds),
     )
     lock_file = None
+    tracker = Tracker(None)
+    status = "FAILED"
     try:
         rank, world = dist.get_rank(), dist.get_world_size()
         cfg = PlannerConfig(**(json.loads(Path(args.config).read_text()) if args.config else {}))
+        if args.augment and cfg.future_len < 21:
+            raise ValueError("augmentation requires at least 21 future steps at 10 Hz")
         source = hashlib.sha256()
         for path in sorted(Path(__file__).resolve().parent.rglob("*.py")):
             source.update(str(path.relative_to(Path(__file__).resolve().parent)).encode())
@@ -115,6 +140,8 @@ def main(argv=None):
             "model": asdict(cfg),
             "world_size": world,
             "batch_size": args.batch_size,
+            "accumulation_steps": args.accumulation_steps,
+            "precision": args.precision,
             "lr": args.lr,
             "seed": args.seed,
             "warmup_epochs": args.warmup_epochs,
@@ -122,10 +149,23 @@ def main(argv=None):
             "planning_weight": args.planning_weight,
             "source_sha256": source.hexdigest(),
             "torch": str(torch.__version__),
-            "protocol": "fp32-rank-local-loss-v1",
+            "protocol": "rank-local-loss-v1",
             "device": args.device,
+            "augment": args.augment,
         }
-        identity = dataset_identity(args.data_dir, args.manifest, recipe)
+        train_hashes = set()
+        if args.val_manifest:
+            val_hashes = set()
+            recipe["validation_identity"] = dataset_identity(
+                args.data_dir, args.val_manifest, {"split": "validation"}, files_out=val_hashes
+            )
+            identity = dataset_identity(
+                args.data_dir, args.manifest, recipe, files_out=train_hashes
+            )
+            if train_hashes & val_hashes:
+                raise ValueError("training and validation manifests contain identical files")
+        else:
+            identity = dataset_identity(args.data_dir, args.manifest, recipe)
         identities = [None] * world
         dist.all_gather_object(identities, identity)
         if any(item != identity for item in identities):
@@ -135,7 +175,21 @@ def main(argv=None):
             args.manifest,
             past_neighbors=cfg.agent_num,
             predicted_neighbors=cfg.predicted_neighbor_num,
+            raw_futures=args.augment,
         )
+        validation_loader = None
+        if rank == 0 and args.val_manifest:
+            validation_loader = DataLoader(
+                NuPlanDataset(
+                    args.data_dir,
+                    args.val_manifest,
+                    past_neighbors=cfg.agent_num,
+                    predicted_neighbors=cfg.predicted_neighbor_num,
+                ),
+                batch_size=args.batch_size,
+                shuffle=False,
+                num_workers=0,
+            )
         sampler = DistributedSampler(
             dataset, num_replicas=world, rank=rank, shuffle=True, seed=args.seed
         )
@@ -212,32 +266,85 @@ def main(argv=None):
                         "identity": identity,
                         "resume_epoch": start,
                         "requested_epochs": args.epochs,
+                        "distributed_timeout_seconds": args.distributed_timeout_seconds,
                     },
                     indent=2,
                 )
                 + "\n"
             )
+            tracker = Tracker(args.mlflow_uri)
+            tracker.start(
+                {
+                    "identity": identity,
+                    "world_size": world,
+                    "seed": args.seed,
+                    "batch_size_per_rank": args.batch_size,
+                    "device": args.device,
+                    "precision": args.precision,
+                    "accumulation_steps": args.accumulation_steps,
+                    "resume_epoch": start,
+                    "validation_identity": recipe.get("validation_identity", "none"),
+                    "augmentation": args.augment,
+                }
+            )
+            tracker.log_artifact(session_path, artifact_path="provenance")
         dist.barrier()
         started = time.monotonic()
         for epoch in range(start, args.epochs):
             sampler.set_epoch(epoch)
             model.train()
-            for inputs, ego, neighbors, mask in loader:
-                inputs = {key: value.to(device) for key, value in inputs.items()}
-                ego, neighbors, mask = ego.to(device), neighbors.to(device), mask.to(device)
+            batches = iter(loader)
+            while group := list(islice(batches, args.accumulation_steps)):
+                prepared = []
+                for inputs, ego, neighbors, mask in group:
+                    if args.augment:
+                        inputs, ego, neighbors = perturb_and_reframe(inputs, ego, neighbors)
+                        ego, _ = encode_future(ego, mask_padding=False)
+                        neighbors, mask = encode_future(neighbors, mask_padding=True)
+                    prepared.append((normalize_observations(inputs), ego, neighbors, mask))
+                samples = sum(ego.size(0) for _, ego, _, _ in prepared)
+                valid = sum(int((~mask).sum().item()) for _, _, _, mask in prepared)
                 optimizer.zero_grad(set_to_none=True)
-                losses = wrapped(normalize_observations(inputs), ego, neighbors, mask)
-                loss = (
-                    args.planning_weight * losses["ego_planning_loss"]
-                    + losses["neighbor_prediction_loss"]
-                )
-                if not torch.isfinite(loss):
-                    raise FloatingPointError("non-finite loss")
-                loss.backward()
+                group_loss = 0.0
+                for index, (inputs, ego, neighbors, mask) in enumerate(prepared):
+                    inputs = {key: value.to(device) for key, value in inputs.items()}
+                    ego, neighbors, mask = ego.to(device), neighbors.to(device), mask.to(device)
+                    sync = wrapped.no_sync() if index < len(prepared) - 1 else nullcontext()
+                    with sync:
+                        with torch.autocast(
+                            device_type=device.type,
+                            dtype=torch.bfloat16,
+                            enabled=args.precision == "bf16",
+                        ):
+                            losses = wrapped(inputs, ego, neighbors, mask)
+                            loss = (
+                                args.planning_weight
+                                * losses["ego_planning_loss"]
+                                * (ego.size(0) / samples)
+                            )
+                            if valid:
+                                loss = loss + losses["neighbor_prediction_loss"] * (
+                                    int((~mask).sum().item()) / valid
+                                )
+                        if not torch.isfinite(loss):
+                            raise FloatingPointError("non-finite loss")
+                        group_loss += loss.item()
+                        loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0, error_if_nonfinite=True)
                 optimizer.step()
                 ema.update(model)
             scheduler.step()
+            validation = (
+                validate(
+                    model,
+                    validation_loader,
+                    device=device,
+                    seed=args.seed + epoch,
+                    planning_weight=args.planning_weight,
+                )
+                if validation_loader is not None
+                else None
+            )
             states = [None] * world
             dist.all_gather_object(states, rng_state(device))
             if rank == 0:
@@ -264,8 +371,31 @@ def main(argv=None):
                     elapsed_seconds=elapsed,
                     now=datetime.now(timezone.utc),
                 )
+                tracker.log(
+                    {
+                        "rank0_loss": group_loss,
+                        "learning_rate": optimizer.param_groups[0]["lr"],
+                        "active_seconds": elapsed,
+                        "remaining_seconds": progress["remaining_seconds"],
+                        "completed_epochs": epoch + 1,
+                        "total_epochs": args.epochs,
+                        **(
+                            {f"validation_{key}": value for key, value in validation.items()}
+                            if validation is not None
+                            else {}
+                        ),
+                    },
+                    step=epoch + 1,
+                    tags={
+                        "finish_utc": progress["finish"].isoformat(),
+                        "estimate_updated_utc": progress["updated_at"].isoformat(),
+                        "estimate_provisional": str(progress["provisional"]),
+                    },
+                )
+                if validation is not None:
+                    print(f"validation_loss={validation['loss']:.6f}", flush=True)
                 print(
-                    f"epoch {epoch + 1}/{args.epochs} rank0_loss={loss.item():.6f} "
+                    f"epoch {epoch + 1}/{args.epochs} rank0_loss={group_loss:.6f} "
                     f"active_seconds={elapsed:.1f} "
                     f"remaining_seconds={progress['remaining_seconds']:.1f} "
                     f"finish={progress['finish'].isoformat()} "
@@ -273,7 +403,9 @@ def main(argv=None):
                     flush=True,
                 )
             dist.barrier()
+        status = "FINISHED"
     finally:
+        tracker.close(status=status)
         if lock_file is not None:
             lock_file.close()
         dist.destroy_process_group()

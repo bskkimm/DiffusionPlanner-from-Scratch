@@ -123,8 +123,13 @@ torchrun --standalone --nproc-per-node=2 -m diffusion_planner.distributed_train 
 lengths and the loader drops incomplete per-rank batches. The checkpoint stores
 per-rank random state and requires the same world size, data and recipe on
 resume. CPU Gloo recovery and gradient synchronization are tested. CUDA/NCCL
-is unverified. This entry point currently omits validation, augmentation,
-accumulation, BF16 and MLflow.
+is unverified. `--augment`, `--val-manifest` and `--mlflow-uri` enable
+augmentation, rank-zero diagnostic validation and tracking. This entry point
+also supports `--accumulation-steps` and `--precision bf16`. The default
+collective timeout is 1800 seconds and can be changed with
+`--distributed-timeout-seconds`. Each rank reduces its local sample and
+valid-neighbor losses before DDP averages gradients across ranks. This can
+differ from a global valid-point average and from unaccumulated updates.
 
 ## Optional nuPlan planner boundary
 
