@@ -108,6 +108,24 @@ a new run linked by its recipe/data identity. Logging failures are visible. Add
 `--log-trajectory` for a sampled open-loop diagnostic SVG or `--log-checkpoint`
 to upload checkpoints. Both require `--mlflow-uri`.
 
+## Experimental distributed trainer
+
+Use the separate distributed entry point for FP32 rank-local loss averaging.
+For a synthetic CPU fixture, run:
+
+```bash
+torchrun --standalone --nproc-per-node=2 -m diffusion_planner.distributed_train \
+  --data-dir /tmp/diffusion-smoke --manifest /tmp/diffusion-smoke/train.json \
+  --config configs/smoke-model.json --output /tmp/diffusion-distributed --epochs 1
+```
+
+`--batch-size` is per rank. The distributed sampler pads the split to equal
+lengths and the loader drops incomplete per-rank batches. The checkpoint stores
+per-rank random state and requires the same world size, data and recipe on
+resume. CPU Gloo recovery and gradient synchronization are tested. CUDA/NCCL
+is unverified. This entry point currently omits validation, augmentation,
+accumulation, BF16 and MLflow.
+
 ## Optional nuPlan planner boundary
 
 `diffusion_planner.nuplan_adapter.NuPlanPlanner` accepts a model with loaded
