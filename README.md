@@ -22,7 +22,7 @@ Start with the [illustrated walkthrough](notebooks/diffusion_planner_walkthrough
 - Second-order DPM-Solver++ sampling with an optional physical collision score, diagnostic displacement metrics, and upstream checkpoint-key mapping.
 - A single-process NPZ trainer with augmentation, gradient accumulation, optional fused AdamW, epoch-boundary recovery, EMA, validation, optional MLflow, and throughput measurements.
 
-The source audit records matched-weight comparisons on reduced CPU fixtures. Released checkpoint verification, real-data training, distributed training and official nuPlan closed-loop evaluation remain open. The optional `diffusion_planner.nuplan_adapter` exposes a planner boundary that requires an externally supplied scene-feature provider. SDK integration and the provider remain unverified. The [completion audit](docs/completion-audit.md) records each gap against the pinned playbook. [Source audit](docs/paper-to-code.md) · [Paper brief](docs/paper-brief.md) · [Measured synthetic results](reports/results.json)
+The source audit records matched-weight comparisons on reduced CPU fixtures. Released checkpoint verification, real-data training, distributed training and official nuPlan closed-loop evaluation remain open. The optional `diffusion_planner.nuplan_adapter` exposes a planner boundary. `AgentFeatureProvider` constructs ego, neighbor and static-object tensors and accepts a separate map-feature provider. SDK integration and preprocessing parity remain unverified. The [completion audit](docs/completion-audit.md) records each gap against the pinned playbook. [Source audit](docs/paper-to-code.md) · [Paper brief](docs/paper-brief.md) · [Measured synthetic results](reports/results.json)
 
 ## Learn the architecture
 

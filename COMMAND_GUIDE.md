@@ -111,12 +111,14 @@ to upload checkpoints. Both require `--mlflow-uri`.
 ## Optional nuPlan planner boundary
 
 `diffusion_planner.nuplan_adapter.NuPlanPlanner` accepts a model with loaded
-weights and an injected feature provider. The provider converts SDK history,
-map, route and traffic lights into the raw batched observation tensors documented
-in the adapter. The boundary normalizes observations, samples joint trajectories
+weights and an injected feature provider. `AgentFeatureProvider` converts SDK history and tracked objects into raw ego,
+agent and static tensors. It accepts a separate map-feature provider for lane,
+route and traffic-light tensors. The released inference path zeros ego motion
+fields, while this provider uses current SDK dynamics. Both preprocessing parity
+and actual SDK compatibility remain unverified. The boundary normalizes observations, samples joint trajectories
 and converts ego predictions into SDK trajectory states. It is tested with SDK
-mocks and synthetic tensors. A faithful feature provider, compatible SDK
-environment and real-scenario validation remain open.
+mocks and synthetic tensors. A map-feature provider, compatible SDK environment, preprocessing parity and
+real-scenario validation remain open.
 
 ## Illustrated notebook
 
