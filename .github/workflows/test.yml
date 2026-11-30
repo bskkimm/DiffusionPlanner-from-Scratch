@@ -110,6 +110,7 @@ jobs:
           echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  /tmp/actionlint.tar.gz" | sha256sum -c -
           tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
       - name: Lint workflows
+        shell: bash
         run: /tmp/actionlint -color 2>&1 | tee actionlint.log
       - name: Retain lint failure evidence
         if: failure()
