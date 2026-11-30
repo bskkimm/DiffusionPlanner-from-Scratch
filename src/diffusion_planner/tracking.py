@@ -24,6 +24,11 @@ class Tracker:
             self.mlflow.log_metrics(metrics, step=step)
             self.mlflow.set_tags(tags)
 
+    def log_artifact(self, path, *, artifact_path: str | None = None):
+        """Upload an explicitly selected file when tracking is enabled."""
+        if self.mlflow is not None:
+            self.mlflow.log_artifact(str(path), artifact_path=artifact_path)
+
     def close(self, status="FINISHED"):
         if self.mlflow is not None:
             self.mlflow.end_run(status=status)

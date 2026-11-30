@@ -150,3 +150,24 @@ def test_collision_guided_solver_matches_upstream_non_degenerate_fixture():
     )
     expected = torch.tensor([0.0081493752, 0.0080483379, 0.0080988593, 0.0080988593])
     torch.testing.assert_close(result[0, 0, 1], expected, rtol=1e-4, atol=1e-6)
+
+
+def test_dpm_solver_temperature_scaled_noise_matches_pinned_upstream():
+    """Upstream x_start solver, 10 log-SNR steps, deterministic float32 input."""
+    from diffusion_planner.sampling import sample_dpm_solver
+
+    class Model:
+        def denoise(self, x, time, encoded, inputs):
+            return 0.25 * x + time[:, None, None]
+
+    noise = torch.tensor([[[[0.0, 0.0, 0.0, 0.0], [0.1, -0.2, 0.3, -0.4]]]])
+    fixtures = {
+        0.0: [0.0076804785, 0.0076804785, 0.0076804785, 0.0076804785],
+        0.5: [0.0080988593, 0.0068437159, 0.0089356201, 0.0060069547],
+        1.0: [0.0085172402, 0.0060069547, 0.0101907598, 0.0043334304],
+    }
+    for temperature, expected in fixtures.items():
+        actual = sample_dpm_solver(
+            Model(), {}, {}, torch.zeros(1, 1, 4), noise * temperature, steps=10
+        )
+        torch.testing.assert_close(actual[0, 0, 1], torch.tensor(expected), rtol=1e-4, atol=1e-6)

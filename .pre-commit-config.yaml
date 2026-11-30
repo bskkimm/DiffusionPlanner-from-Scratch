@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: repository-hygiene
+        name: Repository hygiene
+        entry: python -m pytest -q tests/test_hygiene.py
+        language: system
+        pass_filenames: false
+        always_run: true

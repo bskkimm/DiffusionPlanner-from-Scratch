@@ -19,3 +19,233 @@ def test_tuning_rejects_changed_outputs_gradients_or_learning():
     assert equivalent(baseline, same)
     same["gradients"]["weight"] += 1
     assert not equivalent(baseline, same)
+
+
+def test_candidate_selection_requires_repeated_correct_comparisons():
+    from diffusion_planner.tuning import select_candidate
+
+    trials = [
+        {"candidate": "baseline", "status": "measured", "correct": True, "seconds": 10},
+        {"candidate": "baseline", "status": "measured", "correct": True, "seconds": 10},
+        {"candidate": "workers", "status": "measured", "correct": True, "seconds": 8},
+        {"candidate": "workers", "status": "measured", "correct": False, "seconds": 8},
+    ]
+    assert select_candidate(trials) == "baseline"
+    trials[-1]["correct"] = True
+    assert select_candidate(trials) == "workers"
+    trials[-1]["status"] = "failed"
+    assert select_candidate(trials) == "baseline"
+
+
+def test_resource_inventory_and_trial_budget(tmp_path):
+    import json
+
+    from diffusion_planner.tuning import hardware_inventory, main
+
+    info = hardware_inventory()
+    assert info["cpu_affinity_count"] >= 1
+    assert "available_memory_bytes" in info
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(["missing.npz"]))
+    output = tmp_path / "report.json"
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "--manifest",
+            str(manifest),
+            "--max-seconds",
+            "0.01",
+            "--max-trials",
+            "1",
+            "--output",
+            str(output),
+        ]
+    )
+    report = json.loads(output.read_text())
+    assert len(report["trials"]) == 1
+    assert report["selected_candidate"] == "baseline"
+    assert report["hardware"]["cpu_affinity_count"] >= 1
+
+
+def test_benchmark_rejects_unavailable_cuda():
+    import pytest
+
+    from diffusion_planner.benchmark import resolve_device
+
+    assert resolve_device("cpu") == torch.device("cpu")
+    if not torch.cuda.is_available():
+        with pytest.raises(ValueError, match="CUDA"):
+            resolve_device("cuda")
+
+
+def test_fused_optimizer_candidate_matches_fp32_baseline(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from diffusion_planner.tuning import candidate, equivalent
+
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/create_synthetic_fixture.py"),
+            "--output",
+            str(tmp_path),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    config = json.loads((root / "configs/smoke-model.json").read_text())
+    baseline, fused = tmp_path / "baseline.pt", tmp_path / "fused.pt"
+    candidate(str(tmp_path), str(tmp_path / "train.json"), config, 1, 1, 2, baseline)
+    candidate(str(tmp_path), str(tmp_path / "train.json"), config, 1, 1, 2, fused, fused=True)
+    assert equivalent(torch.load(baseline, weights_only=True), torch.load(fused, weights_only=True))
+
+
+def test_benchmark_accumulation_counts_samples(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/create_synthetic_fixture.py"),
+            "--output",
+            str(tmp_path),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    output = tmp_path / "benchmark.json"
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "diffusion_planner.benchmark",
+            "--data-dir",
+            str(tmp_path),
+            "--manifest",
+            str(tmp_path / "train.json"),
+            "--config",
+            str(root / "configs/smoke-model.json"),
+            "--warmup",
+            "0",
+            "--steps",
+            "1",
+            "--accumulation-steps",
+            "2",
+            "--fused-adamw",
+            "--output",
+            str(output),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    report = json.loads(output.read_text())
+    assert report["accumulation_steps"] == 2
+    assert report["optimizer"]["fused"] is True
+    assert report["results"]["end_to_end"]["samples"] == 2
+
+
+def test_microbatch_candidate_preserves_effective_sample_count(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from diffusion_planner.tuning import candidate
+
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/create_synthetic_fixture.py"),
+            "--output",
+            str(tmp_path),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    config = json.loads((root / "configs/smoke-model.json").read_text())
+    result = tmp_path / "microbatch.pt"
+    candidate(str(tmp_path), str(tmp_path / "train.json"), config, 2, 1, 2, result, microbatch=1)
+    trial = torch.load(result, weights_only=True)
+    assert trial["samples"] == 4
+    assert trial["output"].shape[0] == 2
+    assert trial["checkpoint_portable"]
+
+
+def test_compiled_candidate_plumbing_and_checkpoint_portability(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from diffusion_planner.tuning import candidate
+
+    original = torch.nn.Module.compile
+
+    def eager_compile(module):
+        return original(module, backend="eager")
+
+    monkeypatch.setattr(torch.nn.Module, "compile", eager_compile)
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/create_synthetic_fixture.py"),
+            "--output",
+            str(tmp_path),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    config = json.loads((root / "configs/smoke-model.json").read_text())
+    result = tmp_path / "compiled.pt"
+    candidate(
+        str(tmp_path), str(tmp_path / "train.json"), config, 1, 1, 2, result, compile_model=True
+    )
+    trial = torch.load(result, weights_only=True)
+    assert trial["checkpoint_portable"]
+    assert torch.isfinite(trial["losses"]).all()
+
+
+def test_bfloat16_candidate_is_finite_and_checkpoint_portable(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from diffusion_planner.tuning import candidate
+
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/create_synthetic_fixture.py"),
+            "--output",
+            str(tmp_path),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    config = json.loads((root / "configs/smoke-model.json").read_text())
+    result = tmp_path / "bf16.pt"
+    candidate(
+        str(tmp_path), str(tmp_path / "train.json"), config, 1, 1, 2, result, precision="bf16"
+    )
+    trial = torch.load(result, weights_only=True)
+    assert trial["checkpoint_portable"]
+    assert torch.isfinite(trial["losses"]).all()

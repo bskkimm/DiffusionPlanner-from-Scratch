@@ -9,12 +9,13 @@ import subprocess
 import time
 from dataclasses import asdict
 from datetime import datetime, timezone
+from itertools import islice
 from pathlib import Path
 from uuid import uuid4
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, RandomSampler
 
 from diffusion_planner import DiffusionPlanner, PlannerConfig
 from diffusion_planner.augmentation import perturb_and_reframe
@@ -23,13 +24,21 @@ from diffusion_planner.tracking import Tracker
 from diffusion_planner.training import (
     ExponentialMovingAverage,
     LossAccumulator,
+    accumulated_train_step,
     dataset_identity,
+    diagnostic_trajectory,
     estimate_progress,
     load_checkpoint,
     save_checkpoint,
     train_step,
     validate,
 )
+
+
+def configure_compilation(model, *, enabled):
+    """Compile in place, retaining native checkpoint keys."""
+    if enabled:
+        model.compile()
 
 
 def main(argv=None):
@@ -41,6 +50,13 @@ def main(argv=None):
     parser.add_argument("--config", help="JSON PlannerConfig overrides")
     parser.add_argument("--epochs", type=int, required=True)
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--accumulation-steps", type=int, default=1)
+    parser.add_argument("--fused-adamw", action="store_true")
+    parser.add_argument("--precision", choices=("fp32", "bf16"), default="fp32")
+    parser.add_argument("--compile-model", action="store_true")
+    parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument("--persistent-workers", action="store_true")
+    parser.add_argument("--prefetch-factor", type=int, default=2)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--planning-weight", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
@@ -50,11 +66,26 @@ def main(argv=None):
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--mlflow-uri", help="optional MLflow tracking URI")
+    parser.add_argument(
+        "--log-checkpoint", action="store_true", help="upload epoch checkpoints to MLflow"
+    )
+    parser.add_argument(
+        "--log-trajectory", action="store_true", help="upload an open-loop diagnostic SVG"
+    )
     args = parser.parse_args(argv)
+    if args.log_checkpoint and not args.mlflow_uri:
+        parser.error("--log-checkpoint requires --mlflow-uri")
+    if args.log_trajectory and not args.mlflow_uri:
+        parser.error("--log-trajectory requires --mlflow-uri")
+    if args.persistent_workers and args.workers < 1:
+        parser.error("--persistent-workers requires at least one worker")
     if (
         args.epochs < 1
         or args.batch_size < 1
+        or args.accumulation_steps < 1
         or args.lr <= 0
+        or args.workers < 0
+        or args.prefetch_factor < 1
         or args.warmup_epochs < 2
         or not 0 <= args.ema_decay < 1
     ):
@@ -73,11 +104,17 @@ def main(argv=None):
         "torch_version": str(torch.__version__),
         "python_version": platform.python_version(),
         "batch_size": args.batch_size,
+        "accumulation_steps": args.accumulation_steps,
+        "fused_adamw": args.fused_adamw,
+        "precision": args.precision,
+        "compile_model": args.compile_model,
         "lr": args.lr,
         "planning_weight": args.planning_weight,
         "seed": args.seed,
         "device": args.device,
-        "workers": 0,
+        "workers": args.workers,
+        "persistent_workers": args.persistent_workers,
+        "prefetch_factor": args.prefetch_factor,
         "optimizer": "AdamW",
         "warmup_epochs": args.warmup_epochs,
         "ema_decay": args.ema_decay,
@@ -116,14 +153,23 @@ def main(argv=None):
             predicted_neighbors=config.predicted_neighbor_num,
         )
         validation_loader = DataLoader(
-            validation_dataset, batch_size=args.batch_size, shuffle=False, num_workers=0
+            validation_dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.workers
         )
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     device = torch.device(args.device)
+    if args.precision == "bf16":
+        if device.type not in ("cpu", "cuda"):
+            parser.error("bf16 autocast supports only CPU and CUDA devices")
+        if device.type == "cuda":
+            if not torch.cuda.is_available():
+                parser.error("bf16 CUDA requires an available CUDA device")
+            with torch.cuda.device(device):
+                if not torch.cuda.is_bf16_supported():
+                    parser.error("bf16 is not supported by this CUDA device")
     model = DiffusionPlanner(config).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, fused=args.fused_adamw)
     warmup = torch.optim.lr_scheduler.LinearLR(
         optimizer, start_factor=0.1, total_iters=args.warmup_epochs - 1
     )
@@ -141,6 +187,7 @@ def main(argv=None):
     )
     if args.epochs <= start:
         raise ValueError("epochs must exceed the checkpoint epoch")
+    configure_compilation(model, enabled=args.compile_model)
     output.mkdir(parents=True, exist_ok=True)
     try:
         revision = subprocess.check_output(
@@ -161,13 +208,33 @@ def main(argv=None):
         "code_revision": revision,
         "code_dirty": dirty,
         "initialization": "random" if not args.resume else "checkpoint",
-        "precision": "float32",
+        "precision": args.precision,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "resume_epoch": start,
         "requested_epochs": args.epochs,
     }
-    (output / f"session-{uuid4().hex}.json").write_text(json.dumps(session, indent=2) + "\n")
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, num_workers=0)
+    session_path = output / f"session-{uuid4().hex}.json"
+    session_path.write_text(json.dumps(session, indent=2) + "\n")
+    if args.persistent_workers:
+        # Worker startup must not consume the global RNG used by RandomSampler and training.
+        worker_generator = torch.Generator().manual_seed(args.seed)
+        loader = DataLoader(
+            dataset,
+            batch_size=args.batch_size,
+            sampler=RandomSampler(dataset),
+            num_workers=args.workers,
+            persistent_workers=True,
+            generator=worker_generator,
+            prefetch_factor=args.prefetch_factor,
+        )
+    else:
+        loader = DataLoader(
+            dataset,
+            batch_size=args.batch_size,
+            shuffle=True,
+            num_workers=args.workers,
+            prefetch_factor=args.prefetch_factor if args.workers else None,
+        )
     started = time.monotonic()
     wall_started = datetime.now(timezone.utc)
     tracker = Tracker(args.mlflow_uri)
@@ -177,40 +244,67 @@ def main(argv=None):
             "seed": args.seed,
             "device": args.device,
             "batch_size": args.batch_size,
+            "workers": args.workers,
+            "persistent_workers": args.persistent_workers,
+            "accumulation_steps": args.accumulation_steps,
+            "effective_batch_size": args.batch_size * args.accumulation_steps,
+            "fused_adamw": args.fused_adamw,
+            "compile_model": args.compile_model,
             "lr": args.lr,
             "resume_epoch": start,
             "code_revision": revision,
             "code_dirty": str(dirty),
             "python": platform.python_version(),
             "torch": str(torch.__version__),
-            "precision": "float32",
+            "precision": args.precision,
+            "initialization": session["initialization"],
+            "requested_epochs": args.epochs,
+            "validation_identity": recipe.get("validation_identity", "none"),
+            "optimizer": recipe["optimizer"],
+            "augmentation": args.augment,
         }
     )
     status = "FAILED"
     try:
+        tracker.log_artifact(session_path, artifact_path="provenance")
         for epoch in range(start, args.epochs):
+            epoch_started = time.monotonic()
             epoch_losses = LossAccumulator()
-            for inputs, ego, neighbors, mask in loader:
-                inputs = {key: value.to(device) for key, value in inputs.items()}
-                ego, neighbors, mask = ego.to(device), neighbors.to(device), mask.to(device)
-                if args.augment:
-                    inputs, ego, neighbors = perturb_and_reframe(inputs, ego, neighbors)
-                    ego, _ = encode_future(ego, mask_padding=False)
-                    neighbors, mask = encode_future(neighbors, mask_padding=True)
-                inputs = normalize_observations(inputs)
-                losses = train_step(
-                    model,
-                    optimizer,
-                    inputs,
-                    ego,
-                    neighbors,
-                    mask,
-                    planning_weight=args.planning_weight,
-                )
+            batches = iter(loader)
+            while group := list(islice(batches, args.accumulation_steps)):
+                prepared = []
+                for inputs, ego, neighbors, mask in group:
+                    prepare_device = device if args.accumulation_steps == 1 else torch.device("cpu")
+                    inputs = {key: value.to(prepare_device) for key, value in inputs.items()}
+                    ego, neighbors, mask = (
+                        ego.to(prepare_device),
+                        neighbors.to(prepare_device),
+                        mask.to(prepare_device),
+                    )
+                    if args.augment:
+                        inputs, ego, neighbors = perturb_and_reframe(inputs, ego, neighbors)
+                        ego, _ = encode_future(ego, mask_padding=False)
+                        neighbors, mask = encode_future(neighbors, mask_padding=True)
+                    inputs = normalize_observations(inputs)
+                    prepared.append((inputs, ego, neighbors, mask))
+                with torch.autocast(
+                    device_type=device.type, dtype=torch.bfloat16, enabled=args.precision == "bf16"
+                ):
+                    if args.accumulation_steps == 1:
+                        losses_list = [
+                            train_step(
+                                model, optimizer, *prepared[0], planning_weight=args.planning_weight
+                            )
+                        ]
+                    else:
+                        losses_list = accumulated_train_step(
+                            model, optimizer, prepared, planning_weight=args.planning_weight
+                        )
                 ema.update(model)
-                epoch_losses.add(
-                    losses, batch_size=ego.size(0), valid_neighbors=int((~mask).sum().item())
-                )
+                for (_, ego, _, mask), losses in zip(prepared, losses_list, strict=True):
+                    epoch_losses.add(
+                        losses, batch_size=ego.size(0), valid_neighbors=int((~mask).sum().item())
+                    )
             training = epoch_losses.summary(planning_weight=args.planning_weight)
             validation = (
                 validate(
@@ -233,6 +327,14 @@ def main(argv=None):
                 scheduler=scheduler,
                 ema=ema,
             )
+            if args.log_checkpoint:
+                tracker.log_artifact(checkpoint, artifact_path=f"checkpoints/epoch-{epoch + 1}")
+            if args.log_trajectory:
+                diagnostic_loader = validation_loader if validation_loader is not None else loader
+                svg = diagnostic_trajectory(model, diagnostic_loader, device=device, seed=args.seed)
+                image_path = output / f"diagnostic-trajectory-epoch-{epoch + 1}.svg"
+                image_path.write_text(svg, encoding="utf-8")
+                tracker.log_artifact(image_path, artifact_path="diagnostic_trajectory")
             elapsed = time.monotonic() - started
             wall_elapsed = (datetime.now(timezone.utc) - wall_started).total_seconds()
             progress = estimate_progress(
@@ -254,11 +356,29 @@ def main(argv=None):
                     "active_seconds": elapsed,
                     "session_wall_seconds": wall_elapsed,
                     "remaining_seconds": progress["remaining_seconds"],
+                    "epoch_seconds": time.monotonic() - epoch_started,
+                    "completed_epochs": progress["completed_epochs"],
+                    "total_epochs": progress["total_epochs"],
+                    "fraction_complete": progress["fraction_complete"],
                 },
                 step=epoch + 1,
                 tags={
                     "finish_utc": progress["finish"].isoformat(),
                     "estimate_provisional": str(progress["provisional"]),
+                    "estimate_updated_utc": progress["updated_at"].isoformat(),
+                    **(
+                        {
+                            "diagnostic_trajectory_split": (
+                                "validation" if validation_loader is not None else "training"
+                            ),
+                            "diagnostic_trajectory_protocol": (
+                                "open-loop DPM-Solver++, 10 steps, temperature 0.5, "
+                                f"seed {args.seed}, model weights"
+                            ),
+                        }
+                        if args.log_trajectory
+                        else {}
+                    ),
                 },
             )
             if validation is not None:
@@ -266,6 +386,7 @@ def main(argv=None):
             print(
                 f"epoch {epoch + 1}/{args.epochs} loss={training['loss']:.6f} "
                 f"active_seconds={elapsed:.1f} wall_seconds={wall_elapsed:.1f} "
+                f"epoch_seconds={time.monotonic() - epoch_started:.1f} "
                 f"remaining_seconds={progress['remaining_seconds']:.1f} "
                 f"finish={progress['finish'].isoformat()} provisional={progress['provisional']}",
                 flush=True,

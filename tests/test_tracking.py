@@ -46,3 +46,28 @@ def test_sqlite_tracking_round_trip_when_mlflow_installed(tmp_path):
     assert len(runs) == 1
     assert runs[0].data.metrics["loss"] == 0.5
     assert runs[0].info.status == "FINISHED"
+
+
+def test_artifacts_are_disabled_without_tracking(tmp_path):
+    tracker = Tracker(None)
+    tracker.log_artifact(tmp_path / "missing")
+
+
+def test_enabled_tracker_uploads_requested_artifact(monkeypatch, tmp_path):
+    calls = []
+    fake = SimpleNamespace(
+        set_tracking_uri=lambda value: None,
+        set_experiment=lambda value: None,
+        start_run=lambda: None,
+        log_params=lambda values: None,
+        log_artifact=lambda path, artifact_path: calls.append((path, artifact_path)),
+        end_run=lambda status: None,
+    )
+    monkeypatch.setitem(sys.modules, "mlflow", fake)
+    artifact = tmp_path / "checkpoint.pt"
+    artifact.write_bytes(b"test")
+    tracker = Tracker("sqlite:///test.db")
+    tracker.start({})
+    tracker.log_artifact(artifact, artifact_path="checkpoints")
+    tracker.close()
+    assert calls == [(str(artifact), "checkpoints")]

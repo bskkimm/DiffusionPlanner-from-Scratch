@@ -56,11 +56,25 @@ python -m diffusion_planner.train --data-dir /path/to/npz \
   --config configs/paper-model.json --output checkpoints/example --epochs 2 --batch-size 1 --augment --resume
 ```
 
+The trainer's `--batch-size` is its microbatch size. `--accumulation-steps N`
+performs one optimizer and EMA update for up to N microbatches, giving an
+effective batch of batch size × N for this single-process trainer. A final
+partial group uses its actual number of samples and valid neighbor points.
+With accumulation enabled, augmentation and normalization run on CPU and
+microbatches move to the device individually. Changing the partition can change
+random augmentation and dropout draws. `--fused-adamw` selects the fused
+optimizer on supported devices. `--precision bf16` enables bfloat16 autocast
+for training, while validation remains FP32. `--compile-model` opts into
+PyTorch compilation. CUDA BF16 and the production compilation backend need
+verification on the target hardware.
+
 The runner checks a SHA-256 identity over ordered split files and recipe before
 resuming, writes per-session configuration records and saves an atomic
-checkpoint at each epoch boundary. Exact continuation has been tested with a
-synthetic CPU fixture and zero loader workers. Checkpoints use pickle: load only
-trusted files. The `--epochs` value is the desired total, not extra epochs.
+checkpoint at each epoch boundary. Exact continuation has been tested with
+synthetic CPU fixtures with zero workers, one nonpersistent worker, or one
+persistent worker. Set `--workers 1 --persistent-workers` to use persistent
+loading. Exactness covers deterministic NPZ reads and augmentation in the main
+process. Worker-side stochastic transforms need their own recovery protocol. Checkpoints use pickle: load only trusted files. The `--epochs` value is the desired total, not extra epochs.
 
 ```bash
 python -m diffusion_planner.evaluate --data-dir /path/to/npz \
@@ -76,15 +90,22 @@ python -m diffusion_planner.tuning --data-dir /path/to/npz \
 Evaluation reports diagnostic single-sample open-loop displacement, not
 nuPlan's closed-loop score. Collision guidance and checkpoint compatibility
 have only limited CPU fixtures, and exact box ties can differ from upstream.
-Benchmarks are CPU paths; the tuner considers only one and two CPU threads,
-uses repeated isolated trials, and retains the baseline unless correctness and
-a measured speed gain are established. Its time limit applies to trial
+Benchmarks support CPU and an unverified CUDA path. The tuner compares one
+and two CPU threads and can include worker persistence and prefetch settings with
+`--include-workers` or fused AdamW with `--include-fused`. Set `--max-trials`
+to bound candidate trials. `--include-microbatch`, `--include-bf16` and
+`--include-compile` add their respective comparisons. Set a sufficiently high
+trial limit for each selected candidate to run twice. It uses
+repeated isolated trials and retains the baseline unless correctness and a
+measured speed gain are established. Its time limit applies to trial
 execution, including child-process startup. Results are not universal.
 
 To opt into MLflow, install `.[tracking]`, pass
 `--mlflow-uri sqlite:///mlflow.db` to the training command, and inspect with
 `mlflow ui --backend-store-uri sqlite:///mlflow.db`. Each resumed session starts
-a new run linked by its recipe/data identity. Logging failures are visible.
+a new run linked by its recipe/data identity. Logging failures are visible. Add
+`--log-trajectory` for a sampled open-loop diagnostic SVG or `--log-checkpoint`
+to upload checkpoints. Both require `--mlflow-uri`.
 
 ## Illustrated notebook
 
