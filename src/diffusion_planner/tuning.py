@@ -318,6 +318,7 @@ def main(argv=None):
         settings += [("compiled", 1, 0), ("compiled", 1, 0)]
     if args.include_bf16:
         settings += [("bf16", 1, 0), ("bf16", 1, 0)]
+    omitted = sorted({name for name, _, _ in settings[args.max_trials :]})
     settings = settings[: args.max_trials]
     trials, reference = [], None
     deadline = time.monotonic() + args.max_seconds
@@ -470,6 +471,7 @@ def main(argv=None):
         "hardware": hardware,
         "max_seconds": args.max_seconds,
         "max_trials": args.max_trials,
+        "omitted_candidates": omitted,
         "timing_scope": "end-to-end data loading, normalization, forward, backward and optimizer",
         "limitations": "CPU only; no GPU tuning",
     }

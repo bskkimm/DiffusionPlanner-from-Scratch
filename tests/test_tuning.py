@@ -155,6 +155,35 @@ def test_benchmark_accumulation_counts_samples(tmp_path):
     assert report["optimizer"]["fused"] is True
     assert report["results"]["end_to_end"]["samples"] == 2
 
+    single_manifest = tmp_path / "single.json"
+    single_manifest.write_text(json.dumps(["train-0.npz"]))
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "diffusion_planner.benchmark",
+            "--data-dir",
+            str(tmp_path),
+            "--manifest",
+            str(single_manifest),
+            "--config",
+            str(root / "configs/smoke-model.json"),
+            "--warmup",
+            "0",
+            "--steps",
+            "1",
+            "--accumulation-steps",
+            "2",
+            "--output",
+            str(output),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+    report = json.loads(output.read_text())
+    assert report["results"]["end_to_end"]["samples"] == 1
+
 
 def test_microbatch_candidate_preserves_effective_sample_count(tmp_path):
     import json

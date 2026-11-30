@@ -7,6 +7,7 @@ import platform
 import resource
 import time
 from dataclasses import asdict
+from itertools import islice
 from pathlib import Path
 
 import torch
@@ -85,22 +86,22 @@ def main(argv=None):
 
     def batches():
         while True:
-            yield from loader
+            iterator = iter(loader)
+            while group := list(islice(iterator, args.accumulation_steps)):
+                yield group
 
     def update(group):
         prepared = []
         for inputs, ego, neighbors, mask in group:
-            # The practical accumulation path prepares CPU microbatches individually.
+            if args.accumulation_steps == 1:
+                inputs = {name: value.to(device) for name, value in inputs.items()}
+                ego, neighbors, mask = ego.to(device), neighbors.to(device), mask.to(device)
             prepared.append((normalize_observations(inputs), ego, neighbors, mask))
         with torch.autocast(
             device_type=device.type, dtype=torch.bfloat16, enabled=args.precision == "bf16"
         ):
             if args.accumulation_steps == 1:
-                inputs, ego, neighbors, mask = prepared[0]
-                inputs = {name: value.to(device) for name, value in inputs.items()}
-                train_step(
-                    model, optimizer, inputs, ego.to(device), neighbors.to(device), mask.to(device)
-                )
+                train_step(model, optimizer, *prepared[0])
             else:
                 accumulated_train_step(model, optimizer, prepared)
         if device.type == "cuda":
@@ -113,17 +114,14 @@ def main(argv=None):
     first_batch_seconds = time.perf_counter() - first_batch_start
     warmup_start = time.perf_counter()
     for _ in range(args.warmup):
-        update([cached] * args.accumulation_steps)
+        update(cached)
     warmup_seconds = time.perf_counter() - warmup_start
     results = {}
     for mode in ("loader", "cached_step", "end_to_end"):
         elapsed, wait, samples = 0.0, 0.0, 0
         for _ in range(args.steps):
             before = time.perf_counter()
-            group = [
-                cached if mode == "cached_step" else next(stream)
-                for _ in range(args.accumulation_steps)
-            ]
+            group = cached if mode == "cached_step" else next(stream)
             after_load = time.perf_counter()
             if mode != "loader":
                 update(group)
