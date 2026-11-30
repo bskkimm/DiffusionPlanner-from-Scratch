@@ -90,11 +90,12 @@ python -m diffusion_planner.tuning --data-dir /path/to/npz \
 Evaluation reports diagnostic single-sample open-loop displacement, not
 nuPlan's closed-loop score. Collision guidance and checkpoint compatibility
 have only limited CPU fixtures, and exact box ties can differ from upstream.
-Benchmarks support CPU and an unverified CUDA path. The tuner compares one
+Benchmarks and the tuner support CPU and an unverified CUDA path. On CPU, the tuner compares one
 and two CPU threads and can include worker persistence and prefetch settings with
 `--include-workers` or fused AdamW with `--include-fused`. Set `--max-trials`
 to bound candidate trials. `--include-microbatch`, `--include-bf16` and
-`--include-compile` add their respective comparisons. Set a sufficiently high
+`--include-compile` add their respective comparisons. `--include-pin-memory`
+adds a pinned-memory candidate on CUDA. Set a sufficiently high
 trial limit for each selected candidate to run twice. It uses
 repeated isolated trials and retains the baseline unless correctness and a
 measured speed gain are established. Its time limit applies to trial

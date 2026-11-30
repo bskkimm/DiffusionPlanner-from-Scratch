@@ -1,4 +1,4 @@
-"""Bounded CPU loader and thread tuning against a checked FP32 baseline."""
+"""Bounded loader and training tuning against a checked FP32 baseline."""
 
 import argparse
 import io
@@ -39,6 +39,19 @@ def equivalent(reference: dict, candidate: dict, *, rtol=1e-4, atol=1e-6) -> boo
             ):
                 return False
     return True
+
+
+def resolve_device(name):
+    """Resolve supported devices and reject unavailable accelerators before trials."""
+    device = torch.device(name)
+    if device.type not in {"cpu", "cuda"}:
+        raise ValueError("tuning supports CPU and CUDA only")
+    if device.type == "cuda":
+        if not torch.cuda.is_available():
+            raise ValueError("CUDA is unavailable")
+        if device.index is not None and device.index >= torch.cuda.device_count():
+            raise ValueError("CUDA device index is unavailable")
+    return device
 
 
 def hardware_inventory():
@@ -113,8 +126,16 @@ def candidate(
     precision="fp32",
     persistent=False,
     prefetch_factor=2,
+    device="cpu",
+    pin_memory=False,
 ):
     """Run one isolated candidate using actual loss, gradients and updates."""
+    device = resolve_device(device)
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
+        torch.cuda.reset_peak_memory_stats(device)
+        if precision == "bf16" and not torch.cuda.is_bf16_supported():
+            raise ValueError("CUDA device does not support bfloat16")
     torch.set_num_threads(threads)
     torch.manual_seed(42)
     cfg = PlannerConfig(**config)
@@ -129,6 +150,7 @@ def candidate(
         batch_size=batch_size,
         shuffle=False,
         num_workers=workers,
+        pin_memory=pin_memory,
         persistent_workers=persistent,
         prefetch_factor=prefetch_factor if workers else None,
         generator=torch.Generator().manual_seed(42),
@@ -155,27 +177,36 @@ def candidate(
             batches.append((inputs, ego[part], neighbors[part], mask[part]))
         return batches
 
-    model = DiffusionPlanner(cfg)
+    model = DiffusionPlanner(cfg).to(device)
     if compile_model:
         model.compile()
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4, fused=fused)
     model.eval()
-    with torch.no_grad(), torch.autocast("cpu", dtype=torch.bfloat16, enabled=precision == "bf16"):
+    with (
+        torch.no_grad(),
+        torch.autocast(device.type, dtype=torch.bfloat16, enabled=precision == "bf16"),
+    ):
         outputs = []
         for inputs, ego, _, _ in split(batch):
+            inputs = {name: value.to(device) for name, value in inputs.items()}
             encoded, _ = model(inputs)
-            noisy = torch.randn(ego.size(0), cfg.participant_num, cfg.trajectory_dim)
-            outputs.append(model.denoise(noisy, torch.full((ego.size(0),), 0.5), encoded, inputs))
+            noisy = torch.randn(ego.size(0), cfg.participant_num, cfg.trajectory_dim, device=device)
+            times = torch.full((ego.size(0),), 0.5, device=device)
+            outputs.append(model.denoise(noisy, times, encoded, inputs))
         output = torch.cat(outputs)
     torch.manual_seed(314)
 
     def update(model, optimizer, group):
-        with torch.autocast("cpu", dtype=torch.bfloat16, enabled=precision == "bf16"):
+        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=precision == "bf16"):
             return update_autocast(model, optimizer, group)
 
     def update_autocast(model, optimizer, group):
         if len(group) == 1:
-            return train_step(model, optimizer, *group[0])["loss"]
+            inputs, ego, neighbors, mask = group[0]
+            inputs = {name: value.to(device) for name, value in inputs.items()}
+            return train_step(
+                model, optimizer, inputs, ego.to(device), neighbors.to(device), mask.to(device)
+            )["loss"]
         results = accumulated_train_step(model, optimizer, group)
         samples = sum(ego.size(0) for _, ego, _, _ in group)
         valid = sum(int((~mask).sum()) for _, _, _, mask in group)
@@ -191,6 +222,8 @@ def candidate(
 
     losses = []
     update(model, optimizer, split(batch))
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
     start = time.perf_counter()
     samples = 0
     for _ in range(steps):
@@ -198,39 +231,52 @@ def candidate(
         group = split(batch)
         losses.append(update(model, optimizer, group).item())
         samples += batch[1].size(0)
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
     elapsed = time.perf_counter() - start
     # Verify model/optimizer portability before any candidate can be selected.
     checkpoint = io.BytesIO()
     torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict()}, checkpoint)
     checkpoint.seek(0)
     restored = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    clone = DiffusionPlanner(cfg)
+    clone = DiffusionPlanner(cfg).to(device)
     clone.load_state_dict(restored["model"])
+    if compile_model:
+        clone.compile()
     clone_optimizer = torch.optim.AdamW(clone.parameters(), lr=1e-4, fused=fused)
     clone_optimizer.load_state_dict(restored["optimizer"])
     rng = torch.get_rng_state()
+    cuda_rng = torch.cuda.get_rng_state(device) if device.type == "cuda" else None
     update(model, optimizer, group)
     torch.set_rng_state(rng)
+    if cuda_rng is not None:
+        torch.cuda.set_rng_state(cuda_rng, device)
     update(clone, clone_optimizer, group)
     portable = all(
         torch.equal(value, clone.state_dict()[name]) for name, value in model.state_dict().items()
     )
     torch.save(
         {
-            "output": output.detach().float(),
+            "output": output.detach().float().cpu(),
             "losses": torch.tensor(losses),
             "gradients": {
-                name: param.grad.detach().clone()
+                name: param.grad.detach().cpu().clone()
                 for name, param in model.named_parameters()
                 if param.grad is not None
             },
             "parameters": {
-                name: value.detach().clone() for name, value in model.state_dict().items()
+                name: value.detach().cpu().clone() for name, value in model.state_dict().items()
             },
             "checkpoint_portable": portable,
             "seconds": elapsed,
             "samples": samples,
             "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            "cuda_peak_allocated_bytes": torch.cuda.max_memory_allocated(device)
+            if device.type == "cuda"
+            else None,
+            "cuda_peak_reserved_bytes": torch.cuda.max_memory_reserved(device)
+            if device.type == "cuda"
+            else None,
         },
         result,
     )
@@ -242,6 +288,7 @@ def main(argv=None):
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--config")
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--device", default="cpu", help="CPU or CUDA device")
     parser.add_argument("--steps", type=int, default=2)
     parser.add_argument("--max-seconds", type=float, required=True)
     parser.add_argument("--output", required=True)
@@ -261,7 +308,11 @@ def main(argv=None):
     parser.add_argument(
         "--include-compile", action="store_true", help="compare compiled model calls when supported"
     )
-    parser.add_argument("--include-bf16", action="store_true", help="compare CPU bfloat16")
+    parser.add_argument("--include-bf16", action="store_true", help="compare bfloat16 autocast")
+    parser.add_argument(
+        "--include-pin-memory", action="store_true", help="compare pinned CUDA loading"
+    )
+    parser.add_argument("--child-pin-memory", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--child-bf16", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--child-compile", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--child-fused", action="store_true", help=argparse.SUPPRESS)
@@ -273,6 +324,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.batch_size < 1 or args.steps < 2 or args.max_seconds <= 0 or args.max_trials < 1:
         parser.error("positive batch/time and at least two steps are required")
+    try:
+        device = resolve_device(args.device)
+    except (ValueError, RuntimeError) as exc:
+        parser.error(str(exc))
     cfg = asdict(
         PlannerConfig(**(json.loads(Path(args.config).read_text()) if args.config else {}))
     )
@@ -294,9 +349,19 @@ def main(argv=None):
             precision="bf16" if args.child_bf16 else "fp32",
             persistent=args.child_persistent,
             prefetch_factor=args.child_prefetch,
+            device=device,
+            pin_memory=args.child_pin_memory,
         )
         return
     hardware = hardware_inventory()
+    if device.type == "cuda":
+        free, total = torch.cuda.mem_get_info(device)
+        hardware.update(
+            cuda_device_name=torch.cuda.get_device_name(device),
+            cuda_free_bytes=free,
+            cuda_total_bytes=total,
+            torch_cuda_version=torch.version.cuda,
+        )
     cpus = hardware["cpu_affinity_count"]
     settings = [("baseline", 1, 0), ("baseline", 1, 0)]
     if cpus >= 2:
@@ -318,6 +383,8 @@ def main(argv=None):
         settings += [("compiled", 1, 0), ("compiled", 1, 0)]
     if args.include_bf16:
         settings += [("bf16", 1, 0), ("bf16", 1, 0)]
+    if args.include_pin_memory and device.type == "cuda":
+        settings += [("pinned_memory", 1, 0), ("pinned_memory", 1, 0)]
     omitted = sorted({name for name, _, _ in settings[args.max_trials :]})
     settings = settings[: args.max_trials]
     trials, reference = [], None
@@ -367,6 +434,8 @@ def main(argv=None):
                 args.manifest,
                 "--batch-size",
                 str(args.batch_size),
+                "--device",
+                str(device),
                 "--steps",
                 str(args.steps),
                 "--max-seconds",
@@ -390,6 +459,8 @@ def main(argv=None):
                 command.append("--child-compile")
             if name == "bf16":
                 command.append("--child-bf16")
+            if name == "pinned_memory":
+                command.append("--child-pin-memory")
             if name in {"persistent_worker", "prefetch_four"}:
                 command.append("--child-persistent")
             if name == "prefetch_four":
@@ -419,6 +490,8 @@ def main(argv=None):
                     samples=data["samples"],
                     peak_rss_kib=data["peak_rss_kib"],
                     checkpoint_portable=data["checkpoint_portable"],
+                    cuda_peak_allocated_bytes=data["cuda_peak_allocated_bytes"],
+                    cuda_peak_reserved_bytes=data["cuda_peak_reserved_bytes"],
                 )
                 if name == "baseline" and reference is None:
                     reference = data
@@ -446,6 +519,7 @@ def main(argv=None):
         "selected_persistent_workers": selected_name in {"persistent_worker", "prefetch_four"},
         "selected_prefetch_factor": 4 if selected_name == "prefetch_four" else 2,
         "selected_fused": selected_name == "fused_adamw",
+        "selected_pin_memory": selected_name == "pinned_memory",
         "selected_compile": selected_name == "compiled",
         "selected_precision": "bf16" if selected_name == "bf16" else "fp32",
         "selected_accumulation_steps": 2 if selected_name == "half_microbatch" else 1,
@@ -460,7 +534,7 @@ def main(argv=None):
         ),
         "baseline_measured": reference is not None,
         "trials": trials,
-        "device": "cpu",
+        "device": str(device),
         "precision": "float32",
         "model": cfg,
         "data_identity": identity,
@@ -473,7 +547,11 @@ def main(argv=None):
         "max_trials": args.max_trials,
         "omitted_candidates": omitted,
         "timing_scope": "end-to-end data loading, normalization, forward, backward and optimizer",
-        "limitations": "CPU only; no GPU tuning",
+        "limitations": (
+            "CUDA tuning is unverified on target hardware"
+            if device.type == "cuda"
+            else "CPU run; CUDA not measured"
+        ),
     }
     Path(args.output).write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

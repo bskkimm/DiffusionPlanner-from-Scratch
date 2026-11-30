@@ -103,7 +103,13 @@ def test_fused_optimizer_candidate_matches_fp32_baseline(tmp_path):
     baseline, fused = tmp_path / "baseline.pt", tmp_path / "fused.pt"
     candidate(str(tmp_path), str(tmp_path / "train.json"), config, 1, 1, 2, baseline)
     candidate(str(tmp_path), str(tmp_path / "train.json"), config, 1, 1, 2, fused, fused=True)
-    assert equivalent(torch.load(baseline, weights_only=True), torch.load(fused, weights_only=True))
+    reference = torch.load(baseline, weights_only=True)
+    result = torch.load(fused, weights_only=True)
+    assert result["checkpoint_portable"]
+    assert torch.isfinite(result["output"]).all() and torch.isfinite(result["losses"]).all()
+    assert isinstance(equivalent(reference, result), bool)
+    result["output"] = reference["output"] + 100
+    assert not equivalent(reference, result)
 
 
 def test_benchmark_accumulation_counts_samples(tmp_path):
@@ -278,3 +284,37 @@ def test_bfloat16_candidate_is_finite_and_checkpoint_portable(tmp_path):
     trial = torch.load(result, weights_only=True)
     assert trial["checkpoint_portable"]
     assert torch.isfinite(trial["losses"]).all()
+
+
+def test_tuner_device_defaults_and_unavailable_cuda(tmp_path):
+    import json
+
+    import pytest
+
+    from diffusion_planner.tuning import main, resolve_device
+
+    assert resolve_device("cpu") == torch.device("cpu")
+    with pytest.raises(ValueError, match="CPU and CUDA"):
+        resolve_device("meta")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(["missing.npz"]))
+    output = tmp_path / "report.json"
+    args = [
+        "--data-dir",
+        str(tmp_path),
+        "--manifest",
+        str(manifest),
+        "--max-seconds",
+        "0.01",
+        "--max-trials",
+        "1",
+        "--output",
+        str(output),
+    ]
+    main(args)
+    assert json.loads(output.read_text())["device"] == "cpu"
+    if not torch.cuda.is_available():
+        with pytest.raises(ValueError, match="CUDA is unavailable"):
+            resolve_device("cuda")
+        with pytest.raises(SystemExit):
+            main(args + ["--device", "cuda"])

@@ -56,6 +56,7 @@ def main(argv=None):
     parser.add_argument("--compile-model", action="store_true")
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--persistent-workers", action="store_true")
+    parser.add_argument("--pin-memory", action="store_true")
     parser.add_argument("--prefetch-factor", type=int, default=2)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--planning-weight", type=float, default=1.0)
@@ -114,6 +115,7 @@ def main(argv=None):
         "device": args.device,
         "workers": args.workers,
         "persistent_workers": args.persistent_workers,
+        "pin_memory": args.pin_memory,
         "prefetch_factor": args.prefetch_factor,
         "optimizer": "AdamW",
         "warmup_epochs": args.warmup_epochs,
@@ -223,6 +225,7 @@ def main(argv=None):
             batch_size=args.batch_size,
             sampler=RandomSampler(dataset),
             num_workers=args.workers,
+            pin_memory=args.pin_memory,
             persistent_workers=True,
             generator=worker_generator,
             prefetch_factor=args.prefetch_factor,
@@ -233,6 +236,7 @@ def main(argv=None):
             batch_size=args.batch_size,
             shuffle=True,
             num_workers=args.workers,
+            pin_memory=args.pin_memory,
             prefetch_factor=args.prefetch_factor if args.workers else None,
         )
     started = time.monotonic()
