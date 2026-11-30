@@ -141,6 +141,18 @@ def test_training_cli_runs_and_resumes(tmp_path):
         "--epochs",
     ]
     env = dict(os.environ, OMP_NUM_THREADS="1")
+    import fcntl
+
+    (tmp_path / "run").mkdir()
+    with (tmp_path / "run" / ".distributed.lock").open("a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for extra in ([], ["--resume"]):
+            locked = subprocess.run(cmd + ["1", *extra], env=env, capture_output=True, text=True)
+            assert locked.returncode != 0
+            assert "another training run owns the output directory" in locked.stderr
+            assert not (tmp_path / "run" / "latest.pt").exists()
+            assert not list((tmp_path / "run").glob("session-*.json"))
+
     first = subprocess.run(cmd + ["1"], check=True, env=env, capture_output=True, text=True)
     assert "validation_loss=" in first.stdout
     (tmp_path / "duplicate.npz").write_bytes((tmp_path / "sample.npz").read_bytes())

@@ -1,6 +1,7 @@
 """Practical single-process NPZ training (not the official distributed recipe)."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 import platform
@@ -135,6 +136,18 @@ def main(argv=None):
         identity = dataset_identity(args.data_dir, args.manifest, recipe)
     output = Path(args.output)
     checkpoint = output / "latest.pt"
+    output.mkdir(parents=True, exist_ok=True)
+    # Share the distributed trainer's advisory lock to prevent mixed-mode writers.
+    with (output / ".distributed.lock").open("a") as lock_file:
+        try:
+            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("another training run owns the output directory") from exc
+        _run_locked(args, config, identity, output, checkpoint, parser, recipe)
+
+
+def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
+    """Run with the output lock held from checkpoint inspection through completion."""
     if checkpoint.exists() and not args.resume:
         raise FileExistsError("checkpoint exists; use --resume or a new output directory")
     if args.resume and not checkpoint.is_file():
