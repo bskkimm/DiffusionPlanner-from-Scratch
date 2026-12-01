@@ -179,7 +179,60 @@ def candidate(
             batches.append((inputs, ego[part], neighbors[part], mask[part]))
         return batches
 
-    model = DiffusionPlanner(cfg).to(device)
+    model = DiffusionPlanner(cfg)
+    # Keep correctness probes separate from the stochastic, timed training path.
+    # CPU-generated draws are sliced before transfer so accelerator memory remains
+    # bounded by the candidate microbatch size.
+    probe = DiffusionPlanner(cfg).to(device)
+    probe.load_state_dict(model.state_dict())
+    if compile_model:
+        probe.compile()
+    probe.eval()  # Dropout changes its random stream with batch partitioning.
+    probe_optimizer = torch.optim.AdamW(probe.parameters(), lr=1e-4, eps=1e-4, fused=fused)
+    generator = torch.Generator().manual_seed(314)
+    probe_losses = []
+    for _ in range(steps + 2):
+        group = split(batch)
+        count = batch[1].size(0)
+        times = torch.rand(count, generator=generator) * (1 - 1e-3) + 1e-3
+        noises = torch.randn(count, cfg.participant_num, cfg.future_len, 4, generator=generator)
+        valid = sum(int((~mask).sum()) for _, _, _, mask in group)
+        probe_optimizer.zero_grad(set_to_none=True)
+        offset = 0
+        total_value = 0.0
+        for inputs, ego, neighbors, mask in group:
+            size = ego.size(0)
+            part = slice(offset, offset + size)
+            offset += size
+            inputs = {name: value.to(device) for name, value in inputs.items()}
+            with torch.autocast(device.type, dtype=torch.bfloat16, enabled=precision == "bf16"):
+                loss = probe.diffusion_loss(
+                    inputs,
+                    ego.to(device),
+                    neighbors.to(device),
+                    mask.to(device),
+                    diffusion_time=times[part].to(device),
+                    diffusion_noise=noises[part].to(device),
+                )
+                total = loss["ego_planning_loss"] * (size / count)
+                total = total + loss["neighbor_prediction_loss"] * (
+                    int((~mask).sum()) / max(valid, 1)
+                )
+            total.backward()
+            total_value += total.detach().item()
+        torch.nn.utils.clip_grad_norm_(probe.parameters(), 5.0, error_if_nonfinite=True)
+        probe_optimizer.step()
+        probe_losses.append(total_value)
+    probe_gradients = {
+        name: param.grad.detach().cpu().clone()
+        for name, param in probe.named_parameters()
+        if param.grad is not None
+    }
+    probe_parameters = {
+        name: value.detach().cpu().clone() for name, value in probe.state_dict().items()
+    }
+    del probe_optimizer, probe
+    model.to(device)
     if compile_model:
         model.compile()
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4, fused=fused)
@@ -189,10 +242,18 @@ def candidate(
         torch.autocast(device.type, dtype=torch.bfloat16, enabled=precision == "bf16"),
     ):
         outputs = []
+        output_noise = torch.randn(
+            batch[1].size(0),
+            cfg.participant_num,
+            cfg.trajectory_dim,
+            generator=torch.Generator().manual_seed(42),
+        )
+        offset = 0
         for inputs, ego, _, _ in split(batch):
             inputs = {name: value.to(device) for name, value in inputs.items()}
             encoded, _ = model(inputs)
-            noisy = torch.randn(ego.size(0), cfg.participant_num, cfg.trajectory_dim, device=device)
+            noisy = output_noise[offset : offset + ego.size(0)].to(device)
+            offset += ego.size(0)
             times = torch.full((ego.size(0),), 0.5, device=device)
             outputs.append(model.denoise(noisy, times, encoded, inputs))
         output = torch.cat(outputs)
@@ -260,15 +321,9 @@ def candidate(
     torch.save(
         {
             "output": output.detach().float().cpu(),
-            "losses": torch.tensor(losses),
-            "gradients": {
-                name: param.grad.detach().cpu().clone()
-                for name, param in model.named_parameters()
-                if param.grad is not None
-            },
-            "parameters": {
-                name: value.detach().cpu().clone() for name, value in model.state_dict().items()
-            },
+            "losses": torch.tensor(probe_losses),
+            "gradients": probe_gradients,
+            "parameters": probe_parameters,
             "checkpoint_portable": portable,
             "seconds": elapsed,
             "samples": samples,

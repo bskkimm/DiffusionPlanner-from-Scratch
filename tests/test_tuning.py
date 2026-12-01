@@ -218,6 +218,12 @@ def test_microbatch_candidate_preserves_effective_sample_count(tmp_path):
     assert trial["samples"] == 4
     assert trial["output"].shape[0] == 2
     assert trial["checkpoint_portable"]
+    baseline_path = tmp_path / "baseline.pt"
+    candidate(str(tmp_path), str(tmp_path / "train.json"), config, 2, 1, 2, baseline_path)
+    baseline = torch.load(baseline_path, weights_only=True)
+    assert equivalent(baseline, trial)
+    next(iter(trial["gradients"].values())).add_(1)
+    assert not equivalent(baseline, trial)
 
 
 def test_compiled_candidate_plumbing_and_checkpoint_portability(tmp_path, monkeypatch):
