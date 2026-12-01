@@ -25,10 +25,21 @@ def test_no_large_files_private_keys_or_conflict_markers():
         assert len(data) <= 2_000_000, path
         assert not any(header in data for header in private_headers), path
         if path.suffix in {".py", ".md", ".toml", ".yml", ".yaml", ".json"}:
+            assert not data or (data.endswith(b"\n") and not data.endswith(b"\n\n")), path
             lines = data.decode("utf-8").splitlines()
             assert all(line == line.rstrip() for line in lines), path
-            assert all(not line.startswith("<" * 7 + " ") for line in lines), path
-            assert all(not line.startswith(">" * 7 + " ") for line in lines), path
+            assert all(
+                not (
+                    line == "<" * 7
+                    or line.startswith("<" * 7 + " ")
+                    or line == ">" * 7
+                    or line.startswith(">" * 7 + " ")
+                    or line == "=" * 7
+                    or line == "|" * 7
+                    or line.startswith("|" * 7 + " ")
+                )
+                for line in lines
+            ), path
 
 
 def test_structured_files_parse_and_notebook_outputs_are_empty():

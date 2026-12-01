@@ -57,7 +57,7 @@ class AgentFusionEncoder(nn.Module):
             for block in self.blocks:
                 encoded = block(encoded)
             encoded = encoded.mean(dim=1) + self.type_emb(types.reshape(batch * agents, 3)[valid])
-            result[valid] = self.emb_project(self.norm(encoded))
+            result[valid] = self.emb_project(self.norm(encoded)).to(result.dtype)
         return result.reshape(batch, agents, -1), token_mask, pos
 
 
@@ -81,7 +81,7 @@ class StaticFusionEncoder(nn.Module):
         valid = ~mask.reshape(-1)
         result = x.new_zeros(batch * objects, self.hidden_dim)
         if valid.any():
-            result[valid] = self.projection(x.reshape(batch * objects, -1)[valid])
+            result[valid] = self.projection(x.reshape(batch * objects, -1)[valid]).to(result.dtype)
         return result.reshape(batch, objects, -1), mask, pos
 
 
@@ -131,15 +131,19 @@ class LaneFusionEncoder(nn.Module):
             known = has_speed_limit.reshape(batch * lanes)[valid].bool()
             speed_embedding = encoded.new_zeros(encoded.shape)
             if known.any():
-                speed_embedding[known] = self.speed_limit_emb(speed[known])
+                speed_embedding[known] = self.speed_limit_emb(speed[known]).to(
+                    speed_embedding.dtype
+                )
             if (~known).any():
-                speed_embedding[~known] = self.unknown_speed_emb.weight.expand((~known).sum(), -1)
+                speed_embedding[~known] = self.unknown_speed_emb.weight.expand(
+                    (~known).sum(), -1
+                ).to(speed_embedding.dtype)
             encoded = (
                 encoded
                 + speed_embedding
                 + self.traffic_emb(traffic.reshape(batch * lanes, 4)[valid])
             )
-            result[valid] = self.emb_project(self.norm(encoded))
+            result[valid] = self.emb_project(self.norm(encoded)).to(result.dtype)
         return result.reshape(batch, lanes, -1), token_mask, pos
 
 

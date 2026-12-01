@@ -99,6 +99,9 @@ class DiffusionPlanner(nn.Module):
         neighbor_future: torch.Tensor,
         neighbor_future_mask: torch.Tensor,
         eps: float = 1e-3,
+        *,
+        diffusion_time: torch.Tensor | None = None,
+        diffusion_noise: torch.Tensor | None = None,
     ) -> dict[str, torch.Tensor]:
         """Exact released loss construction, including current-state preservation."""
         batch, predicted_neighbors, horizon, _ = neighbor_future.shape
@@ -114,9 +117,18 @@ class DiffusionPlanner(nn.Module):
         future = torch.cat([ego_future[:, None], neighbor_future], dim=1)
         clean = torch.cat([current[:, :, None], self.normalizer(future)], dim=2)
         clean[:, 1:][all_mask] = 0
-        time = torch.rand(batch, device=clean.device) * (1 - eps) + eps
+        time = (
+            torch.rand(batch, device=clean.device) * (1 - eps) + eps
+            if diffusion_time is None
+            else diffusion_time
+        )
+        if time.shape != (batch,) or time.device != clean.device:
+            raise ValueError("diffusion time must match batch and device")
         mean, std = self.schedule.marginal_prob(clean[:, :, 1:], time)
-        noisy = torch.cat([clean[:, :, :1], mean + std * torch.randn_like(mean)], dim=2)
+        noise = torch.randn_like(mean) if diffusion_noise is None else diffusion_noise
+        if noise.shape != mean.shape or noise.device != mean.device:
+            raise ValueError("diffusion noise must match future shape and device")
+        noisy = torch.cat([clean[:, :, :1], mean + std * noise], dim=2)
         _, output = self({**inputs, "sampled_trajectories": noisy, "diffusion_time": time})
         score = output["score"][:, :, 1:]
         if self.config.diffusion_model_type == "score":

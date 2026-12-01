@@ -128,7 +128,7 @@ class RouteEncoder(nn.Module):
             encoded = self.channel_pre_project(flattened[valid]).transpose(1, 2)
             encoded = self.token_pre_project(encoded).transpose(1, 2)
             encoded = self.mixer(encoded).mean(dim=1)
-            result[valid] = self.emb_project(self.norm(encoded))
+            result[valid] = self.emb_project(self.norm(encoded)).to(result.dtype)
         return result
 
 

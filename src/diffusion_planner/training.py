@@ -129,6 +129,40 @@ def train_step(
     }
 
 
+def accumulated_train_step(model, optimizer, batches, *, planning_weight=1.0, max_grad_norm=5.0):
+    """Update once using separately normalized ego samples and valid neighbor points."""
+    if not batches:
+        raise ValueError("an accumulation group cannot be empty")
+    samples = sum(ego.size(0) for _, ego, _, _ in batches)
+    valid_points = sum(int((~mask).sum().item()) for _, _, _, mask in batches)
+    if not samples:
+        raise ValueError("an accumulation group cannot contain zero samples")
+    model.train()
+    optimizer.zero_grad(set_to_none=True)
+    results = []
+    for inputs, ego, neighbors, mask in batches:
+        device = next(model.parameters()).device
+        inputs = {name: value.to(device) for name, value in inputs.items()}
+        ego, neighbors, mask = ego.to(device), neighbors.to(device), mask.to(device)
+        losses = model.diffusion_loss(inputs, ego, neighbors, mask)
+        total = planning_weight * losses["ego_planning_loss"] * (ego.size(0) / samples)
+        if valid_points:
+            total = total + losses["neighbor_prediction_loss"] * (
+                int((~mask).sum().item()) / valid_points
+            )
+        if not torch.isfinite(total):
+            raise FloatingPointError("non-finite training loss")
+        total.backward()
+        results.append({name: value.detach() for name, value in losses.items()})
+    gradient_norm = torch.nn.utils.clip_grad_norm_(
+        model.parameters(), max_grad_norm, error_if_nonfinite=True
+    ).detach()
+    optimizer.step()
+    for result in results:
+        result["gradient_norm"] = gradient_norm
+    return results
+
+
 class LossAccumulator:
     """Average ego and gradient metrics by sample, and neighbor loss by valid future point."""
 
@@ -202,6 +236,10 @@ def estimate_progress(*, start_epoch, completed_epoch, total_epochs, elapsed_sec
         raise ValueError("now must be timezone-aware")
     remaining = elapsed_seconds / completed * (total_epochs - completed_epoch)
     return {
+        "completed_epochs": completed_epoch,
+        "total_epochs": total_epochs,
+        "fraction_complete": completed_epoch / total_epochs,
+        "updated_at": now,
         "remaining_seconds": remaining,
         "finish": now + timedelta(seconds=remaining),
         "provisional": completed < 2,
@@ -239,3 +277,90 @@ def validate(model, loader, *, device: torch.device, seed: int, planning_weight:
     finally:
         model.train(was_training)
     return metrics.summary(planning_weight=planning_weight)
+
+
+def trajectory_svg(predicted, target, valid, *, label="neighbor"):
+    """Render valid trajectory points in the shared local coordinate frame, in meters."""
+    if predicted.shape != target.shape or predicted.ndim != 2 or predicted.shape[1] != 2:
+        raise ValueError("trajectory coordinates must have matching (time, 2) shapes")
+    if valid.shape != predicted.shape[:1] or valid.dtype != torch.bool or not valid.any():
+        raise ValueError("trajectory must contain at least one valid point")
+    valid = valid.detach().cpu()
+    predicted, target = predicted.detach().cpu()[valid], target.detach().cpu()[valid]
+    if not torch.isfinite(predicted).all() or not torch.isfinite(target).all():
+        raise ValueError("valid trajectory coordinates must be finite")
+    points = torch.cat((predicted, target))
+    low, high = points.min(dim=0).values, points.max(dim=0).values
+    center = (low + high) / 2
+    scale = 320 / max(float((high - low).max()), 1.0)
+
+    def markers(values, color):
+        return "".join(
+            f'<circle cx="{200 + (float(x) - float(center[0])) * scale:.2f}" '
+            f'cy="{220 - (float(y) - float(center[1])) * scale:.2f}" r="3" fill="{color}"/>'
+            for x, y in values
+        )
+
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" '
+        'viewBox="0 0 400 440"><rect width="400" height="440" fill="white"/>'
+        f'<text x="12" y="20">Open-loop diagnostic: {label} (meters)</text>'
+        '<text x="12" y="40" fill="#1769aa">prediction</text>'
+        '<text x="110" y="40" fill="#b3261e">label</text>'
+        '<text x="12" y="430">x right, y up; equal scale</text>'
+        + markers(predicted, "#1769aa")
+        + markers(target, "#b3261e")
+        + "</svg>"
+    )
+
+
+def diagnostic_trajectory(model, loader, *, device, seed):
+    """Sample a reproducible diagnostic without changing training RNG or model mode."""
+    from diffusion_planner.data import normalize_observations
+    from diffusion_planner.sampling import sample_dpm_solver
+
+    devices = (
+        [device.index if device.index is not None else torch.cuda.current_device()]
+        if device.type == "cuda"
+        else []
+    )
+    was_training = model.training
+    model.eval()
+    try:
+        with torch.random.fork_rng(devices=devices), torch.no_grad():
+            torch.random.default_generator.manual_seed(seed)
+            if device.type == "cuda":
+                with torch.cuda.device(device):
+                    torch.cuda.manual_seed(seed)
+            inputs, ego, neighbors, mask = next(iter(loader))
+            inputs = normalize_observations(
+                {name: value.to(device) for name, value in inputs.items()}
+            )
+            encoded, output = model(inputs)
+            current = output["current_states"]
+            cfg = model.config
+            noise = (
+                torch.randn(
+                    current.shape[0], cfg.participant_num, cfg.future_len + 1, 4, device=device
+                )
+                * 0.5
+            )
+            sampled = sample_dpm_solver(model, encoded, inputs, current, noise, steps=10)
+            trajectory = model.normalizer.inverse(sampled[:, :, 1:])
+            valid_neighbors = (~mask[0]).any(dim=-1)
+            if valid_neighbors.any():
+                index = int(valid_neighbors.nonzero()[0, 0])
+                return trajectory_svg(
+                    trajectory[0, index + 1, :, :2],
+                    neighbors[0, index, :, :2],
+                    ~mask[0, index],
+                    label="neighbor",
+                )
+            return trajectory_svg(
+                trajectory[0, 0, :, :2],
+                ego[0, :, :2],
+                torch.ones(ego.shape[1], dtype=torch.bool),
+                label="ego",
+            )
+    finally:
+        model.train(was_training)

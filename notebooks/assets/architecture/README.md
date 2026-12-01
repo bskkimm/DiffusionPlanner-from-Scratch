@@ -31,4 +31,4 @@ interaction. The guidance and Mixer revisions received a second inspection.
 The worked numerical examples are checked by
 `tests/test_illustrated_examples.py`. The standalone edition was rendered with
 nbconvert 7.17.1 and its twelve embedded PNGs were detected in the output HTML.
-GitHub viewer verification follows publication of the current branch.
+On 2026-11-29 the GitHub notebook viewer returned all twelve PNGs with bytes matching the reviewed assets at commit `25c63b3d4eec0884eb1e2e082d9d159e2cdaa193`.

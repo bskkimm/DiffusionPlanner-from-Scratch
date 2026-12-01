@@ -141,6 +141,18 @@ def test_training_cli_runs_and_resumes(tmp_path):
         "--epochs",
     ]
     env = dict(os.environ, OMP_NUM_THREADS="1")
+    import fcntl
+
+    (tmp_path / "run").mkdir()
+    with (tmp_path / "run" / ".distributed.lock").open("a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for extra in ([], ["--resume"]):
+            locked = subprocess.run(cmd + ["1", *extra], env=env, capture_output=True, text=True)
+            assert locked.returncode != 0
+            assert "another training run owns the output directory" in locked.stderr
+            assert not (tmp_path / "run" / "latest.pt").exists()
+            assert not list((tmp_path / "run").glob("session-*.json"))
+
     first = subprocess.run(cmd + ["1"], check=True, env=env, capture_output=True, text=True)
     assert "validation_loss=" in first.stdout
     (tmp_path / "duplicate.npz").write_bytes((tmp_path / "sample.npz").read_bytes())
@@ -165,6 +177,81 @@ def test_training_cli_runs_and_resumes(tmp_path):
     for name, value in resumed_state["ema"].items():
         torch.testing.assert_close(value, continuous_state["ema"][name], rtol=0, atol=0)
     assert resumed_state["scheduler"] == continuous_state["scheduler"]
+    # Three microbatches produce one full group and one partial group per epoch.
+    (tmp_path / "accumulation.json").write_text(json.dumps(["sample.npz"] * 3))
+    accumulated = cmd.copy()
+    accumulated[accumulated.index(str(tmp_path / "list.json"))] = str(
+        tmp_path / "accumulation.json"
+    )
+    accumulated[accumulated.index(str(tmp_path / "run"))] = str(tmp_path / "accumulated")
+    accumulated[accumulated.index("--epochs") : accumulated.index("--epochs")] = [
+        "--accumulation-steps",
+        "2",
+        "--fused-adamw",
+        "--precision",
+        "bf16",
+    ]
+    bf16_first = subprocess.run(
+        accumulated + ["1"], check=True, env=env, capture_output=True, text=True
+    )
+    assert "loss=nan" not in bf16_first.stdout.lower()
+    assert "loss=inf" not in bf16_first.stdout.lower()
+    subprocess.run(
+        accumulated + ["2", "--resume"], check=True, env=env, capture_output=True, text=True
+    )
+    uninterrupted = accumulated.copy()
+    uninterrupted[uninterrupted.index(str(tmp_path / "accumulated"))] = str(
+        tmp_path / "accumulated-full"
+    )
+    subprocess.run(uninterrupted + ["2"], check=True, env=env, capture_output=True, text=True)
+    acc_state = torch.load(tmp_path / "accumulated" / "latest.pt", weights_only=False)
+    full_state = torch.load(tmp_path / "accumulated-full" / "latest.pt", weights_only=False)
+    for key in ("model", "ema"):
+        for name, value in acc_state[key].items():
+            torch.testing.assert_close(value, full_state[key][name], rtol=0, atol=0)
+    assert acc_state["scheduler"] == full_state["scheduler"]
+    assert all(torch.isfinite(value).all() for value in acc_state["model"].values())
+    changed_precision = accumulated.copy()
+    changed_precision[changed_precision.index("bf16")] = "fp32"
+    mismatch = subprocess.run(
+        changed_precision + ["3", "--resume"], env=env, capture_output=True, text=True
+    )
+    assert mismatch.returncode != 0 and "identity" in mismatch.stderr
+    persistent = accumulated.copy()
+    with np.load(tmp_path / "sample.npz") as sample:
+        for index in (1, 2):
+            varied = {name: sample[name].copy() for name in sample.files}
+            varied["ego_agent_future"] += index * 0.03
+            np.savez(tmp_path / f"sample-{index}.npz", **varied)
+    (tmp_path / "persistent.json").write_text(
+        json.dumps(["sample.npz", "sample-1.npz", "sample-2.npz"])
+    )
+    persistent[persistent.index(str(tmp_path / "accumulation.json"))] = str(
+        tmp_path / "persistent.json"
+    )
+    persistent[persistent.index(str(tmp_path / "accumulated"))] = str(tmp_path / "persistent")
+    persistent[persistent.index("--epochs") : persistent.index("--epochs")] = [
+        "--workers",
+        "1",
+        "--persistent-workers",
+    ]
+    subprocess.run(persistent + ["1"], check=True, env=env, capture_output=True, text=True)
+    subprocess.run(
+        persistent + ["2", "--resume"], check=True, env=env, capture_output=True, text=True
+    )
+    persistent_full = persistent.copy()
+    persistent_full[persistent_full.index(str(tmp_path / "persistent"))] = str(
+        tmp_path / "persistent-full"
+    )
+    subprocess.run(persistent_full + ["2"], check=True, env=env, capture_output=True, text=True)
+    persistent_state = torch.load(tmp_path / "persistent" / "latest.pt", weights_only=False)
+    persistent_full_state = torch.load(
+        tmp_path / "persistent-full" / "latest.pt", weights_only=False
+    )
+    for key in ("model", "ema"):
+        for name, value in persistent_state[key].items():
+            torch.testing.assert_close(value, persistent_full_state[key][name], rtol=0, atol=0)
+    assert persistent_state["scheduler"] == persistent_full_state["scheduler"]
     before = (tmp_path / "run" / "latest.pt").read_bytes()
     rejected = subprocess.run(
         cmd + ["3", "--resume", "--lr", "0.02"], env=env, capture_output=True, text=True
@@ -582,3 +669,154 @@ def test_validation_weights_loss_by_valid_neighbor_points(valid_counts, neighbor
             "loss": 7.0 + neighbor_loss,
         }
     )
+
+
+def test_progress_reports_total_and_timestamp_for_resumed_session():
+    from datetime import datetime, timezone
+
+    from diffusion_planner.training import estimate_progress
+
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    progress = estimate_progress(
+        start_epoch=3, completed_epoch=5, total_epochs=10, elapsed_seconds=20, now=now
+    )
+    assert progress["completed_epochs"] == 5
+    assert progress["total_epochs"] == 10
+    assert progress["fraction_complete"] == 0.5
+    assert progress["updated_at"] == now
+    assert progress["remaining_seconds"] == 50
+    assert progress["finish"].utcoffset().total_seconds() == 0
+    assert not progress["provisional"]
+
+
+def test_diagnostic_svg_ignores_padding_and_rejects_nonfinite():
+    from diffusion_planner.training import trajectory_svg
+
+    predicted = torch.tensor([[0.0, 0.0], [1.0, 2.0], [float("nan"), 0.0]])
+    target = torch.tensor([[0.0, 0.0], [2.0, 3.0], [float("nan"), 0.0]])
+    svg = trajectory_svg(predicted, target, torch.tensor([True, True, False]))
+    assert "diagnostic" in svg and "meters" in svg
+    assert "nan" not in svg.lower()
+    with pytest.raises(ValueError, match="finite"):
+        trajectory_svg(predicted, target, torch.tensor([True, True, True]))
+    with pytest.raises(ValueError, match="valid"):
+        trajectory_svg(predicted, target, torch.tensor([False, False, False]))
+
+
+def test_trajectory_diagnostic_does_not_advance_random_state():
+    from test_model import config, inputs
+
+    from diffusion_planner import DiffusionPlanner
+    from diffusion_planner.training import diagnostic_trajectory
+
+    torch.set_num_threads(1)
+    cfg = config()
+    model = DiffusionPlanner(cfg).train()
+    batch = inputs(cfg, batch=1)
+    ego = torch.zeros(1, cfg.future_len, 4)
+    neighbors = torch.zeros(1, cfg.predicted_neighbor_num, cfg.future_len, 4)
+    mask = torch.ones(1, cfg.predicted_neighbor_num, cfg.future_len, dtype=torch.bool)
+    mask[:, 0, :2] = False
+    before = torch.get_rng_state().clone()
+    svg = diagnostic_trajectory(
+        model, [(batch, ego, neighbors, mask)], device=torch.device("cpu"), seed=7
+    )
+    assert torch.equal(before, torch.get_rng_state())
+    assert model.training
+    assert "neighbor" in svg
+    assert svg == diagnostic_trajectory(
+        model, [(batch, ego, neighbors, mask)], device=torch.device("cpu"), seed=7
+    )
+
+
+def test_trajectory_logging_requires_mlflow():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "diffusion_planner.train",
+            "--data-dir",
+            "missing",
+            "--manifest",
+            "missing",
+            "--output",
+            "missing",
+            "--epochs",
+            "1",
+            "--log-trajectory",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "--log-trajectory requires --mlflow-uri" in result.stderr
+
+
+def test_accumulation_weights_samples_and_valid_neighbor_points():
+    from diffusion_planner.training import accumulated_train_step
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.value = torch.nn.Parameter(torch.tensor(1.0))
+
+        def diffusion_loss(self, inputs, ego, neighbor, mask):
+            ego_loss = ((self.value - ego) ** 2).mean()
+            valid = ~mask
+            neighbor_loss = (
+                ((self.value - neighbor[valid]) ** 2).mean() if valid.any() else self.value * 0
+            )
+            return {"ego_planning_loss": ego_loss, "neighbor_prediction_loss": neighbor_loss}
+
+    def batch(ego, neighbors, mask):
+        return ({}, torch.tensor(ego), torch.tensor(neighbors), torch.tensor(mask))
+
+    microbatches = [
+        batch([0.0, 2.0], [[0.0, 9.0], [9.0, 9.0]], [[False, True], [True, True]]),
+        batch([4.0], [[2.0, 4.0]], [[False, False]]),
+    ]
+    model = Model()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    losses = accumulated_train_step(model, optimizer, microbatches, max_grad_norm=100)
+    # Ego derivative: -2; neighbor derivative: -2. Total derivative -4.
+    assert model.value.item() == pytest.approx(1.4)
+    assert len(losses) == 2
+    assert all(torch.isfinite(loss["gradient_norm"]) for loss in losses)
+
+
+def test_accumulation_handles_no_valid_neighbors():
+    from diffusion_planner.training import accumulated_train_step
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.value = torch.nn.Parameter(torch.tensor(1.0))
+
+        def diffusion_loss(self, inputs, ego, neighbor, mask):
+            return {
+                "ego_planning_loss": (self.value - ego).square().mean(),
+                "neighbor_prediction_loss": self.value.new_zeros(()),
+            }
+
+    model = Model()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    batch = ({}, torch.tensor([0.0]), torch.zeros(1, 1), torch.ones(1, 1, dtype=torch.bool))
+    accumulated_train_step(model, optimizer, [batch], max_grad_norm=100)
+    assert model.value.item() == pytest.approx(0.8)
+
+
+def test_compile_option_preserves_model_checkpoint_keys(monkeypatch):
+    from diffusion_planner.train import configure_compilation
+
+    model = torch.nn.Linear(2, 1)
+    called = []
+    monkeypatch.setattr(model, "compile", lambda: called.append(True))
+    keys = list(model.state_dict())
+    configure_compilation(model, enabled=False)
+    assert not called
+    configure_compilation(model, enabled=True)
+    assert called == [True]
+    assert list(model.state_dict()) == keys
