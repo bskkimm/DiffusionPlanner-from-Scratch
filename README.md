@@ -24,6 +24,8 @@ Start with the [illustrated walkthrough](notebooks/diffusion_planner_walkthrough
 
 The source audit records matched-weight comparisons on reduced CPU fixtures. Released checkpoint verification, real-data training and official nuPlan closed-loop evaluation remain open. An experimental distributed trainer is CPU-tested and has an unverified CUDA/NCCL path. The optional `diffusion_planner.nuplan_adapter` exposes a planner boundary. `AgentFeatureProvider` constructs ego, neighbor and static-object tensors and composes with `MapProvider` for practical lane and route tensors. A synthetic test exercises actual SDK objects with mock map geometry. Real-map integration and preprocessing parity remain unverified. The [completion audit](docs/completion-audit.md) records each gap against the pinned playbook. [Source audit](docs/paper-to-code.md) · [Paper brief](docs/paper-brief.md) · [Measured synthetic results](reports/results.json)
 
+This is an executable research and teaching implementation, not a validated reproduction of the paper's results. Full training, evaluation on nuPlan data, released-checkpoint validation, and GPU verification require separate resources. The practical map adapter also does not yet implement the upstream route correction and connectivity pruning.
+
 ## Learn the architecture
 
 The notebook defines the model locally and runs with seeded CPU tensors. Follow the worked examples in order or open the [figure inventory and editable SVGs](notebooks/assets/architecture/README.md).
@@ -115,6 +117,8 @@ Optional tracking uses `pip install -e ".[tracking]"` and `--mlflow-uri sqlite:/
 To measure loader, cached optimizer step, and end-to-end throughput, run `python -m diffusion_planner.benchmark --data-dir /path/to/generated-data --manifest /path/to/train-list.json --output benchmark.json`. The optional `--device cuda` records synchronized timings and CUDA peak memory when a CUDA environment is available. `--workers` chooses loader workers. Cache conditions are recorded rather than controlled.
 
 The bounded tuner accepts `--max-seconds 60 --max-trials 6 --include-workers --output tuning.json`. Optional candidates can be enabled with `--include-fused`, `--include-microbatch`, `--include-bf16` and `--include-compile`. Increase the trial limit to allow two runs per candidate. On CPU it compares repeated end-to-end FP32 trials for one and two threads and, when requested, one worker, fused AdamW, half-sized microbatches with accumulation, BF16, or compilation. Each candidate must match the reference outputs, loss, gradients and short-learning parameters before selection, and must be at least 5% faster. The report records the hardware inventory, dataset identity and every attempted trial. An optional `--device cuda` path records GPU memory and applies the same correctness gates, including an opt-in `--include-pin-memory` candidate. CUDA tuning is unverified because no GPU was available. The practical trainer accepts `--workers` and `--persistent-workers`, `--fused-adamw`, `--accumulation-steps`, `--precision bf16` and `--compile-model`. CPU BF16 and a lightweight compile plumbing test are covered. CUDA BF16 and production compilation remain unverified.
+
+The microbatch trial currently draws diffusion randomness in a different order from the full-batch baseline. Its comparison can therefore reject an otherwise valid setting; do not interpret rejection as evidence that gradient accumulation is incorrect. The tuner retains the baseline when equivalence is not established.
 
 
 ### Released-checkpoint tensor contract

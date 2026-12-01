@@ -373,7 +373,7 @@ def main(argv=None):
                 )
                 tracker.log(
                     {
-                        "rank0_loss": group_loss,
+                        "rank0_last_group_loss": group_loss,
                         "learning_rate": optimizer.param_groups[0]["lr"],
                         "active_seconds": elapsed,
                         "remaining_seconds": progress["remaining_seconds"],
@@ -395,7 +395,7 @@ def main(argv=None):
                 if validation is not None:
                     print(f"validation_loss={validation['loss']:.6f}", flush=True)
                 print(
-                    f"epoch {epoch + 1}/{args.epochs} rank0_loss={group_loss:.6f} "
+                    f"epoch {epoch + 1}/{args.epochs} rank0_last_group_loss={group_loss:.6f} "
                     f"active_seconds={elapsed:.1f} "
                     f"remaining_seconds={progress['remaining_seconds']:.1f} "
                     f"finish={progress['finish'].isoformat()} "
