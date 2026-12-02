@@ -10,7 +10,7 @@ python3 -m pytest
 jupyter notebook notebooks/diffusion_planner_walkthrough.ipynb
 ```
 
-Start with the [illustrated walkthrough](notebooks/diffusion_planner_walkthrough.ipynb). Its twelve figures trace a scene through joint planning, from heading and padding conventions to the collision-guided solver and displacement metrics. Each figure sits beside executable PyTorch code. For a single file with embedded images, download the [offline notebook](notebooks/diffusion_planner_walkthrough_offline.ipynb).
+Start with the [illustrated walkthrough](notebooks/diffusion_planner_walkthrough.ipynb). This Jupyter notebook pairs sophisticated architecture illustrations with text explanations and corresponding executable PyTorch code, step by step. Its twelve figures trace a scene through joint planning, from heading and padding conventions to the collision-guided solver and displacement metrics. For a single file with embedded images, download the [offline notebook](notebooks/diffusion_planner_walkthrough_offline.ipynb).
 
 ## What is implemented
 
