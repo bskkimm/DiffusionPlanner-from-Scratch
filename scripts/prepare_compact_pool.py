@@ -1,0 +1,240 @@
+"""Build bounded, resumable Diffusion Planner shards from shared compact logs.
+
+This coordinator invokes prepare_compact_pilot.py in separate processes. A job
+is published only after both requested sample counts have been met. It is not a
+claim of benchmark reproduction or representative scenario-type sampling.
+"""
+
+import argparse
+import fcntl
+import hashlib
+import importlib.metadata
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+UPSTREAM_REV = "a3a621f0b724c5fa6447f7a2fbaf9e0387bd35df"
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def atomic_json(path, value):
+    fd, temporary = tempfile.mkstemp(prefix=".json-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            json.dump(value, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def inventory(pool, splitter):
+    """Check receipt identities, unique logs, and official train/val membership."""
+    splits = yaml.safe_load(splitter.read_text())["log_splits"]
+    known = {name: set(splits[name]) for name in ("train", "val")}
+    if known["train"] & known["val"]:
+        raise ValueError("official splitter has overlapping log names")
+    result = {"train": [], "validation": []}
+    names, identities = set(), set()
+    for path in sorted((pool / "receipts").glob("*.json")):
+        receipt = json.loads(path.read_text())
+        split = receipt.get("split")
+        source = receipt.get("source", "")
+        identity = receipt.get("sha256", "")
+        if split not in result or receipt.get("status") != "converted":
+            raise ValueError(f"invalid receipt: {path}")
+        if len(identity) != 64 or any(c not in "0123456789abcdef" for c in identity):
+            raise ValueError(f"invalid source digest: {path}")
+        name = Path(source).stem
+        if name in names or identity in identities:
+            raise ValueError(f"duplicate source: {name}")
+        names.add(name)
+        identities.add(identity)
+        if name not in known["train" if split == "train" else "val"]:
+            raise ValueError(f"source {name} does not belong to {split}")
+        manifest = pool / identity / "manifest.json"
+        stored = json.loads(manifest.read_text())
+        if (
+            stored.get("source_sha256") != identity
+            or stored.get("source_name") != Path(source).name
+        ):
+            raise ValueError(f"archive identity mismatch: {identity}")
+        result[split].append(identity)
+    if not all(result.values()):
+        raise ValueError("both training and validation receipts are required")
+    return result
+
+
+def checked_shard(path, source, split):
+    receipt = json.loads((path / "shard-receipt.json").read_text())
+    if receipt["source"] != source or receipt["split"] != split:
+        raise ValueError(f"shard identity mismatch: {path}")
+    for name, expected in receipt["files"].items():
+        if Path(name).name != name or digest(path / name) != expected:
+            raise ValueError(f"shard file changed: {path / name}")
+    return [f"shards/{split}/{source}/{name}" for name in receipt["files"]]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("pool", "maps", "upstream", "splitter", "output"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--train-goal", type=int, required=True)
+    parser.add_argument("--validation-goal", type=int, required=True)
+    parser.add_argument("--per-log", type=int, default=100)
+    parser.add_argument("--reserve-gib", type=float, default=30)
+    args = parser.parse_args()
+    if min(args.train_goal, args.validation_goal, args.per_log) < 1 or args.per_log > 1000:
+        parser.error("sample goals must be positive and per-log must be at most 1000")
+    if args.reserve_gib < 0:
+        parser.error("reserve must be nonnegative")
+    args.pool, args.maps, args.upstream, args.splitter, args.output = (
+        x.resolve() for x in (args.pool, args.maps, args.upstream, args.splitter, args.output)
+    )
+    if any(
+        args.output == p or args.output.is_relative_to(p)
+        for p in (args.pool, args.maps, args.upstream)
+    ):
+        raise ValueError("output must be outside source directories")
+    revision = subprocess.check_output(
+        ["git", "-C", str(args.upstream), "rev-parse", "HEAD"], text=True
+    ).strip()
+    dirty = subprocess.check_output(
+        ["git", "-C", str(args.upstream), "status", "--porcelain"], text=True
+    ).strip()
+    if revision != UPSTREAM_REV or dirty:
+        raise ValueError("upstream checkout must be clean at the pinned revision")
+    sources = inventory(args.pool, args.splitter)
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        maps = {
+            str(p.relative_to(args.maps)): digest(p) for p in sorted(args.maps.glob("*/*/map.gpkg"))
+        }
+        maps["nuplan-maps-v1.0.json"] = digest(args.maps / "nuplan-maps-v1.0.json")
+        if len(maps) < 2:
+            raise ValueError("no map databases found")
+        pilot = Path(__file__).with_name("prepare_compact_pilot.py")
+        plantf = importlib.util.find_spec("plantf")
+        nuplan = importlib.util.find_spec("nuplan")
+        if plantf is None or nuplan is None or plantf.origin is None:
+            raise RuntimeError("external PlanTF and nuPlan SDK must be on PYTHONPATH")
+        plantf_root = Path(plantf.origin).parent
+        sdk_root = Path(next(iter(nuplan.submodule_search_locations)))
+        sdk_hash = hashlib.sha256()
+        for path in sorted(sdk_root.rglob("*.py")):
+            sdk_hash.update(str(path.relative_to(sdk_root)).encode())
+            sdk_hash.update(bytes.fromhex(digest(path)))
+        versions = {}
+        for package in ("numpy", "torch", "pyarrow", "PyYAML", "shapely", "geopandas"):
+            try:
+                versions[package] = importlib.metadata.version(package)
+            except importlib.metadata.PackageNotFoundError:
+                versions[package] = None
+        job = {
+            "version": 1,
+            "pool": str(args.pool),
+            "upstream": str(args.upstream),
+            "upstream_commit": revision,
+            "maps": maps,
+            "splitter_sha256": digest(args.splitter),
+            "pilot_sha256": digest(pilot),
+            "coordinator_sha256": digest(Path(__file__)),
+            "compact_reader_sha256": digest(plantf_root / "data/compact_nuplan.py"),
+            "shared_reader_sha256": digest(plantf_root / "data/shared_nuplan.py"),
+            "sdk_source_sha256": sdk_hash.hexdigest(),
+            "packages": versions,
+            "sources": sources,
+            "train_goal": args.train_goal,
+            "validation_goal": args.validation_goal,
+            "per_log": args.per_log,
+            "python": sys.version,
+        }
+        state = output / "job.json"
+        if state.exists() and json.loads(state.read_text()) != job:
+            raise ValueError("job recipe changed; use a new output directory")
+        if not state.exists():
+            if any(p.name != ".lock" for p in output.iterdir()):
+                raise ValueError("new output directory must be empty")
+            atomic_json(state, job)
+        results = {}
+        for split, goal in (("train", args.train_goal), ("validation", args.validation_goal)):
+            destination = output / "shards" / split
+            destination.mkdir(parents=True, exist_ok=True)
+            filenames = []
+            for source in sources[split]:
+                shard = destination / source
+                if shard.exists():
+                    filenames.extend(checked_shard(shard, source, split))
+                else:
+                    free = shutil.disk_usage(output).free
+                    if free < args.reserve_gib * 1024**3:
+                        raise RuntimeError(f"disk reserve reached before {source}")
+                    with tempfile.TemporaryDirectory(prefix=".stage-", dir=destination) as temp:
+                        prepared = Path(temp) / "prepared"
+                        command = [
+                            sys.executable,
+                            str(pilot),
+                            "--archive",
+                            str(args.pool / source),
+                            "--maps",
+                            str(args.maps),
+                            "--upstream",
+                            str(args.upstream),
+                            "--output",
+                            str(prepared),
+                            "--count",
+                            str(args.per_log),
+                        ]
+                        process = subprocess.run(command, capture_output=True, text=True)
+                        if process.returncode:
+                            failures = output / "failures"
+                            failures.mkdir(exist_ok=True)
+                            (failures / f"{source}.log").write_text(process.stdout + process.stderr)
+                            print(f"Skipped failed {split} log {source}; see failures", flush=True)
+                            continue
+                        names = json.loads((prepared / "manifest.json").read_text())
+                        receipt = {
+                            "source": source,
+                            "split": split,
+                            "files": {n: digest(prepared / n) for n in names},
+                        }
+                        atomic_json(prepared / "shard-receipt.json", receipt)
+                        os.replace(prepared, shard)
+                        filenames.extend(checked_shard(shard, source, split))
+                print(f"{split}: {len(filenames)}/{goal} samples", flush=True)
+                if len(filenames) >= goal:
+                    break
+            if len(filenames) < goal:
+                raise RuntimeError(f"{split} goal not met: {len(filenames)}/{goal}")
+            results[split] = filenames[:goal]
+        atomic_json(output / "train.json", results["train"])
+        atomic_json(output / "validation.json", results["validation"])
+        atomic_json(
+            output / "DATASET_READY.json",
+            {
+                "train": len(results["train"]),
+                "validation": len(results["validation"]),
+                "job_sha256": digest(state),
+            },
+        )
+        print("Dataset preparation complete; training preflight is a separate gate.")
+
+
+if __name__ == "__main__":
+    main()
