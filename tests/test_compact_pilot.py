@@ -56,8 +56,9 @@ def test_partial_extraction_requires_recorded_failures_within_limit():
         module.validate_completion(list(range(18)), list(range(20)), ["failed"], 0.05)
     with pytest.raises(RuntimeError, match="incomplete"):
         module.validate_completion(list(range(18)), list(range(20)), ["a", "b"], 0.05)
+    module.validate_completion([], [], [], 0.05)  # The SDK found no eligible scenes.
     with pytest.raises(RuntimeError, match="incomplete"):
-        module.validate_completion([], [], [], 0.05)
+        module.validate_completion([], ["returned"], ["failed"], 0.05)
 
 
 def test_validated_sample_loads_with_released_dataset_contract(tmp_path):

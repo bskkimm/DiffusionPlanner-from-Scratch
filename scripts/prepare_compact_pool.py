@@ -21,6 +21,8 @@ from pathlib import Path
 import yaml
 
 UPSTREAM_REV = "a3a621f0b724c5fa6447f7a2fbaf9e0387bd35df"
+REUSABLE_PILOT_SHA256 = "fe7fbb7a4787abd1b083f7ff922be079c0cfba50a36fd2c57359e94dc5e7dc5c"
+REUSABLE_COORDINATOR_SHA256 = "0238e4ca7f3d6fd7a2ff51a93019962e8fb477953261f039e99fd7668d37780d"
 
 
 def digest(path):
@@ -130,6 +132,39 @@ def verify_publication(output, ready, state, sources):
                 raise ValueError(f"published sample missing from receipt: {name}")
 
 
+def reuse_verified_shards(old, output, job):
+    """Copy complete shards from the pinned pre-SDK-empty-classification job."""
+    if digest(old / "job.json") != job["reuse_job_sha256"]:
+        raise ValueError("reuse source job identity changed")
+    prior = json.loads((old / "job.json").read_text())
+    if (
+        prior.get("pilot_sha256") != REUSABLE_PILOT_SHA256
+        or prior.get("coordinator_sha256") != REUSABLE_COORDINATOR_SHA256
+    ):
+        raise ValueError("reuse source was not produced by the approved previous version")
+    ignored = {"pilot_sha256", "coordinator_sha256", "reuse_from", "reuse_job_sha256"}
+    if {k: v for k, v in prior.items() if k not in ignored} != {
+        k: v for k, v in job.items() if k not in ignored
+    }:
+        raise ValueError("reuse source recipe or environment differs")
+    for split in ("train", "validation"):
+        for receipt in sorted((old / "shards" / split).glob("*/shard-receipt.json")):
+            source = receipt.parent.name
+            if source not in job["sources"][split]:
+                raise ValueError(f"unexpected source in reuse job: {source}")
+            checked_shard(receipt.parent, source, split)
+            destination = output / "shards" / split / source
+            if destination.exists():
+                checked_shard(destination, source, split)
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix=".reuse-", dir=destination.parent) as temp:
+                copy = Path(temp) / "shard"
+                shutil.copytree(receipt.parent, copy)
+                checked_shard(copy, source, split)
+                os.replace(copy, destination)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pool", "maps", "upstream", "splitter", "output"):
@@ -139,6 +174,7 @@ def main():
     parser.add_argument("--per-log", type=int, default=100)
     parser.add_argument("--partitions", type=int, default=1)
     parser.add_argument("--partition-index", type=int, default=0)
+    parser.add_argument("--reuse-from", type=Path, help="verified partial job from prior version")
     parser.add_argument("--reserve-gib", type=float, default=30)
     parser.add_argument("--max-log-seconds", type=float, default=1800)
     parser.add_argument("--max-failed-fraction", type=float, default=0.05)
@@ -157,6 +193,10 @@ def main():
     args.pool, args.maps, args.upstream, args.splitter, args.output = (
         x.resolve() for x in (args.pool, args.maps, args.upstream, args.splitter, args.output)
     )
+    if args.reuse_from:
+        args.reuse_from = args.reuse_from.resolve()
+        if args.output == args.reuse_from or args.output.is_relative_to(args.reuse_from):
+            raise ValueError("reuse destination must be outside the source job")
     if any(
         args.output == p or args.output.is_relative_to(p)
         for p in (args.pool, args.maps, args.upstream)
@@ -236,6 +276,8 @@ def main():
             "max_failed_fraction": args.max_failed_fraction,
             "max_scene_failed_fraction": args.max_scene_failed_fraction,
             "python": sys.version,
+            "reuse_from": str(args.reuse_from) if args.reuse_from else None,
+            "reuse_job_sha256": digest(args.reuse_from / "job.json") if args.reuse_from else None,
         }
         state = output / "job.json"
         if state.exists() and json.loads(state.read_text()) != job:
@@ -249,19 +291,26 @@ def main():
             verify_publication(output, json.loads(ready_path.read_text()), state, sources)
             print("Published dataset verified; manifests remain unchanged.")
             return
+        if args.reuse_from:
+            reuse_verified_shards(args.reuse_from, output, job)
         results = {}
         skipped = {}
+        sdk_empty = {}
         for split, goal in (("train", args.train_goal), ("validation", args.validation_goal)):
             destination = output / "shards" / split
             destination.mkdir(parents=True, exist_ok=True)
             filenames = []
             skipped[split] = []
+            sdk_empty[split] = []
             attempted = 0
             for source in sources[split]:
                 attempted += 1
                 shard = destination / source
                 if shard.exists():
                     filenames.extend(checked_shard(shard, source, split))
+                    previous_report = json.loads((shard / "pilot-report.json").read_text())
+                    if previous_report.get("sdk_empty"):
+                        sdk_empty[split].append(source)
                 else:
                     free = shutil.disk_usage(output).free
                     if free < args.reserve_gib * 1024**3:
@@ -307,6 +356,9 @@ def main():
                             print(f"Skipped failed {split} log {source}; see failures", flush=True)
                             continue
                         names = json.loads((prepared / "manifest.json").read_text())
+                        extraction_report = json.loads((prepared / "pilot-report.json").read_text())
+                        if extraction_report.get("sdk_empty"):
+                            sdk_empty[split].append(source)
                         receipt = {
                             "source": source,
                             "split": split,
@@ -321,9 +373,11 @@ def main():
                     break
             if len(filenames) < goal:
                 raise RuntimeError(f"{split} goal not met: {len(filenames)}/{goal}")
-            if len(skipped[split]) / attempted > args.max_failed_fraction:
+            eligible_attempts = attempted - len(sdk_empty[split])
+            if len(skipped[split]) / max(eligible_attempts, 1) > args.max_failed_fraction:
                 raise RuntimeError(
-                    f"{split} failed-log fraction {len(skipped[split])}/{attempted} exceeds limit"
+                    f"{split} failed-log fraction {len(skipped[split])}/{eligible_attempts} "
+                    "exceeds limit"
                 )
             results[split] = filenames[:goal]
         atomic_json(output / "train.json", results["train"])
@@ -336,6 +390,7 @@ def main():
                 "job_sha256": digest(state),
                 "manifest_sha256": {split: digest(output / f"{split}.json") for split in results},
                 "skipped_logs": skipped,
+                "sdk_empty_logs": sdk_empty,
             },
         )
         print("Dataset preparation complete; training preflight is a separate gate.")

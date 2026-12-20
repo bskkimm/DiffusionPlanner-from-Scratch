@@ -46,6 +46,8 @@ def validate_sample(path):
 
 def validate_completion(files, received, failures, max_failed_fraction):
     """Allow a bounded number of recorded scene failures without partial outputs."""
+    if not received and not files and not failures:
+        return
     if (
         not files
         or len(files) != len(received) - len(failures)
@@ -168,6 +170,7 @@ def main():
         "chosen_tokens": chosen,
         "returned_tokens": received,
         "sdk_rejected_tokens": sorted(set(chosen) - set(received)),
+        "sdk_empty": not received,
         "samples": len(files),
         "failures": failures,
         "max_scene_failed_fraction": args.max_scene_failed_fraction,

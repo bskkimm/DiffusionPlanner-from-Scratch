@@ -48,7 +48,15 @@ def combine(root, count):
         comparable = {
             k: v
             for k, v in job.items()
-            if k not in {"sources", "partition_index", "train_goal", "validation_goal"}
+            if k
+            not in {
+                "sources",
+                "partition_index",
+                "train_goal",
+                "validation_goal",
+                "reuse_from",
+                "reuse_job_sha256",
+            }
         }
         if common is None:
             common = comparable

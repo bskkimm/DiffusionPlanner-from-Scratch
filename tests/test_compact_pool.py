@@ -214,3 +214,45 @@ def test_timed_out_child_temp_is_cleaned_with_stage(tmp_path):
             )
         assert list(Path(stage).iterdir())
     assert list(tmp_path.iterdir()) == []
+
+
+def test_reuse_verifies_old_recipe_and_copies_completed_shards(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "REUSABLE_PILOT_SHA256", "old-pilot")
+    monkeypatch.setattr(module, "REUSABLE_COORDINATOR_SHA256", "old-coordinator")
+    old, new = tmp_path / "old", tmp_path / "new"
+    old.mkdir()
+    new.mkdir()
+    source = "a" * 64
+    job = {
+        "pilot_sha256": "new-pilot",
+        "coordinator_sha256": "new-coordinator",
+        "sources": {"train": [source], "validation": ["b" * 64]},
+        "per_log": 400,
+        "reuse_from": str(old),
+        "reuse_job_sha256": "parent",
+    }
+    prior = {k: v for k, v in job.items() if k not in {"reuse_from", "reuse_job_sha256"}}
+    prior.update({"pilot_sha256": "old-pilot", "coordinator_sha256": "old-coordinator"})
+    (old / "job.json").write_text(json.dumps(prior))
+    job["reuse_job_sha256"] = module.digest(old / "job.json")
+    shard = old / "shards" / "train" / source
+    shard.mkdir(parents=True)
+    (shard / "sample.npz").write_bytes(b"verified")
+    (shard / "pilot-report.json").write_text("{}")
+    (shard / "shard-receipt.json").write_text(
+        json.dumps(
+            {
+                "source": source,
+                "split": "train",
+                "files": {"sample.npz": module.digest(shard / "sample.npz")},
+                "report_sha256": module.digest(shard / "pilot-report.json"),
+            }
+        )
+    )
+    module.reuse_verified_shards(old, new, job)
+    copy = new / "shards" / "train" / source / "sample.npz"
+    assert copy.read_bytes() == b"verified"
+    assert copy.stat().st_ino != (shard / "sample.npz").stat().st_ino
+    (shard / "sample.npz").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="changed"):
+        module.reuse_verified_shards(old, new, job)
