@@ -44,6 +44,16 @@ def validate_sample(path):
                 raise ValueError(f"invalid {key} in {path.name}: shape={value.shape}")
 
 
+def validate_completion(files, received, failures, max_failed_fraction):
+    """Allow a bounded number of recorded scene failures without partial outputs."""
+    if (
+        not files
+        or len(files) != len(received) - len(failures)
+        or len(failures) / max(len(received), 1) > max_failed_fraction
+    ):
+        raise RuntimeError("pilot incomplete; inspect pilot-report.json")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
@@ -51,10 +61,13 @@ def main():
     parser.add_argument("--maps", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--count", type=int, default=8)
+    parser.add_argument("--max-scene-failed-fraction", type=float, default=0.05)
     parser.add_argument("--original-db", type=Path, help="compare against the original source log")
     args = parser.parse_args()
     if args.count < 1 or args.count > 1000:
         parser.error("count must be between 1 and 1000")
+    if not 0 <= args.max_scene_failed_fraction <= 1:
+        parser.error("maximum failed scene fraction must be between zero and one")
     revision = subprocess.check_output(
         ["git", "-C", str(args.upstream), "rev-parse", "HEAD"], text=True
     ).strip()
@@ -137,9 +150,12 @@ def main():
         processor = DataProcessor(cfg)
         failures = []
         for scenario in scenarios:
+            previous = set(args.output.glob("*.npz"))
             try:
                 processor.work([scenario])
             except Exception as exc:
+                for partial in set(args.output.glob("*.npz")) - previous:
+                    partial.unlink()
                 failures.append({"token": scenario.token, "error": repr(exc)})
     files = sorted(args.output.glob("*.npz"))
     for path in files:
@@ -154,12 +170,12 @@ def main():
         "sdk_rejected_tokens": sorted(set(chosen) - set(received)),
         "samples": len(files),
         "failures": failures,
+        "max_scene_failed_fraction": args.max_scene_failed_fraction,
         "note": "Pilot only; split identity, full data and parity are not certified.",
     }
     (args.output / "pilot-report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
-    if failures or not files or len(files) != len(received):
-        raise RuntimeError("pilot incomplete; inspect pilot-report.json")
+    validate_completion(files, received, failures, args.max_scene_failed_fraction)
     (args.output / "manifest.json").write_text(json.dumps([p.name for p in files], indent=2) + "\n")
 
 

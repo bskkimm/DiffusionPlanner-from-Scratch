@@ -83,10 +83,34 @@ def checked_shard(path, source, split):
     receipt = json.loads((path / "shard-receipt.json").read_text())
     if receipt["source"] != source or receipt["split"] != split:
         raise ValueError(f"shard identity mismatch: {path}")
+    if digest(path / "pilot-report.json") != receipt["report_sha256"]:
+        raise ValueError(f"shard report changed: {path}")
     for name, expected in receipt["files"].items():
         if Path(name).name != name or digest(path / name) != expected:
             raise ValueError(f"shard file changed: {path / name}")
     return [f"shards/{split}/{source}/{name}" for name in receipt["files"]]
+
+
+def verify_publication(output, ready, state, sources):
+    """Recheck the fixed manifests and every referenced shard before reuse."""
+    if ready["job_sha256"] != digest(state):
+        raise ValueError("published job identity changed")
+    for split in ("train", "validation"):
+        manifest = output / f"{split}.json"
+        if digest(manifest) != ready["manifest_sha256"][split]:
+            raise ValueError(f"published {split} manifest changed")
+        names = json.loads(manifest.read_text())
+        if len(names) != ready[split] or len(set(names)) != len(names):
+            raise ValueError(f"invalid published {split} manifest")
+        checked = {}
+        for name in names:
+            parts = Path(name).parts
+            if len(parts) != 4 or parts[:2] != ("shards", split) or parts[2] not in sources[split]:
+                raise ValueError(f"invalid published sample path: {name}")
+            if parts[2] not in checked:
+                checked[parts[2]] = set(checked_shard(output.joinpath(*parts[:3]), parts[2], split))
+            if name not in checked[parts[2]]:
+                raise ValueError(f"published sample missing from receipt: {name}")
 
 
 def main():
@@ -97,11 +121,17 @@ def main():
     parser.add_argument("--validation-goal", type=int, required=True)
     parser.add_argument("--per-log", type=int, default=100)
     parser.add_argument("--reserve-gib", type=float, default=30)
+    parser.add_argument("--max-failed-fraction", type=float, default=0.05)
+    parser.add_argument("--max-scene-failed-fraction", type=float, default=0.05)
     args = parser.parse_args()
     if min(args.train_goal, args.validation_goal, args.per_log) < 1 or args.per_log > 1000:
         parser.error("sample goals must be positive and per-log must be at most 1000")
     if args.reserve_gib < 0:
         parser.error("reserve must be nonnegative")
+    if not 0 <= args.max_failed_fraction <= 1:
+        parser.error("maximum failed fraction must be between zero and one")
+    if not 0 <= args.max_scene_failed_fraction <= 1:
+        parser.error("maximum failed scene fraction must be between zero and one")
     args.pool, args.maps, args.upstream, args.splitter, args.output = (
         x.resolve() for x in (args.pool, args.maps, args.upstream, args.splitter, args.output)
     )
@@ -141,7 +171,19 @@ def main():
             sdk_hash.update(str(path.relative_to(sdk_root)).encode())
             sdk_hash.update(bytes.fromhex(digest(path)))
         versions = {}
-        for package in ("numpy", "torch", "pyarrow", "PyYAML", "shapely", "geopandas"):
+        for package in (
+            "numpy",
+            "torch",
+            "pyarrow",
+            "PyYAML",
+            "shapely",
+            "geopandas",
+            "pandas",
+            "scipy",
+            "SQLAlchemy",
+            "hydra-core",
+            "tqdm",
+        ):
             try:
                 versions[package] = importlib.metadata.version(package)
             except importlib.metadata.PackageNotFoundError:
@@ -163,6 +205,8 @@ def main():
             "train_goal": args.train_goal,
             "validation_goal": args.validation_goal,
             "per_log": args.per_log,
+            "max_failed_fraction": args.max_failed_fraction,
+            "max_scene_failed_fraction": args.max_scene_failed_fraction,
             "python": sys.version,
         }
         state = output / "job.json"
@@ -172,12 +216,21 @@ def main():
             if any(p.name != ".lock" for p in output.iterdir()):
                 raise ValueError("new output directory must be empty")
             atomic_json(state, job)
+        ready_path = output / "DATASET_READY.json"
+        if ready_path.exists():
+            verify_publication(output, json.loads(ready_path.read_text()), state, sources)
+            print("Published dataset verified; manifests remain unchanged.")
+            return
         results = {}
+        skipped = {}
         for split, goal in (("train", args.train_goal), ("validation", args.validation_goal)):
             destination = output / "shards" / split
             destination.mkdir(parents=True, exist_ok=True)
             filenames = []
+            skipped[split] = []
+            attempted = 0
             for source in sources[split]:
+                attempted += 1
                 shard = destination / source
                 if shard.exists():
                     filenames.extend(checked_shard(shard, source, split))
@@ -200,12 +253,15 @@ def main():
                             str(prepared),
                             "--count",
                             str(args.per_log),
+                            "--max-scene-failed-fraction",
+                            str(args.max_scene_failed_fraction),
                         ]
                         process = subprocess.run(command, capture_output=True, text=True)
                         if process.returncode:
                             failures = output / "failures"
                             failures.mkdir(exist_ok=True)
                             (failures / f"{source}.log").write_text(process.stdout + process.stderr)
+                            skipped[split].append(source)
                             print(f"Skipped failed {split} log {source}; see failures", flush=True)
                             continue
                         names = json.loads((prepared / "manifest.json").read_text())
@@ -213,6 +269,7 @@ def main():
                             "source": source,
                             "split": split,
                             "files": {n: digest(prepared / n) for n in names},
+                            "report_sha256": digest(prepared / "pilot-report.json"),
                         }
                         atomic_json(prepared / "shard-receipt.json", receipt)
                         os.replace(prepared, shard)
@@ -222,6 +279,10 @@ def main():
                     break
             if len(filenames) < goal:
                 raise RuntimeError(f"{split} goal not met: {len(filenames)}/{goal}")
+            if len(skipped[split]) / attempted > args.max_failed_fraction:
+                raise RuntimeError(
+                    f"{split} failed-log fraction {len(skipped[split])}/{attempted} exceeds limit"
+                )
             results[split] = filenames[:goal]
         atomic_json(output / "train.json", results["train"])
         atomic_json(output / "validation.json", results["validation"])
@@ -231,6 +292,8 @@ def main():
                 "train": len(results["train"]),
                 "validation": len(results["validation"]),
                 "job_sha256": digest(state),
+                "manifest_sha256": {split: digest(output / f"{split}.json") for split in results},
+                "skipped_logs": skipped,
             },
         )
         print("Dataset preparation complete; training preflight is a separate gate.")

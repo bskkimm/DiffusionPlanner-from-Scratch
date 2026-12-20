@@ -21,6 +21,8 @@ and trajectories use ego-frame meters, yaw is radians, and samples are at 10 Hz.
 Padding is all zero. Full upstream extraction and simulator integration are not
 implemented here.
 
+For the existing shared compact nuPlan archive, see the experimental [preparation and readiness guide](docs/shared-data-readiness.md). It documents the external upstream feature-extraction dependency, bounded pilot results, and remaining full-training gates.
+
 ## Recipes
 
 - **Paper-model:** `configs/paper-model.json` contains the released model
