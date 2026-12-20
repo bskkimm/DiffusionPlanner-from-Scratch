@@ -197,3 +197,20 @@ def test_combiner_checks_partition_identity_and_is_idempotent(tmp_path, monkeypa
     (root / "train.json").write_text("[]")
     with pytest.raises(ValueError, match="differs"):
         combine_module.combine(root, 2)
+
+
+def test_timed_out_child_temp_is_cleaned_with_stage(tmp_path):
+    import subprocess
+    import sys
+    import tempfile
+
+    with tempfile.TemporaryDirectory(dir=tmp_path) as stage:
+        with pytest.raises(subprocess.TimeoutExpired):
+            subprocess.run(
+                [sys.executable, "-c", "import tempfile,time; tempfile.mkdtemp(); time.sleep(5)"],
+                env=module.staging_environment(stage),
+                timeout=0.5,
+                check=True,
+            )
+        assert list(Path(stage).iterdir())
+    assert list(tmp_path.iterdir()) == []

@@ -89,6 +89,13 @@ def partition_sources(sources, partitions, index):
     return selected
 
 
+def staging_environment(directory):
+    """Confine child temporary files to the per-log directory cleaned by parent."""
+    env = os.environ.copy()
+    env["TMPDIR"] = str(directory)
+    return env
+
+
 def checked_shard(path, source, split):
     receipt = json.loads((path / "shard-receipt.json").read_text())
     if receipt["source"] != source or receipt["split"] != split:
@@ -283,6 +290,7 @@ def main():
                                 capture_output=True,
                                 text=True,
                                 timeout=args.max_log_seconds,
+                                env=staging_environment(temp),
                             )
                         except subprocess.TimeoutExpired as exc:
                             failures = output / "failures"
