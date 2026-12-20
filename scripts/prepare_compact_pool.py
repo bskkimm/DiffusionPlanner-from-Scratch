@@ -79,6 +79,16 @@ def inventory(pool, splitter):
     return result
 
 
+def partition_sources(sources, partitions, index):
+    """Deterministically partition each split without sharing source logs."""
+    if partitions < 1 or not 0 <= index < partitions:
+        raise ValueError("invalid source partition")
+    selected = {split: values[index::partitions] for split, values in sources.items()}
+    if not all(selected.values()):
+        raise ValueError("partition has no training or validation sources")
+    return selected
+
+
 def checked_shard(path, source, split):
     receipt = json.loads((path / "shard-receipt.json").read_text())
     if receipt["source"] != source or receipt["split"] != split:
@@ -120,7 +130,10 @@ def main():
     parser.add_argument("--train-goal", type=int, required=True)
     parser.add_argument("--validation-goal", type=int, required=True)
     parser.add_argument("--per-log", type=int, default=100)
+    parser.add_argument("--partitions", type=int, default=1)
+    parser.add_argument("--partition-index", type=int, default=0)
     parser.add_argument("--reserve-gib", type=float, default=30)
+    parser.add_argument("--max-log-seconds", type=float, default=1800)
     parser.add_argument("--max-failed-fraction", type=float, default=0.05)
     parser.add_argument("--max-scene-failed-fraction", type=float, default=0.05)
     args = parser.parse_args()
@@ -128,6 +141,8 @@ def main():
         parser.error("sample goals must be positive and per-log must be at most 1000")
     if args.reserve_gib < 0:
         parser.error("reserve must be nonnegative")
+    if not 0 < args.max_log_seconds < float("inf"):
+        parser.error("maximum log duration must be finite and positive")
     if not 0 <= args.max_failed_fraction <= 1:
         parser.error("maximum failed fraction must be between zero and one")
     if not 0 <= args.max_scene_failed_fraction <= 1:
@@ -148,7 +163,9 @@ def main():
     ).strip()
     if revision != UPSTREAM_REV or dirty:
         raise ValueError("upstream checkout must be clean at the pinned revision")
-    sources = inventory(args.pool, args.splitter)
+    sources = partition_sources(
+        inventory(args.pool, args.splitter), args.partitions, args.partition_index
+    )
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     with (output / ".lock").open("a") as lock:
@@ -194,6 +211,7 @@ def main():
             "upstream": str(args.upstream),
             "upstream_commit": revision,
             "maps": maps,
+            "splitter": str(args.splitter),
             "splitter_sha256": digest(args.splitter),
             "pilot_sha256": digest(pilot),
             "coordinator_sha256": digest(Path(__file__)),
@@ -205,6 +223,9 @@ def main():
             "train_goal": args.train_goal,
             "validation_goal": args.validation_goal,
             "per_log": args.per_log,
+            "max_log_seconds": args.max_log_seconds,
+            "partitions": args.partitions,
+            "partition_index": args.partition_index,
             "max_failed_fraction": args.max_failed_fraction,
             "max_scene_failed_fraction": args.max_scene_failed_fraction,
             "python": sys.version,
@@ -256,7 +277,20 @@ def main():
                             "--max-scene-failed-fraction",
                             str(args.max_scene_failed_fraction),
                         ]
-                        process = subprocess.run(command, capture_output=True, text=True)
+                        try:
+                            process = subprocess.run(
+                                command,
+                                capture_output=True,
+                                text=True,
+                                timeout=args.max_log_seconds,
+                            )
+                        except subprocess.TimeoutExpired as exc:
+                            failures = output / "failures"
+                            failures.mkdir(exist_ok=True)
+                            (failures / f"{source}.log").write_text(str(exc) + "\n")
+                            skipped[split].append(source)
+                            print(f"Timed out {split} log {source}; see failures", flush=True)
+                            continue
                         if process.returncode:
                             failures = output / "failures"
                             failures.mkdir(exist_ok=True)
