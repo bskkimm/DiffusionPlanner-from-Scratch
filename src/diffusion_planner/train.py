@@ -16,7 +16,7 @@ from uuid import uuid4
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, RandomSampler
+from torch.utils.data import DataLoader, RandomSampler, Subset
 
 from diffusion_planner import DiffusionPlanner, PlannerConfig
 from diffusion_planner.augmentation import perturb_and_reframe
@@ -68,6 +68,11 @@ def main(argv=None):
         type=int,
         help="optional optimizer-update warmup; replaces epoch-based warmup",
     )
+    parser.add_argument(
+        "--checkpoint-steps",
+        type=int,
+        help="checkpoint every N optimizer updates within an epoch",
+    )
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--augment", action="store_true", help="apply ego perturbation")
     parser.add_argument("--device", default="cpu")
@@ -95,6 +100,7 @@ def main(argv=None):
         or args.prefetch_factor < 1
         or args.warmup_epochs < 2
         or (args.warmup_steps is not None and args.warmup_steps < 1)
+        or (args.checkpoint_steps is not None and args.checkpoint_steps < 1)
         or not 0 <= args.ema_decay < 1
     ):
         parser.error("epochs, batch size, and learning rate must be positive")
@@ -127,6 +133,7 @@ def main(argv=None):
         "optimizer": "AdamW",
         "warmup_epochs": args.warmup_epochs,
         "warmup_steps": args.warmup_steps,
+        "checkpoint_steps": args.checkpoint_steps,
         "ema_decay": args.ema_decay,
         "augment": args.augment,
     }
@@ -205,13 +212,26 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
             optimizer, [warmup, fixed], milestones=[args.warmup_epochs]
         )
     ema = ExponentialMovingAverage(model, decay=args.ema_decay)
-    start = (
+    start, resume_progress = (
         load_checkpoint(
-            checkpoint, model, optimizer, identity=identity, scheduler=scheduler, ema=ema
+            checkpoint,
+            model,
+            optimizer,
+            identity=identity,
+            scheduler=scheduler,
+            ema=ema,
+            return_progress=True,
         )
         if args.resume
-        else 0
+        else (0, None)
     )
+    if resume_progress is not None and args.checkpoint_steps is None:
+        raise ValueError("partial-epoch checkpoint requires step checkpointing")
+    if resume_progress is not None and (
+        not isinstance(resume_progress, dict)
+        or set(resume_progress) != {"samples", "updates", "losses"}
+    ):
+        raise ValueError("invalid partial-epoch checkpoint progress")
     if args.epochs <= start:
         raise ValueError("epochs must exceed the checkpoint epoch")
     configure_compilation(model, enabled=args.compile_model)
@@ -238,11 +258,14 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         "precision": args.precision,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "resume_epoch": start,
+        "resume_samples_in_epoch": resume_progress["samples"] if resume_progress else 0,
         "requested_epochs": args.epochs,
     }
     session_path = output / f"session-{uuid4().hex}.json"
     session_path.write_text(json.dumps(session, indent=2) + "\n")
-    if args.persistent_workers:
+    if args.checkpoint_steps is not None:
+        loader = None  # Rebuilt from a deterministic permutation for each epoch.
+    elif args.persistent_workers:
         # Worker startup must not consume the global RNG used by RandomSampler and training.
         worker_generator = torch.Generator().manual_seed(args.seed)
         loader = DataLoader(
@@ -294,11 +317,47 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         }
     )
     status = "FAILED"
+    partial_epoch_seconds = None
     try:
         tracker.log_artifact(session_path, artifact_path="provenance")
         for epoch in range(start, args.epochs):
             epoch_started = time.monotonic()
             epoch_losses = LossAccumulator()
+            offset = 0
+            updates = 0
+            if args.checkpoint_steps is not None:
+                if epoch == start and resume_progress is not None:
+                    offset = resume_progress["samples"]
+                    updates = resume_progress["updates"]
+                    saved_losses = resume_progress["losses"]
+                    if (
+                        not isinstance(offset, int)
+                        or isinstance(offset, bool)
+                        or not isinstance(updates, int)
+                        or isinstance(updates, bool)
+                        or not isinstance(saved_losses, dict)
+                        or not 0 < offset < len(dataset)
+                        or updates < 1
+                        or offset != updates * args.batch_size * args.accumulation_steps
+                        or saved_losses.keys() != vars(epoch_losses).keys()
+                        or saved_losses["_samples"] != offset
+                    ):
+                        raise ValueError("invalid partial-epoch checkpoint progress")
+                    vars(epoch_losses).update(saved_losses)
+                epoch_seed = (args.seed + epoch) % (1 << 64)
+                permutation_generator = torch.Generator().manual_seed(epoch_seed)
+                indices = torch.randperm(len(dataset), generator=permutation_generator).tolist()
+                worker_generator = torch.Generator().manual_seed(epoch_seed)
+                loader = DataLoader(
+                    Subset(dataset, indices[offset:]),
+                    batch_size=args.batch_size,
+                    shuffle=False,
+                    num_workers=args.workers,
+                    pin_memory=args.pin_memory,
+                    persistent_workers=args.persistent_workers,
+                    generator=worker_generator,
+                    prefetch_factor=args.prefetch_factor if args.workers else None,
+                )
             batches = iter(loader)
             while group := list(islice(batches, args.accumulation_steps)):
                 prepared = []
@@ -336,6 +395,32 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                     epoch_losses.add(
                         losses, batch_size=ego.size(0), valid_neighbors=int((~mask).sum().item())
                     )
+                if args.checkpoint_steps is not None:
+                    updates += 1
+                    offset += sum(ego.size(0) for _, ego, _, _ in prepared)
+                    if updates % args.checkpoint_steps == 0 and offset < len(dataset):
+                        save_checkpoint(
+                            checkpoint,
+                            model,
+                            optimizer,
+                            epoch=epoch,
+                            identity=identity,
+                            scheduler=scheduler,
+                            ema=ema,
+                            progress={
+                                "samples": offset,
+                                "updates": updates,
+                                "losses": vars(epoch_losses).copy(),
+                            },
+                        )
+                        running = epoch_losses.summary(planning_weight=args.planning_weight)
+                        print(
+                            f"epoch {epoch + 1}/{args.epochs} checkpoint_updates={updates} "
+                            f"samples={offset}/{len(dataset)} "
+                            f"learning_rate={optimizer.param_groups[0]['lr']:.8g} "
+                            f"running_loss={running['loss']:.6f}",
+                            flush=True,
+                        )
             training = epoch_losses.summary(planning_weight=args.planning_weight)
             validation = (
                 validate(
@@ -362,18 +447,34 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
             if args.log_checkpoint:
                 tracker.log_artifact(checkpoint, artifact_path=f"checkpoints/epoch-{epoch + 1}")
             if args.log_trajectory:
-                diagnostic_loader = validation_loader if validation_loader is not None else loader
+                if validation_loader is not None:
+                    diagnostic_loader = validation_loader
+                elif args.checkpoint_steps is not None:
+                    diagnostic_loader = DataLoader(
+                        dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.workers
+                    )
+                else:
+                    diagnostic_loader = loader
                 svg = diagnostic_trajectory(model, diagnostic_loader, device=device, seed=args.seed)
                 image_path = output / f"diagnostic-trajectory-epoch-{epoch + 1}.svg"
                 image_path.write_text(svg, encoding="utf-8")
                 tracker.log_artifact(image_path, artifact_path="diagnostic_trajectory")
             elapsed = time.monotonic() - started
             wall_elapsed = (datetime.now(timezone.utc) - wall_started).total_seconds()
+            estimate_start, estimate_elapsed = start, elapsed
+            if resume_progress is not None:
+                if epoch == start:
+                    partial_epoch_seconds = elapsed
+                    remaining_fraction = 1 - resume_progress["samples"] / len(dataset)
+                    estimate_elapsed = elapsed / remaining_fraction
+                else:
+                    estimate_start = start + 1
+                    estimate_elapsed = elapsed - partial_epoch_seconds
             progress = estimate_progress(
-                start_epoch=start,
+                start_epoch=estimate_start,
                 completed_epoch=epoch + 1,
                 total_epochs=args.epochs,
-                elapsed_seconds=elapsed,
+                elapsed_seconds=estimate_elapsed,
                 now=datetime.now(timezone.utc),
             )
             tracker.log(

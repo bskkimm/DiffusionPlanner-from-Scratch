@@ -37,9 +37,17 @@ class ExponentialMovingAverage:
 
 
 def save_checkpoint(
-    path, model, optimizer, *, epoch: int, identity: str, scheduler=None, ema=None
+    path,
+    model,
+    optimizer,
+    *,
+    epoch: int,
+    identity: str,
+    scheduler=None,
+    ema=None,
+    progress=None,
 ) -> None:
-    """Atomically store CPU/GPU random state and optimizer state at an epoch boundary."""
+    """Atomically store model, optimizer, random state and optional partial-epoch progress."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     state = {
@@ -53,6 +61,7 @@ def save_checkpoint(
         "numpy_rng": np.random.get_state(),
         "scheduler": scheduler.state_dict() if scheduler else None,
         "ema": ema.state_dict() if ema else None,
+        "progress": progress,
     }
     fd, temporary = tempfile.mkstemp(prefix=".checkpoint-", dir=path.parent)
     try:
@@ -66,14 +75,26 @@ def save_checkpoint(
             os.unlink(temporary)
 
 
-def load_checkpoint(path, model, optimizer, *, identity: str, scheduler=None, ema=None) -> int:
+def load_checkpoint(
+    path,
+    model,
+    optimizer,
+    *,
+    identity: str,
+    scheduler=None,
+    ema=None,
+    return_progress=False,
+) -> int | tuple[int, dict | None]:
     """Restore a trusted checkpoint after verifying its recipe/data identity.
 
-    PyTorch pickle checkpoints must only be loaded from trusted sources.
+    PyTorch pickle checkpoints must only be loaded from trusted sources. Partial
+    checkpoints require the caller to explicitly request and restore progress.
     """
     state = torch.load(path, map_location="cpu", weights_only=False)
     if state["identity"] != identity:
         raise ValueError("checkpoint identity does not match the current recipe/data")
+    if state.get("progress") is not None and not return_progress:
+        raise ValueError("partial-epoch checkpoint requires a compatible trainer")
     if (scheduler is None) != (state.get("scheduler") is None) or (ema is None) != (
         state.get("ema") is None
     ):
@@ -93,7 +114,7 @@ def load_checkpoint(path, model, optimizer, *, identity: str, scheduler=None, em
         if not torch.cuda.is_available():
             raise RuntimeError("checkpoint requires CUDA random state")
         torch.cuda.set_rng_state_all(state["cuda_rng"])
-    return state["epoch"]
+    return (state["epoch"], state.get("progress")) if return_progress else state["epoch"]
 
 
 def train_step(
