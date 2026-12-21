@@ -103,6 +103,7 @@ def score(model, dataset, *, seed, device, batch_size, steps, temperature, near_
 
 
 def main(argv=None):
+    evaluator_identity = sha256(__file__)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--group", action="append", required=True, help="NAME=MANIFEST")
@@ -189,6 +190,7 @@ def main(argv=None):
         )
     report = {
         "protocol": "fixed_noise_open_loop_not_official_nuplan",
+        "evaluator_sha256": evaluator_identity,
         "note": "Endpoint proximity does not prove the vehicle stayed stationary. "
         "Noise and batches are fixed only within this protocol and configuration. "
         "Source labels are prepared-path digests; unknown can combine unrelated sources.",

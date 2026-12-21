@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import os
@@ -109,6 +110,10 @@ def test_fixed_noise_comparison_of_identical_checkpoints(tmp_path):
     )
     report = json.loads(output.read_text())
     assert report["protocol"] == "fixed_noise_open_loop_not_official_nuplan"
+    assert (
+        report["evaluator_sha256"]
+        == hashlib.sha256((ROOT / "scripts/compare_open_loop.py").read_bytes()).hexdigest()
+    )
     first, second = report["results"]
     assert first["trials"] == second["trials"]
     assert first["epoch"] == 3
