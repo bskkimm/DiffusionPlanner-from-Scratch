@@ -37,7 +37,7 @@ The notebook defines the model locally and runs with seeded CPU tensors. Follow 
 
 ## Install and test
 
-Supported CPU environments are Python 3.11 and 3.12. Install `requirements/cpu-py311.lock` or `requirements/cpu-py312.lock`, then install the project with `python -m pip install --no-deps --no-build-isolation .`. The locks do not cover GPU or MLflow dependencies. Python 3.10 support was dropped because its newest compatible filelock version has known advisories and the fixed version requires Python 3.11 or later.
+Supported CPU environments are Python 3.11 and 3.12. Install `requirements/cpu-py311.lock` or `requirements/cpu-py312.lock`, then install the project with `python -m pip install --no-deps --no-build-isolation .`. Those CPU locks do not cover GPU or MLflow dependencies. A separately tested Linux/Python 3.11 GPU candidate lock and its limits are described in the [readiness report](docs/shared-data-readiness.md). Python 3.10 support was dropped because its newest compatible filelock version has known advisories and the fixed version requires Python 3.11 or later.
 
 ```bash
 python3 -m pip install -e ".[dev]"
