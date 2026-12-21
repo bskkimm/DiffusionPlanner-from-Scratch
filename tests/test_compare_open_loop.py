@@ -1,6 +1,8 @@
+import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +30,14 @@ def test_group_names_are_unique_and_safe():
         module.parse_groups(["../outside=a"])
 
 
+def test_source_group_requires_a_recognized_prepared_path():
+    source = "a" * 64
+    assert module.source_group(f"pool/part-0/shards/train/{source}/scene.npz") == source
+    assert module.source_group(f"pool/shards/validation/{source}/scene.npz") == source
+    assert module.source_group(f"pool/other/train/{source}/scene.npz") == "unknown"
+    assert module.source_group("fixture.npz") == "unknown"
+
+
 def test_fixed_noise_comparison_of_identical_checkpoints(tmp_path):
     env = dict(os.environ, OMP_NUM_THREADS="1", PYTHONPATH=str(ROOT / "src"))
     config_path = ROOT / "configs/smoke-model.json"
@@ -46,6 +56,16 @@ def test_fixed_noise_comparison_of_identical_checkpoints(tmp_path):
         capture_output=True,
         text=True,
     )
+    manifest = tmp_path / "validation.json"
+    names = json.loads(manifest.read_text())
+    rewritten = []
+    for index, name in enumerate(names):
+        source = str(index + 1) * 64
+        relative = Path("shards") / "validation" / source / Path(name).name
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(tmp_path / name, tmp_path / relative)
+        rewritten.append(str(relative))
+    manifest.write_text(json.dumps(rewritten))
     config = PlannerConfig(**json.loads(config_path.read_text()))
     checkpoint = tmp_path / "model.pt"
     torch.save(
@@ -90,6 +110,10 @@ def test_fixed_noise_comparison_of_identical_checkpoints(tmp_path):
     )
     report = json.loads(output.read_text())
     assert report["protocol"] == "fixed_noise_open_loop_not_official_nuplan"
+    assert (
+        report["evaluator_sha256"]
+        == hashlib.sha256((ROOT / "scripts/compare_open_loop.py").read_bytes()).hexdigest()
+    )
     first, second = report["results"]
     assert first["trials"] == second["trials"]
     assert first["epoch"] == 3
@@ -98,3 +122,10 @@ def test_fixed_noise_comparison_of_identical_checkpoints(tmp_path):
     for trial in first["trials"]["validation"].values():
         assert trial["all"]["count"] == 2
         assert trial["all"]["ade_m"] >= 0 and trial["all"]["fde_m"] >= 0
+        assert trial[f"source:{'1' * 64}"]["count"] == 1
+        assert trial[f"source:{'2' * 64}"]["count"] == 1
+        for metric in ("ade_m", "fde_m"):
+            source_mean = (
+                trial[f"source:{'1' * 64}"][metric] + trial[f"source:{'2' * 64}"][metric]
+            ) / 2
+            assert trial["all"][metric] == pytest.approx(source_mean)
