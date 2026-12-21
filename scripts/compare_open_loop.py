@@ -38,6 +38,19 @@ def parse_groups(values):
     return groups
 
 
+def source_group(name):
+    """Read a prepared-cache source digest, or mark an unrecognized path unknown."""
+    parts = Path(name).parts
+    if (
+        len(parts) >= 4
+        and parts[-4] == "shards"
+        and parts[-3] in {"train", "validation"}
+        and re.fullmatch(r"[0-9a-f]{64}", parts[-2])
+    ):
+        return parts[-2]
+    return "unknown"
+
+
 def score(model, dataset, *, seed, device, batch_size, steps, temperature, near_meters):
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     generator = torch.Generator(device="cpu").manual_seed(seed)
@@ -70,8 +83,15 @@ def score(model, dataset, *, seed, device, batch_size, steps, temperature, near_
         for index, name in enumerate(dataset.files[position : position + count]):
             stem = Path(name).stem
             city = stem.rsplit("_", 1)[0] if "_" in stem else "unlabeled"
+            source = source_group(name)
             motion = "near_start" if ego[index, -1, :2].norm().item() < near_meters else "other"
-            for key in ("all", f"city:{city}", f"city:{city}/endpoint:{motion}"):
+            for key in (
+                "all",
+                f"city:{city}",
+                f"city:{city}/endpoint:{motion}",
+                f"source:{source}",
+                f"source:{source}/endpoint:{motion}",
+            ):
                 totals[key][0] += 1
                 totals[key][1] += distances[index].mean().item()
                 totals[key][2] += distances[index, -1].item()
@@ -83,6 +103,7 @@ def score(model, dataset, *, seed, device, batch_size, steps, temperature, near_
 
 
 def main(argv=None):
+    evaluator_identity = sha256(__file__)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--group", action="append", required=True, help="NAME=MANIFEST")
@@ -169,8 +190,10 @@ def main(argv=None):
         )
     report = {
         "protocol": "fixed_noise_open_loop_not_official_nuplan",
+        "evaluator_sha256": evaluator_identity,
         "note": "Endpoint proximity does not prove the vehicle stayed stationary. "
-        "Noise and batches are fixed only within this protocol and configuration.",
+        "Noise and batches are fixed only within this protocol and configuration. "
+        "Source labels are prepared-path digests; unknown can combine unrelated sources.",
         "device": str(device),
         "accelerator_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "python": platform.python_version(),

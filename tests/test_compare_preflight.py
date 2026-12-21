@@ -1,5 +1,6 @@
 """Test fixed-draw checkpoint comparison using an offline synthetic fixture."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -55,6 +56,10 @@ def test_fixed_draws_match_for_identical_checkpoints(tmp_path):
         env=env,
     )
     report = json.loads(output.read_text())
+    assert (
+        report["evaluator_sha256"]
+        == hashlib.sha256((root / "scripts/compare_preflight.py").read_bytes()).hexdigest()
+    )
     first, second = report["results"]
     assert report["samples"] > 0
     assert first["trials"] == second["trials"]

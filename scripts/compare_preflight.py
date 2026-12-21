@@ -23,6 +23,7 @@ def sha256(path):
 
 
 def main():
+    evaluator_identity = sha256(Path(__file__))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -71,6 +72,7 @@ def main():
         )
     report = {
         "kind": "held_out_diffusion_loss_diagnostic",
+        "evaluator_sha256": evaluator_identity,
         "dataset_identity": identity,
         "samples": len(dataset),
         "model": asdict(config),
