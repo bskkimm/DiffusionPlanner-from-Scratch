@@ -63,6 +63,11 @@ def main(argv=None):
     parser.add_argument("--planning-weight", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--warmup-epochs", type=int, default=5)
+    parser.add_argument(
+        "--warmup-steps",
+        type=int,
+        help="optional optimizer-update warmup; replaces epoch-based warmup",
+    )
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--augment", action="store_true", help="apply ego perturbation")
     parser.add_argument("--device", default="cpu")
@@ -89,6 +94,7 @@ def main(argv=None):
         or args.workers < 0
         or args.prefetch_factor < 1
         or args.warmup_epochs < 2
+        or (args.warmup_steps is not None and args.warmup_steps < 1)
         or not 0 <= args.ema_decay < 1
     ):
         parser.error("epochs, batch size, and learning rate must be positive")
@@ -120,6 +126,7 @@ def main(argv=None):
         "prefetch_factor": args.prefetch_factor,
         "optimizer": "AdamW",
         "warmup_epochs": args.warmup_epochs,
+        "warmup_steps": args.warmup_steps,
         "ema_decay": args.ema_decay,
         "augment": args.augment,
     }
@@ -185,13 +192,18 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                     parser.error("bf16 is not supported by this CUDA device")
     model = DiffusionPlanner(config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, fused=args.fused_adamw)
-    warmup = torch.optim.lr_scheduler.LinearLR(
-        optimizer, start_factor=0.1, total_iters=args.warmup_epochs - 1
-    )
-    fixed = torch.optim.lr_scheduler.MultiplicativeLR(optimizer, lr_lambda=lambda _: 1.0)
-    scheduler = torch.optim.lr_scheduler.SequentialLR(
-        optimizer, [warmup, fixed], milestones=[args.warmup_epochs]
-    )
+    if args.warmup_steps is not None:
+        scheduler = torch.optim.lr_scheduler.LinearLR(
+            optimizer, start_factor=0.1, total_iters=args.warmup_steps
+        )
+    else:
+        warmup = torch.optim.lr_scheduler.LinearLR(
+            optimizer, start_factor=0.1, total_iters=args.warmup_epochs - 1
+        )
+        fixed = torch.optim.lr_scheduler.MultiplicativeLR(optimizer, lr_lambda=lambda _: 1.0)
+        scheduler = torch.optim.lr_scheduler.SequentialLR(
+            optimizer, [warmup, fixed], milestones=[args.warmup_epochs]
+        )
     ema = ExponentialMovingAverage(model, decay=args.ema_decay)
     start = (
         load_checkpoint(
@@ -318,6 +330,8 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                             model, optimizer, prepared, planning_weight=args.planning_weight
                         )
                 ema.update(model)
+                if args.warmup_steps is not None:
+                    scheduler.step()
                 for (_, ego, _, mask), losses in zip(prepared, losses_list, strict=True):
                     epoch_losses.add(
                         losses, batch_size=ego.size(0), valid_neighbors=int((~mask).sum().item())
@@ -334,7 +348,8 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                 if validation_loader is not None
                 else None
             )
-            scheduler.step()
+            if args.warmup_steps is None:
+                scheduler.step()
             save_checkpoint(
                 checkpoint,
                 model,

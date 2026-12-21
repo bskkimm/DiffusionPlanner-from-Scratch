@@ -211,6 +211,25 @@ def test_training_cli_runs_and_resumes(tmp_path):
             torch.testing.assert_close(value, full_state[key][name], rtol=0, atol=0)
     assert acc_state["scheduler"] == full_state["scheduler"]
     assert all(torch.isfinite(value).all() for value in acc_state["model"].values())
+    # Step warmup advances once per optimizer update, including a partial group.
+    step_run = accumulated.copy()
+    step_run[step_run.index(str(tmp_path / "accumulated"))] = str(tmp_path / "step-run")
+    step_run[step_run.index("--epochs") : step_run.index("--epochs")] = ["--warmup-steps", "6"]
+    subprocess.run(step_run + ["1"], check=True, env=env, capture_output=True, text=True)
+    subprocess.run(
+        step_run + ["2", "--resume"], check=True, env=env, capture_output=True, text=True
+    )
+    step_full = step_run.copy()
+    step_full[step_full.index(str(tmp_path / "step-run"))] = str(tmp_path / "step-full")
+    subprocess.run(step_full + ["2"], check=True, env=env, capture_output=True, text=True)
+    step_state = torch.load(tmp_path / "step-run" / "latest.pt", weights_only=False)
+    step_full_state = torch.load(tmp_path / "step-full" / "latest.pt", weights_only=False)
+    assert step_state["scheduler"]["last_epoch"] == 4
+    assert step_state["optimizer"]["param_groups"][0]["lr"] == pytest.approx(0.00007)
+    assert step_state["scheduler"] == step_full_state["scheduler"]
+    for key in ("model", "ema"):
+        for name, value in step_state[key].items():
+            torch.testing.assert_close(value, step_full_state[key][name], rtol=0, atol=0)
     changed_precision = accumulated.copy()
     changed_precision[changed_precision.index("bf16")] = "fp32"
     mismatch = subprocess.run(
