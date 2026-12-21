@@ -203,6 +203,7 @@ def test_notebook_definitions_match_production_and_are_not_shadowed():
             "dataset_identity",
             "estimate_progress",
         ],
+        "train.py": ["warmup_cosine_factor"],
         "tracking.py": ["Tracker"],
     }
     definitions = [

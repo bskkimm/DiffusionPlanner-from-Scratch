@@ -4,12 +4,14 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import platform
 import random
 import subprocess
 import time
 from dataclasses import asdict
 from datetime import datetime, timezone
+from functools import partial
 from itertools import islice
 from pathlib import Path
 from uuid import uuid4
@@ -34,6 +36,14 @@ from diffusion_planner.training import (
     train_step,
     validate,
 )
+
+
+def warmup_cosine_factor(step, *, warmup_steps, decay_steps, min_factor):
+    """Warm up by optimizer update, then decay once and hold the floor."""
+    if step <= warmup_steps:
+        return 0.1 + 0.9 * step / warmup_steps
+    progress = min((step - warmup_steps) / decay_steps, 1.0)
+    return min_factor + (1.0 - min_factor) * (1.0 + math.cos(math.pi * progress)) / 2.0
 
 
 def configure_compilation(model, *, enabled):
@@ -69,6 +79,12 @@ def main(argv=None):
         help="optional optimizer-update warmup; replaces epoch-based warmup",
     )
     parser.add_argument(
+        "--decay-steps", type=int, help="optional cosine decay length in optimizer updates"
+    )
+    parser.add_argument(
+        "--min-lr-factor", type=float, default=0.1, help="cosine-decay floor as a fraction of lr"
+    )
+    parser.add_argument(
         "--checkpoint-steps",
         type=int,
         help="checkpoint every N optimizer updates within an epoch",
@@ -91,6 +107,8 @@ def main(argv=None):
         parser.error("--log-trajectory requires --mlflow-uri")
     if args.persistent_workers and args.workers < 1:
         parser.error("--persistent-workers requires at least one worker")
+    if args.decay_steps is not None and args.warmup_steps is None:
+        parser.error("--decay-steps requires --warmup-steps")
     if (
         args.epochs < 1
         or args.batch_size < 1
@@ -100,6 +118,8 @@ def main(argv=None):
         or args.prefetch_factor < 1
         or args.warmup_epochs < 2
         or (args.warmup_steps is not None and args.warmup_steps < 1)
+        or (args.decay_steps is not None and args.decay_steps < 1)
+        or not 0 <= args.min_lr_factor <= 1
         or (args.checkpoint_steps is not None and args.checkpoint_steps < 1)
         or not 0 <= args.ema_decay < 1
     ):
@@ -133,6 +153,8 @@ def main(argv=None):
         "optimizer": "AdamW",
         "warmup_epochs": args.warmup_epochs,
         "warmup_steps": args.warmup_steps,
+        "decay_steps": args.decay_steps,
+        "min_lr_factor": args.min_lr_factor,
         "checkpoint_steps": args.checkpoint_steps,
         "ema_decay": args.ema_decay,
         "augment": args.augment,
@@ -199,7 +221,17 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                     parser.error("bf16 is not supported by this CUDA device")
     model = DiffusionPlanner(config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, fused=args.fused_adamw)
-    if args.warmup_steps is not None:
+    if args.decay_steps is not None:
+        scheduler = torch.optim.lr_scheduler.LambdaLR(
+            optimizer,
+            lr_lambda=partial(
+                warmup_cosine_factor,
+                warmup_steps=args.warmup_steps,
+                decay_steps=args.decay_steps,
+                min_factor=args.min_lr_factor,
+            ),
+        )
+    elif args.warmup_steps is not None:
         scheduler = torch.optim.lr_scheduler.LinearLR(
             optimizer, start_factor=0.1, total_iters=args.warmup_steps
         )
