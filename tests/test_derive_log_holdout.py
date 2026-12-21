@@ -45,3 +45,36 @@ def test_rejects_unsafe_or_wrong_split_paths():
         module.source_id("part-0/shards/validation/" + "a" * 64 + "/x.npz", "train")
     with pytest.raises(ValueError, match="invalid source path"):
         module.source_id("../outside.npz", "train")
+
+
+def test_grouped_holdouts_are_disjoint_and_verify_sources(tmp_path):
+    root = tmp_path / "original"
+    root.mkdir()
+    a, b, c, d = (ch * 64 for ch in "abcd")
+    train = [f"part-0/shards/train/{x}/{x[0]}.npz" for x in (a, b, c)]
+    validation = [f"part-0/shards/validation/{d}/v.npz"]
+    for name, data in (("train", train), ("validation", validation)):
+        (root / f"{name}.json").write_text(json.dumps(data))
+    (root / "COMBINED_DATASET_READY.json").write_text(
+        json.dumps(
+            {
+                "train": 3,
+                "validation": 1,
+                "manifests": {
+                    name: module.sha256(root / f"{name}.json") for name in ("train", "validation")
+                },
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="more than once"):
+        module.derive_groups(root, tmp_path / "bad", {"one": [a], "two": [a]})
+    with pytest.raises(ValueError, match="invalid or reserved"):
+        module.derive_groups(root, tmp_path / "bad", {"../outside": [a]})
+    with pytest.raises(ValueError, match="absent"):
+        module.derive_groups(root, tmp_path / "bad", {"one": [d]})
+    out = tmp_path / "derived"
+    info = module.derive_groups(root, out, {"boston": [a, b]})
+    assert info["counts"] == {"train": 1, "validation": 1, "boston": 2}
+    assert json.loads((out / "train.json").read_text()) == ["original/" + train[2]]
+    assert json.loads((out / "boston.json").read_text()) == ["original/" + x for x in train[:2]]
+    assert module.sha256(out / "boston.json") == info["manifest_sha256"]["boston"]

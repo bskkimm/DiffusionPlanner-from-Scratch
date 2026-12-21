@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -91,13 +92,81 @@ def derive(root, output, holdout):
     return info
 
 
+def derive_groups(root, output, groups):
+    """Publish named, disjoint source-log holdouts from a combined dataset."""
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if output == root or output.is_relative_to(root):
+        raise ValueError("derived output must be outside the original dataset")
+    if not isinstance(groups, dict) or not groups:
+        raise ValueError("groups must be a nonempty name-to-source-list object")
+    source_group = {}
+    for name, sources in groups.items():
+        if (
+            not isinstance(name, str)
+            or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", name)
+            or name in {"train", "validation"}
+        ):
+            raise ValueError("invalid or reserved holdout group name")
+        if not isinstance(sources, list) or not sources:
+            raise ValueError("each group must contain a nonempty source list")
+        for source in sources:
+            if not isinstance(source, str) or source in source_group:
+                raise ValueError("holdout source is invalid or appears more than once")
+            source_group[source] = name
+    marker = json.loads((root / "COMBINED_DATASET_READY.json").read_text())
+    lists = {}
+    for split in ("train", "validation"):
+        path = root / f"{split}.json"
+        if sha256(path) != marker["manifests"][split]:
+            raise ValueError(f"{split} manifest does not match combined marker")
+        names = json.loads(path.read_text())
+        if len(names) != marker[split] or len(set(names)) != len(names):
+            raise ValueError(f"{split} manifest contains duplicates or wrong count")
+        lists[split] = names
+    train_sources = {source_id(name, "train") for name in lists["train"]}
+    val_sources = {source_id(name, "validation") for name in lists["validation"]}
+    if train_sources & val_sources or not set(source_group) <= train_sources:
+        raise ValueError("source splits overlap or holdout is absent from train")
+    prefix = root.name + "/"
+    result = {"train": [], "validation": [prefix + n for n in lists["validation"]]}
+    result.update({name: [] for name in groups})
+    for name in lists["train"]:
+        result[source_group.get(source_id(name, "train"), "train")].append(prefix + name)
+    if any(not values for values in result.values()):
+        raise ValueError("derived splits must be nonempty")
+    output.mkdir(parents=True, exist_ok=False)
+    for name, values in result.items():
+        write_json(output / f"{name}.json", values)
+    info = {
+        "format": "practical-grouped-log-holdout-v1",
+        "data_dir": str(root.parent),
+        "original_dataset": str(root),
+        "original_marker_sha256": sha256(root / "COMBINED_DATASET_READY.json"),
+        "holdout_groups": groups,
+        "counts": {name: len(values) for name, values in result.items()},
+        "manifest_sha256": {name: sha256(output / f"{name}.json") for name in result},
+        "note": "Holdouts are carved from official train, not official nuPlan splits.",
+    }
+    write_json(output / "DERIVED_READY.json", info)
+    return info
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--holdout-source", required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--holdout-source")
+    selection.add_argument(
+        "--holdout-groups", type=Path, help="JSON mapping group names to source IDs"
+    )
     args = parser.parse_args()
-    print(json.dumps(derive(args.root, args.output, args.holdout_source), indent=2))
+    info = (
+        derive_groups(args.root, args.output, json.loads(args.holdout_groups.read_text()))
+        if args.holdout_groups
+        else derive(args.root, args.output, args.holdout_source)
+    )
+    print(json.dumps(info, indent=2))
 
 
 if __name__ == "__main__":
