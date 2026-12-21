@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import platform
 import random
 import subprocess
@@ -95,7 +96,10 @@ def main(argv=None):
         args.epochs < 1
         or args.batch_size < 1
         or args.accumulation_steps < 1
+        or not math.isfinite(args.lr)
         or args.lr <= 0
+        or not math.isfinite(args.planning_weight)
+        or args.planning_weight < 0
         or args.workers < 0
         or args.prefetch_factor < 1
         or args.warmup_epochs < 2
@@ -103,7 +107,10 @@ def main(argv=None):
         or (args.checkpoint_steps is not None and args.checkpoint_steps < 1)
         or not 0 <= args.ema_decay < 1
     ):
-        parser.error("epochs, batch size, and learning rate must be positive")
+        parser.error(
+            "invalid training arguments: learning rate must be finite and positive; "
+            "planning weight must be finite and nonnegative"
+        )
     config = PlannerConfig(**(json.loads(Path(args.config).read_text()) if args.config else {}))
     if args.augment and config.future_len < 21:
         parser.error("augmentation requires at least 21 future steps at 10 Hz")
