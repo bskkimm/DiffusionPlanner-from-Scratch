@@ -34,6 +34,8 @@ def test_source_group_requires_a_recognized_prepared_path():
     source = "a" * 64
     assert module.source_group(f"pool/part-0/shards/train/{source}/scene.npz") == source
     assert module.source_group(f"pool/shards/validation/{source}/scene.npz") == source
+    assert module.source_group(f"reserved/shards/{source}/scene.npz") == source
+    assert module.source_group(f"reserved/shards/{source[:-1]}/scene.npz") == "unknown"
     assert module.source_group(f"pool/other/train/{source}/scene.npz") == "unknown"
     assert module.source_group("fixture.npz") == "unknown"
 
@@ -61,7 +63,8 @@ def test_fixed_noise_comparison_of_identical_checkpoints(tmp_path):
     rewritten = []
     for index, name in enumerate(names):
         source = str(index + 1) * 64
-        relative = Path("shards") / "validation" / source / Path(name).name
+        prefix = Path("shards") if index == 0 else Path("shards") / "validation"
+        relative = prefix / source / Path(name).name
         (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(tmp_path / name, tmp_path / relative)
         rewritten.append(str(relative))
