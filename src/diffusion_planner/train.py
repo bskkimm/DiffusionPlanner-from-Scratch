@@ -334,6 +334,9 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         {
             "identity": identity,
             "seed": args.seed,
+            "validation_seed": args.validation_seed
+            if args.validation_seed is not None
+            else "epoch-derived",
             "device": args.device,
             "batch_size": args.batch_size,
             "workers": args.workers,
