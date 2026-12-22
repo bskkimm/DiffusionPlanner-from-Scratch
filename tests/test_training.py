@@ -155,6 +155,27 @@ def test_training_cli_runs_and_resumes(tmp_path):
 
     first = subprocess.run(cmd + ["1"], check=True, env=env, capture_output=True, text=True)
     assert "validation_loss=" in first.stdout
+    fixed = cmd.copy()
+    fixed[fixed.index(str(tmp_path / "run"))] = str(tmp_path / "fixed-validation")
+    fixed_result = subprocess.run(
+        fixed + ["2", "--validation-seed", "17"],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert fixed_result.stdout.count("validation_seed=17") == 2
+    fixed_session = json.loads(
+        next((tmp_path / "fixed-validation").glob("session-*.json")).read_text()
+    )
+    assert fixed_session["recipe"]["validation_seed"] == 17
+    changed_seed = subprocess.run(
+        fixed + ["3", "--validation-seed", "18", "--resume"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert changed_seed.returncode != 0 and "identity" in changed_seed.stderr
     (tmp_path / "duplicate.npz").write_bytes((tmp_path / "sample.npz").read_bytes())
     (tmp_path / "duplicate.json").write_text(json.dumps(["duplicate.npz"]))
     leaked = cmd.copy()
