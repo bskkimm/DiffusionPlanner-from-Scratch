@@ -84,10 +84,16 @@ single-process training command. Every fifth completed epoch is copied to
 `output/epochs/epoch-000005.pt`, etc.; each file contains the optimizer, EMA,
 scheduler and random states and is byte-identical to that epoch's `latest.pt`.
 Retention is disabled by default, does not change the training recipe identity,
-and can be enabled on a compatible resume. Existing retained files are never
-overwritten. Atomic publication requires hard-link support in the output
+and can be enabled on a compatible resume. On resume from a completed epoch,
+a missing scheduled copy of that latest epoch is recovered before training
+continues; an existing copy with different bytes is rejected. If the latest
+checkpoint already completed the requested total, use the same `--epochs` and
+`--resume` to repair or verify that scheduled copy without another epoch. A
+partial-epoch checkpoint cannot reconstruct a missing earlier epoch. Existing retained files
+are never overwritten. Atomic publication requires hard-link support in the output
 filesystem. A copy or publication error stops the run after `latest.pt` has been
-saved. Copies consume disk and I/O; allow approximately one checkpoint's size
+saved. A hard kill can leave a `.retained-*` temporary file. Copies consume disk
+and I/O; allow approximately one checkpoint's size
 per retained epoch and monitor available space. The normal `--resume` reads
 `latest.pt`; restoring an earlier file requires a separate output directory and
 the same source, data and recipe. Retaining checkpoints does not establish which

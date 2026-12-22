@@ -282,8 +282,37 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         or set(resume_progress) != {"samples", "updates", "losses"}
     ):
         raise ValueError("invalid partial-epoch checkpoint progress")
-    if args.epochs <= start:
+    recover_final = (
+        args.resume
+        and resume_progress is None
+        and start > 0
+        and args.retain_every_epochs
+        and start % args.retain_every_epochs == 0
+        and args.epochs == start
+    )
+    if args.epochs < start or (args.epochs == start and not recover_final):
         raise ValueError("epochs must exceed the checkpoint epoch")
+    if (
+        args.resume
+        and resume_progress is None
+        and start > 0
+        and args.retain_every_epochs
+        and start % args.retain_every_epochs == 0
+    ):
+        retained = output / "epochs" / f"epoch-{start:06d}.pt"
+        if retained.exists():
+            with retained.open("rb") as existing, checkpoint.open("rb") as latest:
+                if (
+                    hashlib.file_digest(existing, "sha256").digest()
+                    != hashlib.file_digest(latest, "sha256").digest()
+                ):
+                    raise FileExistsError(f"retained checkpoint differs from latest: {retained}")
+        else:
+            retain_checkpoint(checkpoint, retained)
+            print(f"retained_checkpoint_recovered={retained}", flush=True)
+    if recover_final:
+        print(f"requested epochs already completed: {start}", flush=True)
+        return
     configure_compilation(model, enabled=args.compile_model)
     output.mkdir(parents=True, exist_ok=True)
     try:

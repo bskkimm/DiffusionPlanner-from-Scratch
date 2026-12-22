@@ -202,8 +202,31 @@ def test_training_cli_runs_and_resumes(tmp_path):
     retained_state = torch.load(snapshot, weights_only=False)
     control_state = torch.load(tmp_path / "no-retention" / "latest.pt", weights_only=False)
     assert_equal(retained_state, control_state)
+    # Repair a final snapshot without requiring an extra training epoch.
+    snapshot.unlink()
+    repaired = subprocess.run(
+        fixed + ["2", "--validation-seed", "17", "--retain-every-epochs", "2", "--resume"],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert "retained_checkpoint_recovered=" in repaired.stdout
+    assert snapshot.read_bytes() == snapshot_bytes
+    assert torch.load(tmp_path / "fixed-validation" / "latest.pt", weights_only=False)["epoch"] == 2
+    # A conflicting existing file is never overwritten.
+    snapshot.write_bytes(b"unrelated checkpoint")
+    conflict = subprocess.run(
+        fixed + ["3", "--validation-seed", "17", "--retain-every-epochs", "2", "--resume"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert conflict.returncode != 0 and "retained checkpoint differs" in conflict.stderr
+    assert snapshot.read_bytes() == b"unrelated checkpoint"
+    snapshot.unlink()
     subprocess.run(
-        fixed + ["3", "--validation-seed", "17", "--resume"],
+        fixed + ["3", "--validation-seed", "17", "--retain-every-epochs", "2", "--resume"],
         check=True,
         env=env,
         capture_output=True,
