@@ -8,6 +8,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 import random
 import tempfile
@@ -101,15 +102,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.distributed_timeout_seconds <= 0:
         parser.error("distributed timeout must be positive")
+    if not math.isfinite(args.lr) or args.lr <= 0:
+        parser.error("learning rate must be finite and positive")
+    if not math.isfinite(args.planning_weight) or args.planning_weight < 0:
+        parser.error("planning weight must be finite and nonnegative")
     if (
         args.epochs < 1
         or args.batch_size < 1
         or args.accumulation_steps < 1
-        or args.lr <= 0
         or args.warmup_epochs < 2
         or not 0 <= args.ema_decay < 1
     ):
-        parser.error("invalid epochs, batch size, learning rate, warmup or EMA decay")
+        parser.error("invalid epochs, batch size, warmup or EMA decay")
     if int(os.environ.get("WORLD_SIZE", "1")) < 2:
         parser.error("launch with torchrun and at least two CPU processes")
     local_rank = int(os.environ.get("LOCAL_RANK", "0"))
