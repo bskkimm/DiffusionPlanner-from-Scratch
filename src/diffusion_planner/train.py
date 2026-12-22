@@ -32,6 +32,7 @@ from diffusion_planner.training import (
     diagnostic_trajectory,
     estimate_progress,
     load_checkpoint,
+    retain_checkpoint,
     save_checkpoint,
     train_step,
     validate,
@@ -92,6 +93,11 @@ def main(argv=None):
         type=int,
         help="checkpoint every N optimizer updates within an epoch",
     )
+    parser.add_argument(
+        "--retain-every-epochs",
+        type=int,
+        help="retain a full checkpoint every N completed epochs in output/epochs",
+    )
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--augment", action="store_true", help="apply ego perturbation")
     parser.add_argument("--device", default="cpu")
@@ -131,6 +137,7 @@ def main(argv=None):
         or (args.decay_steps is not None and args.decay_steps < 1)
         or not 0 <= args.min_lr_factor <= 1
         or (args.checkpoint_steps is not None and args.checkpoint_steps < 1)
+        or (args.retain_every_epochs is not None and args.retain_every_epochs < 1)
         or not 0 <= args.ema_decay < 1
     ):
         parser.error("invalid epochs, batch size, worker, warmup, checkpoint interval or EMA decay")
@@ -298,6 +305,7 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         "code_revision": revision,
         "code_dirty": dirty,
         "initialization": "random" if not args.resume else "checkpoint",
+        "retain_every_epochs": args.retain_every_epochs,
         "precision": args.precision,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "resume_epoch": start,
@@ -350,6 +358,7 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
             "compile_model": args.compile_model,
             "lr": args.lr,
             "resume_epoch": start,
+            "retain_every_epochs": args.retain_every_epochs or "disabled",
             "code_revision": revision,
             "code_dirty": str(dirty),
             "python": platform.python_version(),
@@ -492,6 +501,10 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                 scheduler=scheduler,
                 ema=ema,
             )
+            if args.retain_every_epochs and (epoch + 1) % args.retain_every_epochs == 0:
+                retained = output / "epochs" / f"epoch-{epoch + 1:06d}.pt"
+                retain_checkpoint(checkpoint, retained)
+                print(f"retained_checkpoint={retained}", flush=True)
             if args.log_checkpoint:
                 tracker.log_artifact(checkpoint, artifact_path=f"checkpoints/epoch-{epoch + 1}")
             if args.log_trajectory:

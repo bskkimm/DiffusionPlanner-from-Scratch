@@ -2,6 +2,7 @@
 
 import os
 import random
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -70,6 +71,24 @@ def save_checkpoint(
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def retain_checkpoint(source, destination) -> None:
+    """Publish a byte-identical checkpoint copy without overwriting an existing file."""
+    source, destination = Path(source), Path(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".retained-", dir=destination.parent)
+    try:
+        with os.fdopen(fd, "wb") as target, source.open("rb") as original:
+            shutil.copyfileobj(original, target)
+            target.flush()
+            os.fsync(target.fileno())
+        # Linking a completed temporary file publishes atomically and fails if
+        # destination already exists, including a racing writer.
+        os.link(temporary, destination)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
