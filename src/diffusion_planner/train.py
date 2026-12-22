@@ -57,6 +57,9 @@ def main(argv=None):
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--val-manifest", help="optional disjoint validation split")
+    parser.add_argument(
+        "--validation-seed", type=int, help="reuse this validation noise seed at every epoch"
+    )
     parser.add_argument("--output", required=True)
     parser.add_argument("--config", help="JSON PlannerConfig overrides")
     parser.add_argument("--epochs", type=int, required=True)
@@ -105,6 +108,10 @@ def main(argv=None):
         parser.error("--log-checkpoint requires --mlflow-uri")
     if args.log_trajectory and not args.mlflow_uri:
         parser.error("--log-trajectory requires --mlflow-uri")
+    if args.validation_seed is not None and not args.val_manifest:
+        parser.error("--validation-seed requires --val-manifest")
+    if args.validation_seed is not None and not -(2**63) <= args.validation_seed < 2**64:
+        parser.error("--validation-seed must be in the PyTorch seed range")
     if args.persistent_workers and args.workers < 1:
         parser.error("--persistent-workers requires at least one worker")
     if not math.isfinite(args.lr) or args.lr <= 0:
@@ -148,6 +155,7 @@ def main(argv=None):
         "lr": args.lr,
         "planning_weight": args.planning_weight,
         "seed": args.seed,
+        "validation_seed": args.validation_seed,
         "device": args.device,
         "workers": args.workers,
         "persistent_workers": args.persistent_workers,
@@ -329,6 +337,9 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         {
             "identity": identity,
             "seed": args.seed,
+            "validation_seed": args.validation_seed
+            if args.validation_seed is not None
+            else "epoch-derived",
             "device": args.device,
             "batch_size": args.batch_size,
             "workers": args.workers,
@@ -462,7 +473,9 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                     model,
                     validation_loader,
                     device=device,
-                    seed=args.seed + epoch,
+                    seed=args.seed + epoch
+                    if args.validation_seed is None
+                    else args.validation_seed,
                     planning_weight=args.planning_weight,
                 )
                 if validation_loader is not None
@@ -550,7 +563,13 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                 },
             )
             if validation is not None:
-                print(f"validation_loss={validation['loss']:.6f}", flush=True)
+                validation_seed = (
+                    args.seed + epoch if args.validation_seed is None else args.validation_seed
+                )
+                print(
+                    f"validation_loss={validation['loss']:.6f} validation_seed={validation_seed}",
+                    flush=True,
+                )
             print(
                 f"epoch {epoch + 1}/{args.epochs} loss={training['loss']:.6f} "
                 f"active_seconds={elapsed:.1f} wall_seconds={wall_elapsed:.1f} "
