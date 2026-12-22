@@ -48,6 +48,8 @@ def source_group(name):
         and re.fullmatch(r"[0-9a-f]{64}", parts[-2])
     ):
         return parts[-2]
+    if len(parts) >= 3 and parts[-3] == "shards" and re.fullmatch(r"[0-9a-f]{64}", parts[-2]):
+        return parts[-2]
     return "unknown"
 
 
