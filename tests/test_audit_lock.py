@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from scripts.audit_lock import normalized_hashed_lock, normalized_lock
@@ -29,3 +31,12 @@ def test_hashed_gpu_lock_requires_unique_pins_and_hashes():
         normalized_hashed_lock(text + f"torch==2.15.0\n    --hash=sha256:{digest}\n")
     with pytest.raises(ValueError, match="exact version"):
         normalized_hashed_lock(f"torch>=2\n    --hash=sha256:{digest}\n")
+
+
+def test_gpu_training_lock_uses_lightweight_tracking_client():
+    lock = Path(__file__).resolve().parents[1] / "requirements/gpu-py311-cu132.lock"
+    packages = {
+        line.split("==", 1)[0] for line in normalized_hashed_lock(lock.read_text()).splitlines()
+    }
+    assert "mlflow-skinny" in packages
+    assert not {"mlflow", "matplotlib", "pillow"} & packages
