@@ -158,7 +158,16 @@ def test_training_cli_runs_and_resumes(tmp_path):
     fixed = cmd.copy()
     fixed[fixed.index(str(tmp_path / "run"))] = str(tmp_path / "fixed-validation")
     fixed_result = subprocess.run(
-        fixed + ["2", "--validation-seed", "17", "--retain-every-epochs", "2"],
+        fixed
+        + [
+            "2",
+            "--validation-seed",
+            "17",
+            "--retain-every-epochs",
+            "2",
+            "--retain-first-epochs",
+            "1",
+        ],
         check=True,
         env=env,
         capture_output=True,
@@ -170,6 +179,9 @@ def test_training_cli_runs_and_resumes(tmp_path):
     )
     assert fixed_session["recipe"]["validation_seed"] == 17
     assert fixed_session["retain_every_epochs"] == 2
+    assert fixed_session["retain_first_epochs"] == 1
+    early = tmp_path / "fixed-validation" / "epochs" / "epoch-000001.pt"
+    assert torch.load(early, weights_only=False)["epoch"] == 1
     snapshot = tmp_path / "fixed-validation" / "epochs" / "epoch-000002.pt"
     snapshot_bytes = snapshot.read_bytes()
     assert snapshot_bytes == (tmp_path / "fixed-validation" / "latest.pt").read_bytes()

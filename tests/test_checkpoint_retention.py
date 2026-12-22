@@ -35,7 +35,10 @@ def test_retention_failure_does_not_publish_partial_checkpoint(tmp_path, monkeyp
     assert latest.read_bytes() == b"checkpoint bytes"
 
 
-def test_invalid_retention_interval_is_rejected_before_data_access(capsys):
+@pytest.mark.parametrize(
+    "option,value", [("--retain-every-epochs", "0"), ("--retain-first-epochs", "-1")]
+)
+def test_invalid_retention_interval_is_rejected_before_data_access(option, value, capsys):
     with pytest.raises(SystemExit) as error:
         train.main(
             [
@@ -47,8 +50,8 @@ def test_invalid_retention_interval_is_rejected_before_data_access(capsys):
                 "unused",
                 "--epochs",
                 "1",
-                "--retain-every-epochs",
-                "0",
+                option,
+                value,
             ]
         )
     assert error.value.code == 2
