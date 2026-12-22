@@ -103,10 +103,12 @@ repeated isolated trials and retains the baseline unless correctness and a
 measured speed gain are established. Its time limit applies to trial
 execution, including child-process startup. Results are not universal.
 
-To opt into MLflow, install `.[tracking]`, pass
-`--mlflow-uri sqlite:///mlflow.db` to the training command, and inspect with
-`mlflow ui --backend-store-uri sqlite:///mlflow.db`. Each resumed session starts
-a new run linked by its recipe/data identity. Logging failures are visible. Add
+To opt into local MLflow tracking, install `.[tracking-client]` and pass
+`--mlflow-uri sqlite:///mlflow.db` to the training command. The GPU training lock
+already includes this lightweight client. It logs metrics and artifacts but does
+not include UI assets. The separate `.[tracking]` extra installs full MLflow and
+Pillow; check current advisories before using it. Each resumed session starts a
+new run linked by its recipe/data identity. Logging failures are visible. Add
 `--log-trajectory` for a sampled open-loop diagnostic SVG or `--log-checkpoint`
 to upload checkpoints. Both require `--mlflow-uri`.
 
