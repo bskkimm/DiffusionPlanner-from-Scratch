@@ -11,8 +11,8 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("workers", [0, 1])
-def test_mid_epoch_resume_matches_uninterrupted(tmp_path, workers):
+@pytest.mark.parametrize(("workers", "decay"), [(0, False), (1, False), (0, True)])
+def test_mid_epoch_resume_matches_uninterrupted(tmp_path, workers, decay):
     env = dict(os.environ, OMP_NUM_THREADS="1", PYTHONPATH=str(ROOT / "src"))
     subprocess.run(
         [
@@ -66,6 +66,8 @@ def test_mid_epoch_resume_matches_uninterrupted(tmp_path, workers):
     ]
     if workers:
         command += ["--persistent-workers"]
+    if decay:
+        command += ["--decay-steps", "5", "--min-lr-factor", "0.2"]
     crash_code = """import os, signal
 import diffusion_planner.train as train
 original = train.save_checkpoint
@@ -119,6 +121,25 @@ train.main()
         text=True,
     )
     assert mismatch.returncode != 0 and "identity" in mismatch.stderr
+    if decay:
+        changed_decay = command.copy()
+        changed_decay[changed_decay.index("--decay-steps") + 1] = "6"
+        mismatch = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "diffusion_planner.train",
+                *changed_decay,
+                "--output",
+                str(tmp_path / "partial"),
+                "--resume",
+            ],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        assert mismatch.returncode != 0 and "identity" in mismatch.stderr
     subprocess.run(
         [
             sys.executable,
@@ -154,6 +175,9 @@ train.main()
     b = torch.load(tmp_path / "full/latest.pt", map_location="cpu", weights_only=False)
     assert a["progress"] is None and a["epoch"] == b["epoch"] == 2
     assert a["scheduler"] == b["scheduler"]
+    if decay:
+        assert a["scheduler"]["last_epoch"] == 12
+        assert a["optimizer"]["param_groups"][0]["lr"] == pytest.approx(0.00002)
     assert torch.equal(a["torch_rng"], b["torch_rng"])
     if a["cuda_rng"] is not None:
         assert all(torch.equal(x, y) for x, y in zip(a["cuda_rng"], b["cuda_rng"], strict=True))
