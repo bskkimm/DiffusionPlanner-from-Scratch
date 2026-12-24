@@ -158,7 +158,16 @@ def test_training_cli_runs_and_resumes(tmp_path):
     fixed = cmd.copy()
     fixed[fixed.index(str(tmp_path / "run"))] = str(tmp_path / "fixed-validation")
     fixed_result = subprocess.run(
-        fixed + ["2", "--validation-seed", "17"],
+        fixed
+        + [
+            "2",
+            "--validation-seed",
+            "17",
+            "--retain-every-epochs",
+            "2",
+            "--retain-first-epochs",
+            "1",
+        ],
         check=True,
         env=env,
         capture_output=True,
@@ -169,6 +178,90 @@ def test_training_cli_runs_and_resumes(tmp_path):
         next((tmp_path / "fixed-validation").glob("session-*.json")).read_text()
     )
     assert fixed_session["recipe"]["validation_seed"] == 17
+    assert fixed_session["retain_every_epochs"] == 2
+    assert fixed_session["retain_first_epochs"] == 1
+    early = tmp_path / "fixed-validation" / "epochs" / "epoch-000001.pt"
+    assert torch.load(early, weights_only=False)["epoch"] == 1
+    snapshot = tmp_path / "fixed-validation" / "epochs" / "epoch-000002.pt"
+    snapshot_bytes = snapshot.read_bytes()
+    assert snapshot_bytes == (tmp_path / "fixed-validation" / "latest.pt").read_bytes()
+    control = fixed.copy()
+    control[control.index(str(tmp_path / "fixed-validation"))] = str(tmp_path / "no-retention")
+    subprocess.run(
+        control + ["2", "--validation-seed", "17"],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    def assert_equal(left, right):
+        if isinstance(left, torch.Tensor):
+            torch.testing.assert_close(left, right, rtol=0, atol=0)
+        elif isinstance(left, np.ndarray):
+            np.testing.assert_array_equal(left, right)
+        elif isinstance(left, dict):
+            assert left.keys() == right.keys()
+            for key in left:
+                assert_equal(left[key], right[key])
+        elif isinstance(left, (list, tuple)):
+            assert len(left) == len(right)
+            for a, b in zip(left, right):
+                assert_equal(a, b)
+        else:
+            assert left == right
+
+    retained_state = torch.load(snapshot, weights_only=False)
+    control_state = torch.load(tmp_path / "no-retention" / "latest.pt", weights_only=False)
+    assert_equal(retained_state, control_state)
+    # Repair a final snapshot without requiring an extra training epoch.
+    snapshot.unlink()
+    repaired = subprocess.run(
+        fixed + ["2", "--validation-seed", "17", "--retain-every-epochs", "2", "--resume"],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert "retained_checkpoint_recovered=" in repaired.stdout
+    assert snapshot.read_bytes() == snapshot_bytes
+    assert torch.load(tmp_path / "fixed-validation" / "latest.pt", weights_only=False)["epoch"] == 2
+    # A conflicting existing file is never overwritten.
+    snapshot.write_bytes(b"unrelated checkpoint")
+    conflict = subprocess.run(
+        fixed + ["3", "--validation-seed", "17", "--retain-every-epochs", "2", "--resume"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert conflict.returncode != 0 and "retained checkpoint differs" in conflict.stderr
+    assert snapshot.read_bytes() == b"unrelated checkpoint"
+    snapshot.unlink()
+    subprocess.run(
+        fixed + ["3", "--validation-seed", "17", "--retain-every-epochs", "2", "--resume"],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    subprocess.run(
+        control + ["3", "--validation-seed", "17", "--retain-every-epochs", "1", "--resume"],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    resumed_with_retention = tmp_path / "no-retention" / "epochs" / "epoch-000003.pt"
+    assert (
+        resumed_with_retention.read_bytes()
+        == (tmp_path / "no-retention" / "latest.pt").read_bytes()
+    )
+    assert_equal(
+        torch.load(tmp_path / "fixed-validation" / "latest.pt", weights_only=False),
+        torch.load(resumed_with_retention, weights_only=False),
+    )
+    assert snapshot.read_bytes() == snapshot_bytes
+    assert torch.load(tmp_path / "fixed-validation" / "latest.pt", weights_only=False)["epoch"] == 3
     changed_seed = subprocess.run(
         fixed + ["3", "--validation-seed", "18", "--resume"],
         env=env,

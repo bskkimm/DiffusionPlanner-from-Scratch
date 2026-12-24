@@ -32,6 +32,7 @@ from diffusion_planner.training import (
     diagnostic_trajectory,
     estimate_progress,
     load_checkpoint,
+    retain_checkpoint,
     save_checkpoint,
     train_step,
     validate,
@@ -44,6 +45,13 @@ def warmup_cosine_factor(step, *, warmup_steps, decay_steps, min_factor):
         return 0.1 + 0.9 * step / warmup_steps
     progress = min((step - warmup_steps) / decay_steps, 1.0)
     return min_factor + (1.0 - min_factor) * (1.0 + math.cos(math.pi * progress)) / 2.0
+
+
+def should_retain_epoch(epoch, *, first_epochs, every_epochs):
+    """Keep early epochs and optional periodic checkpoints without duplication."""
+    return epoch > 0 and (
+        epoch <= first_epochs or (every_epochs is not None and epoch % every_epochs == 0)
+    )
 
 
 def configure_compilation(model, *, enabled):
@@ -92,6 +100,17 @@ def main(argv=None):
         type=int,
         help="checkpoint every N optimizer updates within an epoch",
     )
+    parser.add_argument(
+        "--retain-every-epochs",
+        type=int,
+        help="retain a full checkpoint every N completed epochs in output/epochs",
+    )
+    parser.add_argument(
+        "--retain-first-epochs",
+        type=int,
+        default=0,
+        help="retain full checkpoints for the first N completed epochs",
+    )
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--augment", action="store_true", help="apply ego perturbation")
     parser.add_argument("--device", default="cpu")
@@ -131,6 +150,8 @@ def main(argv=None):
         or (args.decay_steps is not None and args.decay_steps < 1)
         or not 0 <= args.min_lr_factor <= 1
         or (args.checkpoint_steps is not None and args.checkpoint_steps < 1)
+        or (args.retain_every_epochs is not None and args.retain_every_epochs < 1)
+        or args.retain_first_epochs < 0
         or not 0 <= args.ema_decay < 1
     ):
         parser.error("invalid epochs, batch size, worker, warmup, checkpoint interval or EMA decay")
@@ -275,8 +296,29 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         or set(resume_progress) != {"samples", "updates", "losses"}
     ):
         raise ValueError("invalid partial-epoch checkpoint progress")
-    if args.epochs <= start:
+    retention_due = should_retain_epoch(
+        start, first_epochs=args.retain_first_epochs, every_epochs=args.retain_every_epochs
+    )
+    recover_final = (
+        args.resume and resume_progress is None and retention_due and args.epochs == start
+    )
+    if args.epochs < start or (args.epochs == start and not recover_final):
         raise ValueError("epochs must exceed the checkpoint epoch")
+    if args.resume and resume_progress is None and retention_due:
+        retained = output / "epochs" / f"epoch-{start:06d}.pt"
+        if retained.exists():
+            with retained.open("rb") as existing, checkpoint.open("rb") as latest:
+                if (
+                    hashlib.file_digest(existing, "sha256").digest()
+                    != hashlib.file_digest(latest, "sha256").digest()
+                ):
+                    raise FileExistsError(f"retained checkpoint differs from latest: {retained}")
+        else:
+            retain_checkpoint(checkpoint, retained)
+            print(f"retained_checkpoint_recovered={retained}", flush=True)
+    if recover_final:
+        print(f"requested epochs already completed: {start}", flush=True)
+        return
     configure_compilation(model, enabled=args.compile_model)
     output.mkdir(parents=True, exist_ok=True)
     try:
@@ -298,6 +340,8 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         "code_revision": revision,
         "code_dirty": dirty,
         "initialization": "random" if not args.resume else "checkpoint",
+        "retain_every_epochs": args.retain_every_epochs,
+        "retain_first_epochs": args.retain_first_epochs,
         "precision": args.precision,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "resume_epoch": start,
@@ -350,6 +394,8 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
             "compile_model": args.compile_model,
             "lr": args.lr,
             "resume_epoch": start,
+            "retain_every_epochs": args.retain_every_epochs or "disabled",
+            "retain_first_epochs": args.retain_first_epochs,
             "code_revision": revision,
             "code_dirty": str(dirty),
             "python": platform.python_version(),
@@ -492,6 +538,14 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                 scheduler=scheduler,
                 ema=ema,
             )
+            if should_retain_epoch(
+                epoch + 1,
+                first_epochs=args.retain_first_epochs,
+                every_epochs=args.retain_every_epochs,
+            ):
+                retained = output / "epochs" / f"epoch-{epoch + 1:06d}.pt"
+                retain_checkpoint(checkpoint, retained)
+                print(f"retained_checkpoint={retained}", flush=True)
             if args.log_checkpoint:
                 tracker.log_artifact(checkpoint, artifact_path=f"checkpoints/epoch-{epoch + 1}")
             if args.log_trajectory:
