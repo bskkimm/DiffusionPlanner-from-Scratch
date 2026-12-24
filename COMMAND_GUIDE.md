@@ -78,6 +78,29 @@ persistent worker. Set `--workers 1 --persistent-workers` to use persistent
 loading. Exactness covers deterministic NPZ reads and augmentation in the main
 process. Worker-side stochastic transforms need their own recovery protocol. Checkpoints use pickle: load only trusted files. The `--epochs` value is the desired total, not extra epochs.
 
+To retain earlier full recovery states, add `--retain-first-epochs 3` and
+`--retain-every-epochs 5` to the single-process training command. This keeps
+epochs 1, 2, 3, 5, 10, and so on as `output/epochs/epoch-000001.pt`, etc.;
+either option can be used alone. Each file contains the optimizer, EMA,
+scheduler and random states and is byte-identical to that epoch's `latest.pt`.
+Retention is disabled by default, does not change the training recipe identity,
+and can be enabled on a compatible resume. On resume from a completed epoch,
+a missing copy of that latest epoch is recovered before training continues if it
+is due under the current retention settings; an existing copy with different
+bytes is rejected. If the latest checkpoint already completed the requested
+total, use the same `--epochs` and
+`--resume` to repair or verify that scheduled copy without another epoch. A
+partial-epoch checkpoint cannot reconstruct a missing earlier epoch. Existing
+retained files are never overwritten. Atomic publication requires hard-link
+support in the output
+filesystem. A copy or publication error stops the run after `latest.pt` has been
+saved. A hard kill can leave a `.retained-*` temporary file. Copies consume disk
+and I/O; allow approximately one checkpoint's size per retained epoch and
+monitor available space. The normal `--resume` reads
+`latest.pt`; restoring an earlier file requires a separate output directory and
+the same source, data and recipe. Retaining checkpoints does not establish which
+epoch is best or guarantee convergence.
+
 ```bash
 python -m diffusion_planner.evaluate --data-dir /path/to/npz \
   --manifest /path/to/validation.json --config configs/paper-model.json \
