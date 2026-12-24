@@ -2,6 +2,10 @@
 
 An independent PyTorch study of **Diffusion-Based Planning for Autonomous Driving with Flexible Guidance** (Zheng et al., ICLR 2025). The model uses dimensions documented for the public checkpoint, while tests use reduced tensor sizes. Numerical parity with the official model and paper results has not been established.
 
+## Full-training readiness
+
+**Not ready for the final full run.** The shared-data adapter, GPU environment and throughput baseline are prepared, but six full-cache preflight epochs on 998,065 scenes did not show stable held-out loss (`0.130920, 0.103076, 0.096454, 0.102447, 0.092132, 0.100131`). A correlated stationary-scene slice also regressed, and the cause is unresolved. Keep the sealed final reserve out of tuning; first resolve the regression and establish a stable recipe. See the [readiness report](docs/shared-data-readiness.md) for data coverage, throughput measurements, experiment limits and next gates.
+
 ## Quick start
 
 ```bash
