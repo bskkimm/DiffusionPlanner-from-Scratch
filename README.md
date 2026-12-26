@@ -4,7 +4,7 @@ An independent PyTorch study of **Diffusion-Based Planning for Autonomous Drivin
 
 ## Full-training readiness
 
-**Not ready for the final full run.** The shared-data adapter, GPU environment and throughput baseline are prepared, but six full-cache preflight epochs on 998,065 scenes did not show stable loss on the repeatedly used validation set (`0.130920, 0.103076, 0.096454, 0.102447, 0.092132, 0.100131`). A correlated stationary-scene slice also regressed, and the cause is unresolved. Keep the sealed final reserve out of tuning; first resolve the regression and establish a stable recipe. See the [readiness report](docs/shared-data-readiness.md) for the run identities, data coverage, throughput measurements, experiment limits and next gates.
+The model-specific shared-data loader, trainer, resume support, and early/periodic checkpoint retention are merged to `main`. **The final full run is not cleared yet.** Six full-cache preflight epochs on 998,065 scenes gave nonmonotonic loss on the repeatedly used validation set (`0.130920, 0.103076, 0.096454, 0.102447, 0.092132, 0.100131`), and a correlated stationary-scene slice regressed for an unresolved reason. Keep the sealed reserve out of tuning. The [readiness report](docs/shared-data-readiness.md) records the evidence and the [command guide](COMMAND_GUIDE.md) covers training, recovery, and checkpoint retention.
 
 ## Quick start
 
@@ -24,7 +24,7 @@ Start with the [illustrated walkthrough](notebooks/diffusion_planner_walkthrough
 - Official DiT block order, adaLN-Zero modulation, agent identity embeddings, and final adaLN projection.
 - Continuous VP-SDE, released `x_start` loss construction, state normalization, and current-state preservation.
 - Second-order DPM-Solver++ sampling with an optional physical collision score, diagnostic displacement metrics, and upstream checkpoint-key mapping.
-- A single-process NPZ trainer with augmentation, gradient accumulation, optional fused AdamW, epoch or opt-in mid-epoch recovery, EMA, validation, optional MLflow, and throughput measurements.
+- A single-process NPZ trainer with augmentation, gradient accumulation, optional fused AdamW, epoch or opt-in mid-epoch recovery, optional early/periodic full-state checkpoint retention, EMA, validation, optional MLflow, and throughput measurements.
 
 The source audit records matched-weight comparisons on reduced CPU fixtures. Bounded real-data GPU pilots and a shared-data preparation pipeline are documented in the [training readiness report](docs/shared-data-readiness.md); full training readiness is not yet established. Released checkpoint verification and official nuPlan closed-loop evaluation remain open. An experimental distributed trainer is CPU-tested and has an unverified CUDA/NCCL path. The optional `diffusion_planner.nuplan_adapter` exposes a planner boundary. `AgentFeatureProvider` constructs ego, neighbor and static-object tensors and composes with `MapProvider` for practical lane and route tensors. A synthetic test exercises actual SDK objects with mock map geometry. Real-map integration and preprocessing parity remain unverified. The [completion audit](docs/completion-audit.md) records each gap against the pinned playbook. [Source audit](docs/paper-to-code.md) · [Paper brief](docs/paper-brief.md) · [Measured synthetic results](reports/results.json)
 
