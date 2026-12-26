@@ -1,6 +1,6 @@
 # Shared nuPlan preparation and training preflight
 
-**Status: not ready for full training.** The executable bridge and pilots below do not yet establish complete-data preparation, representative learning, or a paper reproduction. Do not interpret a short downward loss trend as a guarantee of full-run convergence.
+**Status: not ready for the final full run.** A one-million-scene shared cache, the 998,065-scene practical training split, validation manifests, model-specific NPZ loader, trainer, recovery, and checkpoint-retention implementation are present and merged. The practical selection is not the official paper distribution, and six full-data preflight epochs did not establish stable learning. The host reports an RTX 4090 and a loaded NVIDIA kernel module, but this execution session has no `/dev/nvidia*` device nodes and cannot access the GPU. Do not interpret a short downward loss trend as a guarantee of full-run convergence.
 
 ## Data path and boundaries
 
@@ -52,11 +52,11 @@ Copies of the tuning reports, benchmark reports, learning logs, extraction summa
 
 ## Remaining gates
 
-1. Review the extraction and skipped-log behavior; audit substantially more scenes and compare restored versus original logs across cities, including route, traffic lights, masks, agent ordering and target timing. Verify each required dependency and provenance record.
-2. Choose and document the actual full-run dataset size, sampling policy and practical versus paper-faithful recipe. Prepare its complete train/validation manifests with sufficient durable space and inspect failed and excluded logs; a partial job is not a full training dataset.
-3. Establish a reproducible GPU environment, then benchmark loader, step and end-to-end throughput on representative prepared data. Confirm numerical behavior, augmentation, logging, validation and checkpoint recovery for the exact proposed configuration. A batch-size throughput comparison changes the effective optimization batch unless accumulation is adjusted.
-4. Use multiple seeds and a longer pilot on disjoint, representative logs, with consistent validation protocol and checkpoints. Select settings without treating seed shopping or validation loss as a guarantee. Estimate runtime with measured validation and checkpoint overhead, and arrange monitoring and recovery.
-5. Official nuPlan closed-loop evaluation, released-checkpoint parity, full paper-scale scheduler and multi-GPU fidelity remain separate unresolved gates. The current practical trainer must not be described as reproducing the paper's result.
+1. **Stability:** diagnose the unresolved stationary-source regression and establish a stable full-data recipe on representative, source-disjoint development logs. The six-epoch run and the small floor/seed pilots do not clear this gate.
+2. **GPU access and capacity:** expose the host GPU device nodes to the execution session and verify CUDA access. The 2026-12-26 check found the RTX 4090 and a loaded driver module through PCI/proc, but `/dev/nvidia*` is absent and `nvidia-smi` cannot communicate with the GPU. The filesystem had 27 GiB free and 1.9/2.0 GiB swap used. Recheck disk, memory and interactive impact before another bounded GPU trial.
+3. **Final reserve:** keep the 274-scene six-log Boston/Singapore reserve out of training and tuning. Once a recipe is fixed, evaluate it once using a predeclared protocol and report its city/source limits.
+4. **Operational run plan:** after gates 1–3 pass, freeze the recipe, code revision, dataset manifests, environment, seed, stopping criteria, validation cadence, checkpoint retention, runtime estimate, monitoring and recovery procedure. Existing throughput measurements are bounded and do not establish a universal optimum.
+5. **Research claims:** official nuPlan closed-loop evaluation, released-checkpoint parity, paper-scale scheduler fidelity and multi-GPU training remain separate. Do not describe the current practical trainer as reproducing the paper's results.
 
 ## Partitioned preparation and larger preflight
 
@@ -227,4 +227,4 @@ The 998,065-scene training split is highly imbalanced by city and source. Its ci
 
 Checkpoint retention is now merged in PR #32. `--retain-first-epochs 3` and `--retain-every-epochs 5` keep early and periodic full-state checkpoints. A bounded 1,000-scene interruption/recovery check matched model, optimizer, EMA, scheduler and RNG state against uninterrupted controls, including recovery when publication was interrupted. This establishes checkpoint recovery for the tested environment, not training convergence.
 
-At the 2026-12-26 execution-session check, `nvidia-smi` could not communicate with an NVIDIA driver. The workspace filesystem had 27 GiB free and 1.9 GiB of 2.0 GiB swap was used. No new GPU preflight or dataset write was started. Recheck the target host and storage before further GPU experiments. Full-run readiness remains blocked by the unresolved stability gate and unavailable GPU access in this session. The epoch checkpoint/protocol hashes and additional pilot evidence are recorded above or retained locally under `artifacts/readiness-20261222/`.
+At the 2026-12-26 execution-session check, PCI and `/proc/driver/nvidia` reported the RTX 4090 and loaded driver module, but `/dev/nvidia*` device nodes were absent and `nvidia-smi` could not communicate with the GPU. The workspace filesystem had 27 GiB free and 1.9 GiB of 2.0 GiB swap was used. No new GPU preflight or dataset write was started. Expose the GPU to the session, then recheck storage and memory before further GPU experiments. Full-run readiness remains blocked by the unresolved stability gate and unavailable GPU access in this session. The epoch checkpoint/protocol hashes and additional pilot evidence are recorded above or retained locally under `artifacts/readiness-20261222/`.

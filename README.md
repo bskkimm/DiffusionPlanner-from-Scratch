@@ -4,7 +4,7 @@ An independent PyTorch study of **Diffusion-Based Planning for Autonomous Drivin
 
 ## Full-training readiness
 
-The model-specific shared-data loader, trainer, resume support, and early/periodic checkpoint retention are merged to `main`. **The final full run is not cleared yet.** Six full-cache preflight epochs on 998,065 scenes gave nonmonotonic loss on the repeatedly used validation set (`0.130920, 0.103076, 0.096454, 0.102447, 0.092132, 0.100131`), and a correlated stationary-scene slice regressed for an unresolved reason. Keep the sealed reserve out of tuning. The [readiness report](docs/shared-data-readiness.md) records the evidence and the [command guide](COMMAND_GUIDE.md) covers training, recovery, and checkpoint retention.
+The model-specific loader, trainer, resume support, and checkpoint retention are merged to `main`. A one-million-scene shared cache and a 998,065-scene practical training split are prepared. **The final full run is not cleared yet.** Six full-cache preflight epochs gave nonmonotonic loss on the repeatedly used validation set (`0.130920, 0.103076, 0.096454, 0.102447, 0.092132, 0.100131`), and a correlated stationary-scene slice regressed for an unresolved reason. The host reports an RTX 4090, but this session has no `/dev/nvidia*` device nodes and cannot access the GPU. Keep the sealed reserve out of tuning. The [readiness report](docs/shared-data-readiness.md) records the evidence and the [command guide](COMMAND_GUIDE.md) covers training, recovery, and checkpoint retention.
 
 ## Quick start
 
