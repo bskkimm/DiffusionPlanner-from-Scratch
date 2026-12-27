@@ -48,6 +48,17 @@ def warmup_cosine_factor(step, *, warmup_steps, decay_steps, min_factor):
     return min_factor + (1.0 - min_factor) * (1.0 + math.cos(math.pi * progress)) / 2.0
 
 
+def cosine_decay_updates(*, sample_count, batch_size, accumulation_steps, warmup_steps, end_epoch):
+    """Return cosine updates needed to reach the floor at the chosen epoch end."""
+    if min(sample_count, batch_size, accumulation_steps, warmup_steps, end_epoch) < 1:
+        raise ValueError("sample count, batch, accumulation, warmup and end epoch must be positive")
+    updates_per_epoch = math.ceil(sample_count / (batch_size * accumulation_steps))
+    decay_updates = updates_per_epoch * end_epoch - warmup_steps
+    if decay_updates < 1:
+        raise ValueError("warmup must finish before the requested cosine end epoch")
+    return decay_updates
+
+
 def should_retain_epoch(epoch, *, first_epochs, every_epochs):
     """Keep early epochs and optional periodic checkpoints without duplication."""
     return epoch > 0 and (
@@ -133,6 +144,14 @@ def main(argv=None):
         "--decay-steps", type=int, help="optional cosine decay length in optimizer updates"
     )
     parser.add_argument(
+        "--cosine-end-epoch",
+        type=int,
+        help=(
+            "derive cosine decay updates from the training manifest to reach the floor "
+            "at this epoch end"
+        ),
+    )
+    parser.add_argument(
         "--min-lr-factor", type=float, default=0.1, help="cosine-decay floor as a fraction of lr"
     )
     parser.add_argument(
@@ -191,6 +210,13 @@ def main(argv=None):
         parser.error("planning weight must be finite and nonnegative")
     if args.decay_steps is not None and args.warmup_steps is None:
         parser.error("--decay-steps requires --warmup-steps")
+    if args.cosine_end_epoch is not None:
+        if args.warmup_steps is None:
+            parser.error("--cosine-end-epoch requires --warmup-steps")
+        if args.decay_steps is not None:
+            parser.error("--cosine-end-epoch cannot be combined with --decay-steps")
+        if not 1 <= args.cosine_end_epoch <= args.epochs:
+            parser.error("--cosine-end-epoch must be between 1 and --epochs")
     if (
         args.epochs < 1
         or args.batch_size < 1
@@ -207,6 +233,20 @@ def main(argv=None):
         or not 0 <= args.ema_decay < 1
     ):
         parser.error("invalid epochs, batch size, worker, warmup, checkpoint interval or EMA decay")
+    if args.cosine_end_epoch is not None:
+        manifest_names = json.loads(Path(args.manifest).read_text())
+        if not isinstance(manifest_names, list):
+            parser.error("training manifest must contain a JSON list")
+        try:
+            args.decay_steps = cosine_decay_updates(
+                sample_count=len(manifest_names),
+                batch_size=args.batch_size,
+                accumulation_steps=args.accumulation_steps,
+                warmup_steps=args.warmup_steps,
+                end_epoch=args.cosine_end_epoch,
+            )
+        except ValueError as exc:
+            parser.error(str(exc))
     config = PlannerConfig(**(json.loads(Path(args.config).read_text()) if args.config else {}))
     if args.augment and config.future_len < 21:
         parser.error("augmentation requires at least 21 future steps at 10 Hz")
