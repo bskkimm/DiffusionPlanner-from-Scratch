@@ -86,3 +86,72 @@ def test_manifest_sources_recognizes_split_and_direct_shard_layouts(tmp_path):
     )
 
     assert train.manifest_sources(manifest) == {source_a, source_b}
+
+
+def test_cosine_decay_updates_scale_to_manifest_batch_accumulation_and_epochs():
+    assert (
+        train.cosine_decay_updates(
+            sample_count=998_065,
+            batch_size=16,
+            accumulation_steps=1,
+            warmup_steps=2_500,
+            end_epoch=6,
+        )
+        == 371_780
+    )
+    assert (
+        train.cosine_decay_updates(
+            sample_count=998_065,
+            batch_size=16,
+            accumulation_steps=2,
+            warmup_steps=100,
+            end_epoch=6,
+        )
+        == 187_040
+    )
+
+
+def test_cosine_end_epoch_rejects_warmup_that_reaches_past_schedule():
+    with pytest.raises(ValueError, match="warmup must finish"):
+        train.cosine_decay_updates(
+            sample_count=8,
+            batch_size=4,
+            accumulation_steps=1,
+            warmup_steps=2,
+            end_epoch=1,
+        )
+
+
+def test_cosine_end_epoch_derives_and_records_decay_steps(tmp_path, monkeypatch):
+    manifest = tmp_path / "train.json"
+    manifest.write_text(json.dumps(["a.npz", "b.npz", "c.npz", "d.npz", "e.npz"]))
+    captured = {}
+    monkeypatch.setattr(train, "dataset_identity", lambda *args, **kwargs: "identity")
+    monkeypatch.setattr(
+        train,
+        "_run_locked",
+        lambda args, config, identity, output, checkpoint, parser, recipe: captured.update(
+            decay_steps=args.decay_steps, recipe_decay_steps=recipe["decay_steps"]
+        ),
+    )
+
+    train.main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "--manifest",
+            str(manifest),
+            "--output",
+            str(tmp_path / "run"),
+            "--epochs",
+            "2",
+            "--batch-size",
+            "2",
+            "--warmup-steps",
+            "1",
+            "--cosine-end-epoch",
+            "2",
+        ]
+    )
+
+    assert captured == {"decay_steps": 5, "recipe_decay_steps": 5}

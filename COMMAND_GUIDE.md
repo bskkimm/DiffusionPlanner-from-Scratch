@@ -78,6 +78,23 @@ Open-loop monitoring is opt-in. The trainer rejects exact sample overlap and
 recognized prepared-source overlap with the training split. Use a development
 manifest that is not part of the sealed final assessment reserve.
 
+For a cosine schedule whose floor should occur at a chosen epoch, use
+`--cosine-end-epoch N` with `--warmup-steps`. The trainer derives the required
+optimizer updates from the current training manifest, batch size and gradient
+accumulation, then records the resulting update count in the recipe identity.
+This avoids copying a decay length from a smaller pilot or a different split.
+It cannot establish that the selected duration will converge; compare bounded
+held-out pilots before the final run.
+
+```bash
+python -m diffusion_planner.train --data-dir data \
+  --manifest data/practical-split-v3/train.json \
+  --val-manifest data/practical-split-v3/validation.json \
+  --config configs/paper-model.json --output checkpoints/six-epoch-pilot \
+  --epochs 6 --batch-size 16 --workers 1 --pin-memory --augment --device cuda \
+  --warmup-steps 2500 --cosine-end-epoch 6
+```
+
 The trainer's `--batch-size` is its microbatch size. `--accumulation-steps N`
 performs one optimizer and EMA update for up to N microbatches, giving an
 effective batch of batch size × N for this single-process trainer. A final
