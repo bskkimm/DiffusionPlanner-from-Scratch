@@ -6,10 +6,10 @@
 - Playbook: `bskkimm/paper-reimplementation-playbook`, commit `707c64b138d5e6c534af3d197fd4f278aab03d45`, confirmed as remote main on 2026-11-23.
 - Audience: readers learning the paper and PyTorch implementation.
 - Target: source-grounded implementation and teaching notebook. Operator and metric parity need separate evidence.
-- Dataset: nuPlan v1.1; no dataset, split or simulator availability established. No dataset download authorized.
+- Data: local, prepared nuPlan-derived data is available but excluded from Git. `data/dp-shared-1m-v2` contains 1,000,000 training scenes and 1,600 validation scenes. The practical `data/practical-split-v3` split contains 998,065 training scenes, 1,600 validation scenes, and development holdouts of 1,558 Boston scenes from five training logs and 377 Pittsburgh scenes from one training log. These holdouts have been inspected during development and are not independent final tests; the practical selections are not the official paper distribution. A separate 274-scene six-log Boston/Singapore reserve remains sealed. No new data download is authorized.
 - Weights: random initialization; no pretrained weights loaded or verified.
-- Hardware: available PyTorch 2.9.1+cu130 reports CUDA unavailable. GPU runner not established.
-- Budget: no full-training or paid-compute authorization; synthetic CPU verification only by default.
+- Hardware: earlier bounded real-data GPU checks used an RTX 4090 and hash-locked PyTorch 2.15.0/CUDA 13.2 environment (see [training readiness](shared-data-readiness.md)). In the 2026-12-27 execution session, `/dev/nvidia*` is absent and `nvidia-smi` cannot access the device. Python 3.11.15 is present without PyTorch; system Python 3.10.12 has PyTorch 1.8.0a0 and reports CUDA unavailable. The tested GPU environment is not installed in this session.
+- Budget: no fixed time budget. Prioritize throughput while preserving CPU, memory and I/O capacity for the user's other work. Bounded preflights are authorized; no unrestricted full-training run, paid compute or new dataset download is authorized by this brief.
 - Training recipe: paper Appendix C.1 reports 1 million nuPlan scenarios, 8 A100 GPUs, global batch 2048, 500 epochs, 5-epoch warmup and AdamW at 5e-4; local practical runner differs. Official simulator evaluation remains unverified.
 - Evaluation: real-data and closed-loop official metrics remain unmeasured.
 - Notebook: local architecture definitions, fresh-process CPU execution, package loss/gradient parity, optimization and an inference walkthrough are tested. The user requested the final illustrations. Twelve editable figures cover the pipeline, conditioning, inference, evaluation and recovery. The repository and standalone editions use the same scientific content.
