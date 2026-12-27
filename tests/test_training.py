@@ -177,9 +177,7 @@ def test_training_cli_runs_and_resumes(tmp_path):
         text=True,
     )
     assert "open_loop_metrics=" in monitor_result.stdout
-    monitor_session = json.loads(
-        next((tmp_path / "open-loop").glob("session-*.json")).read_text()
-    )
+    monitor_session = json.loads(next((tmp_path / "open-loop").glob("session-*.json")).read_text())
     assert monitor_session["recipe"]["open_loop_monitor"]["seeds"] == [17, 42]
     assert monitor_session["recipe"]["open_loop_monitor"]["steps"] == 2
 
