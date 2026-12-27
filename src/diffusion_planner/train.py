@@ -23,6 +23,7 @@ from torch.utils.data import DataLoader, RandomSampler, Subset
 from diffusion_planner import DiffusionPlanner, PlannerConfig
 from diffusion_planner.augmentation import perturb_and_reframe
 from diffusion_planner.data import NuPlanDataset, encode_future, normalize_observations
+from diffusion_planner.evaluate import open_loop_metrics
 from diffusion_planner.tracking import Tracker
 from diffusion_planner.training import (
     ExponentialMovingAverage,
@@ -60,6 +61,30 @@ def configure_compilation(model, *, enabled):
         model.compile()
 
 
+def manifest_sources(manifest):
+    """Return source hashes encoded in prepared-cache manifest paths."""
+    names = json.loads(Path(manifest).read_text())
+    sources = set()
+    for name in names:
+        parts = Path(name).parts
+        if (
+            len(parts) >= 4
+            and parts[-4] == "shards"
+            and parts[-3] in {"train", "validation"}
+            and len(parts[-2]) == 64
+            and all(character in "0123456789abcdef" for character in parts[-2])
+        ):
+            sources.add(parts[-2])
+        elif (
+            len(parts) >= 3
+            and parts[-3] == "shards"
+            and len(parts[-2]) == 64
+            and all(character in "0123456789abcdef" for character in parts[-2])
+        ):
+            sources.add(parts[-2])
+    return sources
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", required=True)
@@ -68,6 +93,21 @@ def main(argv=None):
     parser.add_argument(
         "--validation-seed", type=int, help="reuse this validation noise seed at every epoch"
     )
+    parser.add_argument(
+        "--open-loop-manifest",
+        help="optional fixed development manifest for per-epoch open-loop metrics",
+    )
+    parser.add_argument(
+        "--open-loop-seeds",
+        type=int,
+        nargs="+",
+        default=[17, 42, 123],
+        help="fixed sampling seeds for open-loop monitoring (default: 17 42 123)",
+    )
+    parser.add_argument("--open-loop-steps", type=int, default=10)
+    parser.add_argument("--open-loop-temperature", type=float, default=0.5)
+    parser.add_argument("--open-loop-near-meters", type=float, default=2.0)
+    parser.add_argument("--open-loop-batch-size", type=int, default=8)
     parser.add_argument("--output", required=True)
     parser.add_argument("--config", help="JSON PlannerConfig overrides")
     parser.add_argument("--epochs", type=int, required=True)
@@ -131,6 +171,18 @@ def main(argv=None):
         parser.error("--validation-seed requires --val-manifest")
     if args.validation_seed is not None and not -(2**63) <= args.validation_seed < 2**64:
         parser.error("--validation-seed must be in the PyTorch seed range")
+    if (
+        args.open_loop_steps < 2
+        or args.open_loop_batch_size < 1
+        or not args.open_loop_seeds
+        or len(set(args.open_loop_seeds)) != len(args.open_loop_seeds)
+        or any(not -(2**63) <= seed < 2**64 for seed in args.open_loop_seeds)
+        or not math.isfinite(args.open_loop_temperature)
+        or args.open_loop_temperature < 0
+        or not math.isfinite(args.open_loop_near_meters)
+        or args.open_loop_near_meters <= 0
+    ):
+        parser.error("invalid open-loop monitoring settings")
     if args.persistent_workers and args.workers < 1:
         parser.error("--persistent-workers requires at least one worker")
     if not math.isfinite(args.lr) or args.lr <= 0:
@@ -192,16 +244,46 @@ def main(argv=None):
         "augment": args.augment,
     }
     train_hashes: set[str] = set()
+    val_hashes: set[str] = set()
+    open_loop_hashes: set[str] = set()
     if args.val_manifest:
-        val_hashes: set[str] = set()
-        recipe["validation_identity"] = dataset_identity(
+        validation_identity = dataset_identity(
             args.data_dir, args.val_manifest, {"split": "validation"}, files_out=val_hashes
         )
-        identity = dataset_identity(args.data_dir, args.manifest, recipe, files_out=train_hashes)
-        if train_hashes & val_hashes:
-            raise ValueError("training and validation manifests contain identical files")
-    else:
-        identity = dataset_identity(args.data_dir, args.manifest, recipe)
+        recipe["validation_identity"] = validation_identity
+    if args.open_loop_manifest:
+        monitor_recipe = {
+            "split": "open_loop_monitor",
+            "seeds": args.open_loop_seeds,
+            "steps": args.open_loop_steps,
+            "temperature": args.open_loop_temperature,
+            "near_meters": args.open_loop_near_meters,
+        }
+        monitor_identity = dataset_identity(
+            args.data_dir,
+            args.open_loop_manifest,
+            monitor_recipe,
+            files_out=open_loop_hashes,
+        )
+        if train_hashes & open_loop_hashes:
+            raise ValueError("training and open-loop manifests contain identical files")
+        train_sources = manifest_sources(args.manifest)
+        monitor_sources = manifest_sources(args.open_loop_manifest)
+        if train_sources & monitor_sources:
+            raise ValueError("training and open-loop manifests share source logs")
+        recipe["open_loop_monitor"] = {
+            "identity": monitor_identity,
+            "seeds": args.open_loop_seeds,
+            "steps": args.open_loop_steps,
+            "temperature": args.open_loop_temperature,
+            "near_meters": args.open_loop_near_meters,
+            "batch_size": args.open_loop_batch_size,
+        }
+    identity = dataset_identity(args.data_dir, args.manifest, recipe, files_out=train_hashes)
+    if train_hashes & val_hashes:
+        raise ValueError("training and validation manifests contain identical files")
+    if train_hashes & open_loop_hashes:
+        raise ValueError("training and open-loop manifests contain identical files")
     output = Path(args.output)
     checkpoint = output / "latest.pt"
     output.mkdir(parents=True, exist_ok=True)
@@ -237,6 +319,14 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
         )
         validation_loader = DataLoader(
             validation_dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.workers
+        )
+    open_loop_dataset = None
+    if args.open_loop_manifest:
+        open_loop_dataset = NuPlanDataset(
+            args.data_dir,
+            args.open_loop_manifest,
+            past_neighbors=config.agent_num,
+            predicted_neighbors=config.predicted_neighbor_num,
         )
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -404,6 +494,9 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
             "initialization": session["initialization"],
             "requested_epochs": args.epochs,
             "validation_identity": recipe.get("validation_identity", "none"),
+            "open_loop_monitor_identity": recipe.get("open_loop_monitor", {}).get(
+                "identity", "none"
+            ),
             "optimizer": recipe["optimizer"],
             "augmentation": args.augment,
         }
@@ -527,6 +620,20 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                 if validation_loader is not None
                 else None
             )
+            open_loop = (
+                open_loop_metrics(
+                    model,
+                    open_loop_dataset,
+                    device=device,
+                    batch_size=args.open_loop_batch_size,
+                    seeds=args.open_loop_seeds,
+                    steps=args.open_loop_steps,
+                    temperature=args.open_loop_temperature,
+                    near_meters=args.open_loop_near_meters,
+                )
+                if open_loop_dataset is not None
+                else None
+            )
             if args.warmup_steps is None:
                 scheduler.step()
             save_checkpoint(
@@ -587,6 +694,19 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                         if validation
                         else {}
                     ),
+                    **(
+                        {
+                            (
+                                f"open_loop_seed_{seed}_"
+                                f"{group.replace(':', '_').replace('/', '_')}_{metric}"
+                            ): value
+                            for seed, groups in open_loop.items()
+                            for group, values in groups.items()
+                            for metric, value in values.items()
+                        }
+                        if open_loop
+                        else {}
+                    ),
                     "learning_rate": optimizer.param_groups[0]["lr"],
                     "active_seconds": elapsed,
                     "session_wall_seconds": wall_elapsed,
@@ -624,6 +744,8 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                     f"validation_loss={validation['loss']:.6f} validation_seed={validation_seed}",
                     flush=True,
                 )
+            if open_loop is not None:
+                print("open_loop_metrics=" + json.dumps(open_loop, sort_keys=True), flush=True)
             print(
                 f"epoch {epoch + 1}/{args.epochs} loss={training['loss']:.6f} "
                 f"active_seconds={elapsed:.1f} wall_seconds={wall_elapsed:.1f} "
