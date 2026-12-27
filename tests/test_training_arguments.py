@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from diffusion_planner import distributed_train, train
@@ -44,3 +46,43 @@ def test_other_invalid_arguments_do_not_blame_learning_rate(trainer, capsys):
     error = capsys.readouterr().err
     assert "epochs" in error
     assert "learning rate must" not in error
+
+
+def test_duplicate_open_loop_seeds_rejected_before_data_access(capsys):
+    with pytest.raises(SystemExit) as error:
+        train.main(
+            [
+                "--data-dir",
+                "unused",
+                "--manifest",
+                "unused",
+                "--open-loop-manifest",
+                "unused",
+                "--open-loop-seeds",
+                "17",
+                "17",
+                "--output",
+                "unused",
+                "--epochs",
+                "1",
+            ]
+        )
+    assert error.value.code == 2
+    assert "invalid open-loop monitoring settings" in capsys.readouterr().err
+
+
+def test_manifest_sources_recognizes_split_and_direct_shard_layouts(tmp_path):
+    source_a = "a" * 64
+    source_b = "b" * 64
+    manifest = tmp_path / "monitor.json"
+    manifest.write_text(
+        json.dumps(
+            [
+                f"shards/validation/{source_a}/scene-a.npz",
+                f"shards/{source_b}/scene-b.npz",
+                "shards/not-a-source/scene-c.npz",
+            ]
+        )
+    )
+
+    assert train.manifest_sources(manifest) == {source_a, source_b}

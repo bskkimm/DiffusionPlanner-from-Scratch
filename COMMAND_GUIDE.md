@@ -58,6 +58,26 @@ python -m diffusion_planner.train --data-dir /path/to/npz \
   --config configs/paper-model.json --output checkpoints/example --epochs 2 --batch-size 1 --augment --resume
 ```
 
+For an additional fixed open-loop development monitor, pass a separate
+source-disjoint manifest. The trainer reports per-seed overall, city, source and
+near-start ADE/FDE at each epoch. These are prepared-data diagnostics, not
+nuPlan closed-loop scores. The monitor manifest, sampling seeds and settings are
+part of the recipe identity, so resume requires the same monitor.
+
+```bash
+python -m diffusion_planner.train --data-dir data \
+  --manifest data/practical-split-v3/train.json \
+  --val-manifest data/practical-split-v3/validation.json \
+  --open-loop-manifest data/fresh-dev-20261222/development.json \
+  --open-loop-seeds 17 42 123 --open-loop-steps 10 \
+  --config configs/paper-model.json --output checkpoints/example \
+  --epochs 20 --batch-size 16 --workers 1 --pin-memory --augment --device cuda
+```
+
+Open-loop monitoring is opt-in. The trainer rejects exact sample overlap and
+recognized prepared-source overlap with the training split. Use a development
+manifest that is not part of the sealed final assessment reserve.
+
 The trainer's `--batch-size` is its microbatch size. `--accumulation-steps N`
 performs one optimizer and EMA update for up to N microbatches, giving an
 effective batch of batch size × N for this single-process trainer. A final

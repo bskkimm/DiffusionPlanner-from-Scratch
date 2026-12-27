@@ -155,6 +155,34 @@ def test_training_cli_runs_and_resumes(tmp_path):
 
     first = subprocess.run(cmd + ["1"], check=True, env=env, capture_output=True, text=True)
     assert "validation_loss=" in first.stdout
+    monitored = cmd.copy()
+    monitored[monitored.index(str(tmp_path / "run"))] = str(tmp_path / "open-loop")
+    monitor_result = subprocess.run(
+        monitored
+        + [
+            "1",
+            "--open-loop-manifest",
+            str(tmp_path / "validation.json"),
+            "--open-loop-seeds",
+            "17",
+            "42",
+            "--open-loop-steps",
+            "2",
+            "--open-loop-batch-size",
+            "1",
+        ],
+        check=True,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert "open_loop_metrics=" in monitor_result.stdout
+    monitor_session = json.loads(
+        next((tmp_path / "open-loop").glob("session-*.json")).read_text()
+    )
+    assert monitor_session["recipe"]["open_loop_monitor"]["seeds"] == [17, 42]
+    assert monitor_session["recipe"]["open_loop_monitor"]["steps"] == 2
+
     fixed = cmd.copy()
     fixed[fixed.index(str(tmp_path / "run"))] = str(tmp_path / "fixed-validation")
     fixed_result = subprocess.run(

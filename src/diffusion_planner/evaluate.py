@@ -2,6 +2,9 @@
 
 import argparse
 import json
+import math
+import re
+from collections import defaultdict
 from pathlib import Path
 
 import torch
@@ -13,6 +16,129 @@ from diffusion_planner.data import NuPlanDataset, normalize_observations
 from diffusion_planner.guidance import make_collision_score
 from diffusion_planner.metrics import displacement_errors
 from diffusion_planner.sampling import sample_dpm_solver
+
+
+def open_loop_metrics(
+    model,
+    dataset,
+    *,
+    device: torch.device,
+    batch_size: int,
+    seeds: list[int],
+    steps: int = 10,
+    temperature: float = 0.5,
+    near_meters: float = 2.0,
+) -> dict[str, dict[str, dict[str, float | int]]]:
+    """Compute fixed-noise open-loop ego displacement metrics by seed and group.
+
+    This is a diagnostic on prepared trajectories, not a nuPlan closed-loop score.
+    It does not advance the model's training RNG and restores its prior mode.
+    """
+    if (
+        batch_size < 1
+        or steps < 2
+        or not seeds
+        or len(set(seeds)) != len(seeds)
+        or not math.isfinite(temperature)
+        or temperature < 0
+        or not math.isfinite(near_meters)
+        or near_meters <= 0
+    ):
+        raise ValueError("invalid open-loop batch size, steps, seeds, temperature or threshold")
+    unavailable_cuda = device.type == "cuda" and not torch.cuda.is_available()
+    if device.type not in ("cpu", "cuda") or unavailable_cuda:
+        raise ValueError("open-loop evaluation requires an available CPU or CUDA device")
+
+    def groups_for(name: str, target: torch.Tensor) -> tuple[str, ...]:
+        stem = Path(name).stem
+        city = stem.rsplit("_", 1)[0] if "_" in stem else "unlabeled"
+        parts = Path(name).parts
+        source = "unknown"
+        if (
+            len(parts) >= 4
+            and parts[-4] == "shards"
+            and parts[-3] in {"train", "validation"}
+            and re.fullmatch(r"[0-9a-f]{64}", parts[-2])
+        ):
+            source = parts[-2]
+        elif len(parts) >= 3 and parts[-3] == "shards" and re.fullmatch(r"[0-9a-f]{64}", parts[-2]):
+            source = parts[-2]
+        motion = "near_start" if target[-1, :2].norm().item() < near_meters else "other"
+        return (
+            "all",
+            f"city:{city}",
+            f"city:{city}/endpoint:{motion}",
+            f"source:{source}",
+            f"source:{source}/endpoint:{motion}",
+        )
+
+    was_training = model.training
+    model.eval()
+    result: dict[str, dict[str, dict[str, float | int]]] = {}
+    try:
+        with torch.no_grad():
+            for seed in seeds:
+                noise_generator = torch.Generator(device="cpu").manual_seed(seed)
+                loader_generator = torch.Generator(device="cpu").manual_seed(seed)
+                loader = DataLoader(
+                    dataset,
+                    batch_size=batch_size,
+                    shuffle=False,
+                    num_workers=0,
+                    generator=loader_generator,
+                )
+                totals: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
+                position = 0
+                for inputs, ego, _, _ in loader:
+                    count = ego.size(0)
+                    noise = (
+                        torch.randn(
+                            count,
+                            model.config.participant_num,
+                            model.config.future_len + 1,
+                            4,
+                            generator=noise_generator,
+                        )
+                        * temperature
+                    )
+                    inputs = normalize_observations(
+                        {name: value.to(device) for name, value in inputs.items()}
+                    )
+                    encoded, output = model(inputs)
+                    sampled = sample_dpm_solver(
+                        model,
+                        encoded,
+                        inputs,
+                        output["current_states"],
+                        noise.to(device),
+                        steps=steps,
+                    )
+                    predicted = model.normalizer.inverse(sampled[:, :, 1:])[:, 0, :, :2].cpu()
+                    target = ego[:, :, :2]
+                    distances = torch.linalg.vector_norm(predicted - target, dim=-1)
+                    if not torch.isfinite(distances).all():
+                        raise FloatingPointError("non-finite open-loop prediction or target")
+                    ade = distances.mean(dim=-1)
+                    fde = distances[:, -1]
+                    for index, name in enumerate(dataset.files[position : position + count]):
+                        for group in groups_for(name, ego[index]):
+                            totals[group][0] += 1
+                            totals[group][1] += ade[index].item()
+                            totals[group][2] += fde[index].item()
+                    position += count
+                if position != len(dataset):
+                    raise RuntimeError("open-loop loader did not visit every manifest sample")
+                result[str(seed)] = {
+                    group: {
+                        "count": int(values[0]),
+                        "ade_m": values[1] / values[0],
+                        "fde_m": values[2] / values[0],
+                    }
+                    for group, values in sorted(totals.items())
+                }
+    finally:
+        model.train(was_training)
+    return result
 
 
 def main(argv=None):
