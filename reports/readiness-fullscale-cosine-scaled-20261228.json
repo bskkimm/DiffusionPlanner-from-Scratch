@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "run": {
+    "name": "preflight-fullscale-cosine-scaled-20261228",
+    "recipe_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+    "code_revision": "82736d2b5ec625e02acc7550da5cab9d6b55c18e",
+    "code_dirty": false,
+    "started_utc": "2026-12-28T12:24:25.245663+00:00",
+    "completed_utc": "2026-12-28T16:25:12.883431+00:00",
+    "active_seconds": 14447.6,
+    "torch_version": "2.15.0+cu132",
+    "python_version": "3.11.15",
+    "device": "RTX 4090",
+    "dataset": {
+      "train_manifest": "data/practical-split-v3/train.json",
+      "train_scenes": 998065,
+      "validation_manifest": "data/practical-split-v3/validation.json",
+      "validation_scenes": 1600,
+      "validation_identity": "3ab4637e44ef1fa8b11512eb66b720df49228c1c17c07698a890901ec1eec53e"
+    },
+    "recipe": {
+      "epochs": 6,
+      "batch_size": 16,
+      "precision": "fp32",
+      "seed": 42,
+      "augment": true,
+      "workers": 1,
+      "persistent_workers": false,
+      "pin_memory": true,
+      "warmup_steps": 2500,
+      "cosine_decay_steps": 371780,
+      "min_lr_factor": 0.1,
+      "checkpoint_steps": 10000,
+      "open_loop_seeds": [17, 42, 123],
+      "open_loop_steps": 10,
+      "open_loop_temperature": 0.5,
+      "open_loop_batch_size": 8
+    }
+  },
+  "captured_epoch_summaries": {
+    "1": {
+      "train_loss": 0.341288,
+      "validation_loss": 0.140957
+    },
+    "2": {
+      "validation_loss": 0.122702
+    },
+    "5": {
+      "train_loss": 0.128415
+    },
+    "6": {
+      "train_loss": 0.122519,
+      "validation_loss": 0.085594
+    }
+  },
+  "open_loop_summary": {
+    "protocol": "diagnostic_ego_open_loop",
+    "validation_scenes": 1600,
+    "metric": "ADE metres",
+    "epoch_1": {
+      "overall_by_seed": {
+        "17": 5.655120019027963,
+        "42": 5.598528543822467,
+        "123": 5.6790918222721665
+      },
+      "overall_mean": 5.644246795040866,
+      "boston_near_start_scenes": 132,
+      "boston_near_start_by_seed": {
+        "17": 7.807745877540473,
+        "42": 7.4315967523690425,
+        "123": 7.661632676919301
+      },
+      "boston_near_start_mean": 7.633658435609606
+    },
+    "epoch_6": {
+      "overall_by_seed": {
+        "17": 4.0902892842702565,
+        "42": 3.9769881482422353,
+        "123": 4.086821841481142
+      },
+      "overall_mean": 4.051366424664545,
+      "boston_near_start_scenes": 132,
+      "boston_near_start_by_seed": {
+        "17": 8.917968979161797,
+        "42": 8.67894773749691,
+        "123": 9.143548585926041
+      },
+      "boston_near_start_mean": 8.913488434194916
+    }
+  },
+  "local_checkpoint_sha256": {
+    "epoch_1": "1a1a54f247815ffe7949b43b3f11694fc566b7773603f488058088bd8b6fdabd",
+    "epoch_2": "48605219583ecff7c3c427abcb676ba4afe6451cda15aa17fd92e64b1913e1da",
+    "epoch_3": "d4f7ecf96abc47fa3bf5344691c325f98ecc23a3624e2898d53641beae1e25ce",
+    "epoch_4": "152c537000c2408b25ff7e038d547365d76bdd4abcf79804a345292081b11f5f",
+    "epoch_5": "23048afc9b1b7b7beb885c721f99b6fce100de2047dbcbf498fbdeccf5adb542",
+    "epoch_6_and_latest": "ebc57db6e9f5cf61647d5327778dc9a198f8dc8d6ae9d7b38bf0f1cc6fdd40e7"
+  },
+  "limitations": [
+    "The practical data selection differs from the official paper distribution.",
+    "This validation split was reused and is not an independent final assessment.",
+    "The bounded tool output did not preserve epoch-three and epoch-four aggregate summaries or all intermediate open-loop reports.",
+    "The overall open-loop ADE improved while the Boston near-start subgroup worsened; full-run stability is not established.",
+    "The 274-scene reserve was not used.",
+    "At the 2026-12-29 follow-up, nvidia-smi could not communicate with the NVIDIA driver."
+  ],
+  "readiness_decision": "not_ready_for_final_full_training"
+}
