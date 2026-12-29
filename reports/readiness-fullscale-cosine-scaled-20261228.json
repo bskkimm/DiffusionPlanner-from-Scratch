@@ -99,7 +99,7 @@
   "limitations": [
     "The practical data selection differs from the official paper distribution.",
     "This validation split was reused and is not an independent final assessment.",
-    "The bounded tool output did not preserve epoch-three and epoch-four aggregate summaries or all intermediate open-loop reports.",
+    "The bounded tool output did not preserve training-loss aggregates for epochs two through four, validation-loss aggregates for epochs three through five, or all intermediate open-loop reports.",
     "The overall open-loop ADE improved while the Boston near-start subgroup worsened; full-run stability is not established.",
     "The 274-scene reserve was not used.",
     "At the 2026-12-29 follow-up, nvidia-smi could not communicate with the NVIDIA driver."
