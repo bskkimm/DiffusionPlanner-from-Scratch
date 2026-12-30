@@ -53,40 +53,41 @@
       "validation_loss": 0.085594
     }
   },
-  "open_loop_summary": {
-    "protocol": "diagnostic_ego_open_loop",
+  "open_loop_replay": {
+    "report_path": "reports/readiness-fullscale-cosine-scaled-epochs1-6-openloop.json",
+    "report_sha256": "1cee1cc3268d69f9f51dc9f514b296e304b8b50979b795f286b4428f48de06d1",
+    "evaluator_sha256": "b2cbdd9bb3f9127b6ebebffc48faa8ea05cc2a329ce0f8dbbcf008216c09aa5a",
+    "device": "NVIDIA GeForce RTX 4090",
+    "torch_version": "2.15.0+cu132",
     "validation_scenes": 1600,
-    "metric": "ADE metres",
-    "epoch_1": {
-      "overall_by_seed": {
-        "17": 5.655120019027963,
-        "42": 5.598528543822467,
-        "123": 5.6790918222721665
-      },
-      "overall_mean": 5.644246795040866,
-      "boston_near_start_scenes": 132,
-      "boston_near_start_by_seed": {
-        "17": 7.807745877540473,
-        "42": 7.4315967523690425,
-        "123": 7.661632676919301
-      },
-      "boston_near_start_mean": 7.633658435609606
+    "seeds": [17, 42, 123],
+    "steps": 10,
+    "temperature": 0.5,
+    "boston_near_start_scenes": 132,
+    "mean_ade_m_by_epoch": {
+      "1": {"overall": 5.6442, "boston_near_start": 7.6337},
+      "2": {"overall": 5.0465, "boston_near_start": 21.7084},
+      "3": {"overall": 5.4603, "boston_near_start": 23.7262},
+      "4": {"overall": 4.8797, "boston_near_start": 11.7986},
+      "5": {"overall": 3.7807, "boston_near_start": 12.2290},
+      "6": {"overall": 4.0514, "boston_near_start": 8.9135}
     },
-    "epoch_6": {
-      "overall_by_seed": {
-        "17": 4.0902892842702565,
-        "42": 3.9769881482422353,
-        "123": 4.086821841481142
-      },
-      "overall_mean": 4.051366424664545,
-      "boston_near_start_scenes": 132,
-      "boston_near_start_by_seed": {
-        "17": 8.917968979161797,
-        "42": 8.67894773749691,
-        "123": 9.143548585926041
-      },
-      "boston_near_start_mean": 8.913488434194916
+    "mean_fde_m_by_epoch": {
+      "1": {"overall": 11.8004, "boston_near_start": 16.8786},
+      "2": {"overall": 10.2871, "boston_near_start": 44.0470},
+      "3": {"overall": 11.2406, "boston_near_start": 47.7315},
+      "4": {"overall": 10.9662, "boston_near_start": 26.7871},
+      "5": {"overall": 8.2610, "boston_near_start": 27.2580},
+      "6": {"overall": 8.8912, "boston_near_start": 20.2581}
     }
+  },
+  "gpu_access_update": {
+    "checked_date": "2026-12-30",
+    "ordinary_sandbox_device_nodes_visible": false,
+    "approved_elevated_command_access": true,
+    "torch_cuda_available": true,
+    "device": "NVIDIA GeForce RTX 4090",
+    "environment": "/tmp/dp-ready-py311"
   },
   "local_checkpoint_sha256": {
     "epoch_1": "1a1a54f247815ffe7949b43b3f11694fc566b7773603f488058088bd8b6fdabd",
@@ -102,7 +103,8 @@
     "The bounded tool output did not preserve training-loss aggregates for epochs two through four, validation-loss aggregates for epochs three through five, or all intermediate open-loop reports.",
     "The overall open-loop ADE improved while the Boston near-start subgroup worsened; full-run stability is not established.",
     "The 274-scene reserve was not used.",
-    "At the 2026-12-29 follow-up, nvidia-smi could not communicate with the NVIDIA driver."
+    "The ordinary sandbox lacks NVIDIA device nodes; approved elevated commands can access the GPU.",
+    "The Boston near-start slice has large, non-monotonic ADE spikes at epochs two and three and remains worse at epoch six than epoch one."
   ],
   "readiness_decision": "not_ready_for_final_full_training"
 }
