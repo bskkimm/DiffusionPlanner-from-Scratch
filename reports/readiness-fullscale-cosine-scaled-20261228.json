@@ -100,7 +100,7 @@
   "limitations": [
     "The practical data selection differs from the official paper distribution.",
     "This validation split was reused and is not an independent final assessment.",
-    "The bounded tool output did not preserve training-loss aggregates for epochs two through four, validation-loss aggregates for epochs three through five, or all intermediate open-loop reports.",
+    "The original training output did not preserve training-loss aggregates for epochs two through four or validation-loss aggregates for epochs three through five; open-loop metrics for all six checkpoints were recovered by deterministic replay.",
     "The overall open-loop ADE improved while the Boston near-start subgroup worsened; full-run stability is not established.",
     "The 274-scene reserve was not used.",
     "The ordinary sandbox lacks NVIDIA device nodes; approved elevated commands can access the GPU.",
