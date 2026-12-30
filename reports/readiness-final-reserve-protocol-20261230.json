@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "predeclared; not yet executed",
+  "created_utc": "2026-12-30",
+  "purpose": "One-time independent practical open-loop assessment after the six-epoch full-data seed-7 candidate is fixed.",
+  "reserve": {
+    "manifest": "data/reserved-final-20261222/test.json",
+    "manifest_sha256": "c9778098880eb2b503dae1cf54fa0900e3177a06025a28a8ccb12b8d3c003f63",
+    "scenes": 274,
+    "source_logs": 6,
+    "cities": ["Boston", "Singapore"],
+    "boundary": "Do not use for training, hyperparameter selection, seed selection, checkpoint selection, or debugging after this assessment."
+  },
+  "candidate": {
+    "training_run": "preflight-fullscale-cosine-seed7-20261230",
+    "recipe_identity": "a9d1259d95fa97cc34e6f31c84bf609ec262af73ec89a0435e923f3a26b5cd54",
+    "code_revision": "8b157fe54e24f33a6aba52be9df5661805b0dd51",
+    "primary_checkpoint": "checkpoints/preflight-fullscale-cosine-seed7-20261230/epochs/epoch-000006.pt",
+    "within-run_reference_checkpoint": "checkpoints/preflight-fullscale-cosine-seed7-20261230/epochs/epoch-000001.pt",
+    "weights": "raw model weights; EMA is not used for the primary result",
+    "selection_rule": "Use the fixed final epoch-6 checkpoint and epoch-1 reference from this predeclared run. Do not choose between checkpoints using reserve results."
+  },
+  "evaluation": {
+    "implementation": "scripts/compare_open_loop.py",
+    "sampling_seeds": [17, 42, 123],
+    "solver_steps": 10,
+    "temperature": 0.5,
+    "batch_size": 8,
+    "near_start_threshold_m": 2.0,
+    "metrics": ["ADE_m", "FDE_m"],
+    "groups": ["overall", "city", "source_log", "endpoint_near_start", "endpoint_other"],
+    "comparison": "Evaluate both fixed checkpoints with identical data, seeds and settings. Report per-seed metrics and three-seed means, plus paired epoch-6 minus epoch-1 changes."
+  },
+  "interpretation": {
+    "minimum_candidate_gate": "All predictions and metrics are finite, and the epoch-6 three-seed mean overall ADE and FDE are both lower than epoch 1 on the reserve.",
+    "reporting": "Show every city, source-log and endpoint-motion group with counts. Any source-level regression remains explicit and may keep readiness blocked even if the overall gate passes.",
+    "failure_action": "If the minimum gate fails or a material source-specific regression appears, do not start unrestricted full training. The reserve is then considered consumed and must not be used to select a repair."
+  },
+  "limitations": [
+    "This is a small, source-correlated practical holdout with no Pittsburgh or Las Vegas scenes.",
+    "Open-loop displacement is not an official nuPlan closed-loop score.",
+    "Passing this assessment does not guarantee long-run convergence or paper-level reproduction."
+  ]
+}
