@@ -1,6 +1,6 @@
 # Shared nuPlan preparation and training preflight
 
-**Status: not ready for the final full run.** A one-million-scene shared cache, the 998,065-scene practical training split, validation manifests, model-specific NPZ loader, trainer, recovery, and checkpoint-retention implementation are present and merged. A corrected six-epoch full-data preflight completed on 2026-12-29 and reduced training and fixed-validation losses. Replay shows the severe Boston validation regression is concentrated in one source log; a previously used six-source development set shows better performance, but is not an independent final assessment. This evidence does not yet establish a stable recipe. GPU access was confirmed on 2026-12-30 through an approved elevated command using the existing PyTorch 2.15.0+cu132 environment. The ordinary sandbox still lacks NVIDIA device nodes; bounded GPU work can proceed through elevated commands.
+**Status: ready for the tested practical six-epoch full-data recipe.** The 998,065-scene practical training split, 1,600-scene validation split, model-specific loader, trainer, recovery, and checkpoint-retention implementation are present and merged. A second six-epoch full-data preflight with seed 7 completed on 2026-12-30: training loss and fixed-seed validation loss decreased each epoch, and a predeclared one-time assessment on the 274-scene reserve improved overall ADE/FDE, both city groups, both near-start groups, and all six source-log groups from epoch one to epoch six. The candidate checkpoint is local and excluded from Git. RTX 4090 access works through approved elevated commands; the ordinary sandbox still lacks NVIDIA device nodes. This readiness claim is for the tested practical recipe, not the paper's 500-epoch, eight-A100 schedule or official nuPlan closed-loop performance. See the final [readiness report](../reports/readiness-fullscale-seed7-reserve-20261230.json) and the [one-time evaluation protocol](../reports/readiness-final-reserve-protocol-20261230.json).
 
 ## Data path and boundaries
 
@@ -50,13 +50,13 @@ Use a new output directory for a new recipe. Repeating the same command checks a
 
 Copies of the tuning reports, benchmark reports, learning logs, extraction summary, environment inventory and dependency-consistency check are stored locally under `artifacts/readiness-20261220/`; the 488/134-scene pilot inputs and manifests are under `data/readiness-20261220/`, and its checkpoints are under `checkpoints/readiness-20261220/`. These paths are ignored by Git, are local diagnostics, and are not part of the repository. Record fresh artifacts and checkpoints for any real run.
 
-## Remaining gates
+## Readiness gates
 
-1. **Stability:** understand or predeclare how to handle the extreme errors on the single 200-scene Boston validation source, including its 132 near-start scenes. A six-source development replay is favorable, but that set was already used for recipe exploration; it does not independently clear the gate.
-2. **Compute capacity for the next bounded trial:** GPU access is verified through approved elevated commands: the RTX 4090 is visible and `torch.cuda.is_available()` is true in `/tmp/dp-ready-py311`. The ordinary sandbox has no `/dev/nvidia*` nodes, but that is not a GPU-access blocker for approved elevated work. Recheck disk, memory and interactive impact before another bounded GPU trial; use low priority and one CPU thread for shared-machine work.
-3. **Final reserve:** keep the 274-scene six-log Boston/Singapore reserve out of training and tuning. Once a recipe is fixed, evaluate it once using a predeclared protocol and report its city/source limits.
-4. **Operational run plan:** after gates 1–3 pass, freeze the recipe, code revision, dataset manifests, environment, seed, stopping criteria, validation cadence, checkpoint retention, runtime estimate, monitoring and recovery procedure. Existing throughput measurements are bounded and do not establish a universal optimum.
-5. **Research claims:** official nuPlan closed-loop evaluation, released-checkpoint parity, paper-scale scheduler fidelity and multi-GPU training remain separate. Do not describe the current practical trainer as reproducing the paper's results.
+1. **Data and adapter — passed.** The complete practical train and validation manifests are prepared and hash-identified; the shared-data to model-specific NPZ path and trainer are merged.
+2. **Correctness and recovery — passed for the tested environment.** FP32 training, checkpointing, resume, and the CUDA 13.2 Python 3.11 environment are verified. RTX 4090 access works through the approved elevated execution path.
+3. **Stability and independent reserve — passed for the tested six-epoch recipe.** See the 2026-12-30 run and reserve results below. The reserve has now been consumed once and must not be used for later tuning.
+4. **Operational plan — ready for the tested practical run.** Use seed 7, FP32, AdamW, batch 16, one loader worker, pinned memory, augmentation, 2,500 warmup updates, six-epoch-scaled cosine decay with a 0.1 floor, 10,000-update recovery checkpoints, and retain all six epoch checkpoints. The full-data run took 14,420.6 active seconds (about 4.0 hours), or about 415 training scenes/second. Run with one CPU thread and reduced CPU/I/O scheduling priority to leave headroom for interactive work. After the run, the machine had 53 GiB available RAM, 28 GiB free disk, and 2 GiB of 2 GiB swap allocated; the idle GPU used 324 MiB of 24 GiB. Keep the tested low-priority settings and monitor responsiveness. These priorities are best-effort and do not reserve resources.
+5. **Research claims remain separate.** The paper reports 500 epochs, global batch 2,048 and eight A100 GPUs. The tested practical recipe uses one RTX 4090 and six epochs; the 500-epoch schedule, released-checkpoint parity and official nuPlan closed-loop evaluation remain unverified. Do not describe this practical run as a paper reproduction.
 
 ## Partitioned preparation and larger preflight
 
@@ -274,4 +274,50 @@ A replay of the same checkpoints on the existing 279-scene development manifest 
 
 ### Prior-run 57-scene diagnosis
 
-The earlier epoch-six checkpoint scored 12.17 m / 28.02 m on the same 57-scene slice in a repeated three-seed profile. Its target trajectories have median maximum displacement 0.00014 m, while its predicted median maximum radius was 27.35 m. The failure was specific to this source/slice among the development examples tested; its cause is still unknown. This earlier run also had full-scale validation-loss reversals. The corrected run above still worsened on its Boston near-start subgroup, so full-run readiness remains blocked until that behavior is understood and a predeclared continuation gate passes. The machine then had 28 GiB free disk, 52 GiB available RAM and 1.9/2.0 GiB swap in use; the RTX 4090 reported 324 MiB used after those diagnostics. Preserve disk headroom and keep future runs bounded until the preparation gate is met. Exact commands, manifests, session identities, checkpoint hashes and reports are retained locally under `artifacts/readiness-20261227/`.
+The earlier epoch-six checkpoint scored 12.17 m / 28.02 m on the same 57-scene slice in a repeated three-seed profile. Its target trajectories have median maximum displacement 0.00014 m, while its predicted median maximum radius was 27.35 m. The failure was specific to this source/slice among the development examples tested; its cause is still unknown. That earlier run also had full-scale validation-loss reversals, and its Boston near-start subgroup kept readiness blocked at the time. The later seed-7 run and independent reserve assessment below supersede that status; the older diagnosis remains relevant as history and a monitoring concern. The machine then had 28 GiB free disk, 52 GiB available RAM and 1.9/2.0 GiB swap in use; the RTX 4090 reported 324 MiB used after those diagnostics. Exact commands, manifests, session identities, checkpoint hashes and reports are retained locally under `artifacts/readiness-20261227/`.
+
+## Seed-7 full-data run and final reserve (2026-12-30)
+
+The second six-epoch run used all 998,065 scenes in `practical-split-v3`, with the same 1,600-scene validation manifest. It used seed 7, FP32, AdamW at `1e-4`, batch/effective batch 16, augmentation, one nonpersistent pinned-memory worker, 2,500 warmup updates, a cosine schedule ending at epoch 6, and a 0.1 LR floor. The run completed in 14,420.6 active seconds (4 h 0 m 21 s). Training loss and fixed-seed validation loss both declined at every epoch:
+
+The recorded run command was:
+
+```bash
+nice -n 10 ionice -c 2 -n 7 env OMP_NUM_THREADS=1 \
+  /tmp/dp-ready-py311/bin/python -m diffusion_planner.train \
+  --data-dir data --manifest data/practical-split-v3/train.json \
+  --val-manifest data/practical-split-v3/validation.json --validation-seed 42 \
+  --open-loop-manifest data/practical-split-v3/validation.json \
+  --open-loop-seeds 17 42 123 --open-loop-steps 10 \
+  --open-loop-temperature 0.5 --open-loop-batch-size 8 \
+  --output checkpoints/preflight-fullscale-cosine-seed7-20261230 \
+  --config configs/paper-model.json --epochs 6 --batch-size 16 \
+  --workers 1 --pin-memory --lr 0.0001 --seed 7 \
+  --warmup-steps 2500 --cosine-end-epoch 6 --min-lr-factor 0.1 \
+  --checkpoint-steps 10000 --retain-first-epochs 6 --augment --device cuda
+```
+
+| Epoch | Train loss | Fixed validation loss | Overall ADE (m) | Overall FDE (m) | Boston near-start ADE (m) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.338548 | 0.152199 | 6.433 | 13.335 | 6.392 |
+| 2 | 0.179586 | 0.149539 | 6.206 | 13.072 | 14.730 |
+| 3 | 0.156227 | 0.105297 | 4.157 | 9.044 | 11.526 |
+| 4 | 0.140797 | 0.101276 | 3.290 | 6.985 | 6.154 |
+| 5 | 0.130629 | 0.095470 | 3.917 | 8.653 | 6.265 |
+| 6 | 0.125043 | 0.092396 | 3.948 | 8.483 | 5.687 |
+
+ADE/FDE are means across open-loop sampling seeds 17, 42 and 123 on the repeatedly used validation set. Epoch 2–3 still had a Boston near-start spike; it recovered by epoch 4 and epoch 6 finished below epoch 1. Overall ADE rose slightly from epoch 4 to epoch 6, while the fixed validation loss and Boston near-start group continued to improve. Keep those distinctions visible rather than describing every trajectory metric as monotonic.
+
+Before opening the reserve, [the protocol](../reports/readiness-final-reserve-protocol-20261230.json) fixed the candidate at seed-7 epoch 6, with epoch 1 as a same-run reference; it fixed three sampling seeds, ten solver steps, temperature 0.5, batch 8, and 2 m endpoint-near-start grouping. No training or tuning used the reserve. The 274 scenes span six held-out Boston/Singapore source logs. Three-seed means improved from epoch 1 to epoch 6:
+
+| Reserve group | Scenes | Epoch 1 ADE / FDE (m) | Epoch 6 ADE / FDE (m) |
+| --- | ---: | ---: | ---: |
+| Overall | 274 | 5.074 / 10.502 | 3.294 / 7.105 |
+| Singapore | 139 | 3.423 / 7.457 | 2.773 / 5.745 |
+| Boston | 135 | 6.773 / 13.637 | 3.831 / 8.505 |
+| Singapore near-start | 32 | 1.403 / 4.461 | 0.469 / 0.989 |
+| Boston near-start | 31 | 1.406 / 3.179 | 0.320 / 0.909 |
+
+All six source-log aggregate ADE/FDE means improved, and all outputs were finite. The reserve passed its predeclared minimum gate and is consumed; do not reuse it to select or tune a later recipe. Per-seed and per-source metrics, manifest and checkpoint hashes, exact recipe identity, and machine timing are in [`reports/readiness-fullscale-seed7-reserve-20261230.json`](../reports/readiness-fullscale-seed7-reserve-20261230.json). The trained epoch-6 checkpoint is retained locally at `checkpoints/preflight-fullscale-cosine-seed7-20261230/epochs/epoch-000006.pt` and is excluded from Git.
+
+The practical full-data run is ready at the tested six-epoch scale. A 500-epoch run at the measured roughly 40 minutes per epoch would take about 14 days and would need a separately validated schedule; it is not part of this readiness result. The preflight checkpoint cannot simply be extended to 500 epochs because the tested cosine schedule reaches its configured floor at epoch 6. Closed-loop evaluation and paper-scale training remain unverified.
