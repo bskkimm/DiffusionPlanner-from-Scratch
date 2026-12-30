@@ -31,7 +31,11 @@
       "cosine_decay_steps": 371780,
       "min_lr_factor": 0.1,
       "checkpoint_steps": 10000,
-      "open_loop_seeds": [17, 42, 123],
+      "open_loop_seeds": [
+        17,
+        42,
+        123
+      ],
       "open_loop_steps": 10,
       "open_loop_temperature": 0.5,
       "open_loop_batch_size": 8
@@ -60,25 +64,130 @@
     "device": "NVIDIA GeForce RTX 4090",
     "torch_version": "2.15.0+cu132",
     "validation_scenes": 1600,
-    "seeds": [17, 42, 123],
+    "seeds": [
+      17,
+      42,
+      123
+    ],
     "steps": 10,
     "temperature": 0.5,
     "boston_near_start_scenes": 132,
     "mean_ade_m_by_epoch": {
-      "1": {"overall": 5.6442, "boston_near_start": 7.6337},
-      "2": {"overall": 5.0465, "boston_near_start": 21.7084},
-      "3": {"overall": 5.4603, "boston_near_start": 23.7262},
-      "4": {"overall": 4.8797, "boston_near_start": 11.7986},
-      "5": {"overall": 3.7807, "boston_near_start": 12.2290},
-      "6": {"overall": 4.0514, "boston_near_start": 8.9135}
+      "1": {
+        "overall": 5.6442,
+        "boston_near_start": 7.6337
+      },
+      "2": {
+        "overall": 5.0465,
+        "boston_near_start": 21.7084
+      },
+      "3": {
+        "overall": 5.4603,
+        "boston_near_start": 23.7262
+      },
+      "4": {
+        "overall": 4.8797,
+        "boston_near_start": 11.7986
+      },
+      "5": {
+        "overall": 3.7807,
+        "boston_near_start": 12.229
+      },
+      "6": {
+        "overall": 4.0514,
+        "boston_near_start": 8.9135
+      }
     },
     "mean_fde_m_by_epoch": {
-      "1": {"overall": 11.8004, "boston_near_start": 16.8786},
-      "2": {"overall": 10.2871, "boston_near_start": 44.0470},
-      "3": {"overall": 11.2406, "boston_near_start": 47.7315},
-      "4": {"overall": 10.9662, "boston_near_start": 26.7871},
-      "5": {"overall": 8.2610, "boston_near_start": 27.2580},
-      "6": {"overall": 8.8912, "boston_near_start": 20.2581}
+      "1": {
+        "overall": 11.8004,
+        "boston_near_start": 16.8786
+      },
+      "2": {
+        "overall": 10.2871,
+        "boston_near_start": 44.047
+      },
+      "3": {
+        "overall": 11.2406,
+        "boston_near_start": 47.7315
+      },
+      "4": {
+        "overall": 10.9662,
+        "boston_near_start": 26.7871
+      },
+      "5": {
+        "overall": 8.261,
+        "boston_near_start": 27.258
+      },
+      "6": {
+        "overall": 8.8912,
+        "boston_near_start": 20.2581
+      }
+    }
+  },
+  "source_disjoint_development_replay": {
+    "report_path": "reports/readiness-fullscale-cosine-scaled-source-disjoint-dev.json",
+    "report_sha256": "2ff48cb097c3cd2a1683683d737a021d29a5716f0ee8405fffcb82b97f41fc45",
+    "evaluator_sha256": "b2cbdd9bb3f9127b6ebebffc48faa8ea05cc2a329ce0f8dbbcf008216c09aa5a",
+    "manifest": "data/fresh-dev-20261222/development.json",
+    "data_identity": "f2ae7363d7220ac7aa8ad5aeec72f8a8b162c4d1d7352ec28c6cf0c1cba0087f",
+    "scenes": 279,
+    "source_logs": 6,
+    "source_overlap_with_practical_train": 0,
+    "source_overlap_with_practical_validation": 0,
+    "previously_used_for_recipe_exploration": true,
+    "boston_near_start_scenes": 55,
+    "mean_ade_m_by_epoch": {
+      "1": {
+        "overall": 4.9936,
+        "boston_near_start": 0.5156
+      },
+      "2": {
+        "overall": 3.5963,
+        "boston_near_start": 0.459
+      },
+      "3": {
+        "overall": 3.5978,
+        "boston_near_start": 0.2396
+      },
+      "4": {
+        "overall": 4.2848,
+        "boston_near_start": 0.2991
+      },
+      "5": {
+        "overall": 2.9878,
+        "boston_near_start": 0.2329
+      },
+      "6": {
+        "overall": 3.3429,
+        "boston_near_start": 0.304
+      }
+    },
+    "mean_fde_m_by_epoch": {
+      "1": {
+        "overall": 10.1569,
+        "boston_near_start": 1.0076
+      },
+      "2": {
+        "overall": 7.4776,
+        "boston_near_start": 0.7613
+      },
+      "3": {
+        "overall": 7.6563,
+        "boston_near_start": 0.6147
+      },
+      "4": {
+        "overall": 9.4034,
+        "boston_near_start": 0.7448
+      },
+      "5": {
+        "overall": 6.487,
+        "boston_near_start": 0.6315
+      },
+      "6": {
+        "overall": 7.0987,
+        "boston_near_start": 0.6811
+      }
     }
   },
   "gpu_access_update": {
@@ -100,11 +209,29 @@
   "limitations": [
     "The practical data selection differs from the official paper distribution.",
     "This validation split was reused and is not an independent final assessment.",
-    "The original training output did not preserve training-loss aggregates for epochs two through four or validation-loss aggregates for epochs three through five; open-loop metrics for all six checkpoints were recovered by deterministic replay.",
     "The overall open-loop ADE improved while the Boston near-start subgroup worsened; full-run stability is not established.",
     "The 274-scene reserve was not used.",
-    "The ordinary sandbox lacks NVIDIA device nodes; approved elevated commands can access the GPU.",
-    "The Boston near-start slice has large, non-monotonic ADE spikes at epochs two and three and remains worse at epoch six than epoch one."
+    "The single Boston validation source has large, non-monotonic errors; the source-disjoint development set was already used for recipe exploration and is not an independent final assessment.",
+    "Fixed-seed validation loss replay recovered all six epoch values; it decreases overall but rebounds at epoch three."
   ],
-  "readiness_decision": "not_ready_for_final_full_training"
+  "readiness_decision": "not_ready_for_final_full_training",
+  "fixed_validation_loss_replay": {
+    "report_path": "reports/readiness-fullscale-cosine-scaled-fixed-val-loss-epochs1-6.json",
+    "report_sha256": "9e9fa4301a7ae2eecc82df266b0c779e8290b91ccb4f48894310a9d4a351f0db",
+    "evaluator_sha256": "446baf8c87487848d0f9ed65c6e4ef7f55bca5a2a2590bfb0271610d0f3005b3",
+    "manifest": "data/practical-split-v3/validation.json",
+    "data_identity": "3ab4637e44ef1fa8b11512eb66b720df49228c1c17c07698a890901ec1eec53e",
+    "samples": 1600,
+    "seed": 42,
+    "batch_size": 16,
+    "weights": "model",
+    "mean_loss_by_epoch": {
+      "1": 0.140957,
+      "2": 0.122702,
+      "3": 0.151844,
+      "4": 0.105673,
+      "5": 0.093923,
+      "6": 0.085594
+    }
+  }
 }

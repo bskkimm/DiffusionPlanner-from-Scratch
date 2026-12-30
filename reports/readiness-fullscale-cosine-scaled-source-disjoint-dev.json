@@ -1,0 +1,2403 @@
+{
+  "protocol": "fixed_noise_open_loop_not_official_nuplan",
+  "evaluator_sha256": "b2cbdd9bb3f9127b6ebebffc48faa8ea05cc2a329ce0f8dbbcf008216c09aa5a",
+  "note": "Endpoint proximity does not prove the vehicle stayed stationary. Noise and batches are fixed only within this protocol and configuration. Source labels are prepared-path digests; unknown can combine unrelated sources.",
+  "device": "cuda",
+  "accelerator_name": "NVIDIA GeForce RTX 4090",
+  "python": "3.11.15",
+  "torch": "2.15.0+cu132",
+  "torch_cuda_version": "13.2",
+  "config": {
+    "future_len": 80,
+    "time_len": 21,
+    "agent_state_dim": 11,
+    "agent_num": 32,
+    "static_objects_state_dim": 10,
+    "static_objects_num": 5,
+    "lane_len": 20,
+    "lane_state_dim": 12,
+    "lane_num": 70,
+    "route_len": 20,
+    "route_state_dim": 12,
+    "route_num": 25,
+    "predicted_neighbor_num": 10,
+    "hidden_dim": 192,
+    "num_heads": 6,
+    "encoder_depth": 3,
+    "decoder_depth": 3,
+    "encoder_drop_path_rate": 0.1,
+    "decoder_drop_path_rate": 0.1,
+    "diffusion_model_type": "x_start"
+  },
+  "batch_size": 8,
+  "seeds": [
+    17,
+    42,
+    123
+  ],
+  "steps": 10,
+  "temperature": 0.5,
+  "near_meters": 2.0,
+  "weights": "model",
+  "groups": {
+    "source_disjoint_dev": {
+      "manifest": "data/fresh-dev-20261222/development.json",
+      "samples": 279,
+      "data_identity": "f2ae7363d7220ac7aa8ad5aeec72f8a8b162c4d1d7352ec28c6cf0c1cba0087f"
+    }
+  },
+  "results": [
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000001.pt",
+      "sha256": "1a1a54f247815ffe7949b43b3f11694fc566b7773603f488058088bd8b6fdabd",
+      "epoch": 1,
+      "updates_in_epoch": null,
+      "training_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+      "trials": {
+        "source_disjoint_dev": {
+          "17": {
+            "all": {
+              "count": 279,
+              "ade_m": 5.039947760521724,
+              "fde_m": 10.248621684222025
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 4.965560433907168,
+              "fde_m": 9.887138752373202
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.49166572000831366,
+              "fde_m": 1.084664270048961
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 6.2911588676549774,
+              "fde_m": 12.495279339728532
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 5.1148702477594075,
+              "fde_m": 10.612705212702854
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.5154729531569915,
+              "fde_m": 1.0073573838580738
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 8.126380381130037,
+              "fde_m": 16.90192105301789
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 6.3272567903622985,
+              "fde_m": 13.085709812119603
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.4529674544930458,
+              "fde_m": 0.7561213225126266
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 7.873122405064733,
+              "fde_m": 16.330338362016175
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 5.09588165295885,
+              "fde_m": 10.66776559327511
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.5378507912158966,
+              "fde_m": 1.1031632900238038
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 5.638504374594915,
+              "fde_m": 11.806408724614553
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 3.0669975336641073,
+              "fde_m": 6.6220825500786304
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.6201425184096608,
+              "fde_m": 1.2359276371342796
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 6.492594555020332,
+              "fde_m": 14.162699428200721
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 4.8282497931034,
+              "fde_m": 9.557234517912915
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.373791616410017,
+              "fde_m": 0.7772124069742858
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 7.127324981074179,
+              "fde_m": 14.08885883323608
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 6.047505974076515,
+              "fde_m": 12.30679049256236
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.37984396254315095,
+              "fde_m": 0.7786746498416451
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 9.753284981617561,
+              "fde_m": 19.844404697418213
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 4.972701799610387,
+              "fde_m": 9.42661782840024
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.642125747420571,
+              "fde_m": 1.5234583345326511
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 6.333739987441471,
+              "fde_m": 11.910467955044338
+            }
+          },
+          "42": {
+            "all": {
+              "count": 279,
+              "ade_m": 5.116177099793616,
+              "fde_m": 10.403148738607284
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 5.002989634232861,
+              "fde_m": 10.037628660723566
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.44017435144633055,
+              "fde_m": 0.9689691618550569
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 6.354934903206648,
+              "fde_m": 12.724638882610533
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 5.2301788636677555,
+              "fde_m": 10.771298457339084
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.5155035327781331,
+              "fde_m": 1.0074877444993366
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 8.317168663655009,
+              "fde_m": 17.16426975741273
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 6.553283457954724,
+              "fde_m": 13.5491424712042
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.4538259029388428,
+              "fde_m": 0.7586342930793762
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 8.158403867169431,
+              "fde_m": 16.915065675973892
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 5.393328740875772,
+              "fde_m": 11.10139986175172
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.5354741990566254,
+              "fde_m": 1.1017698526382447
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 5.9716447577590035,
+              "fde_m": 12.291832005693799
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 3.0195261842260757,
+              "fde_m": 6.24753376826023
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.6197698957153729,
+              "fde_m": 1.2350623136652368
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 6.37918498814106,
+              "fde_m": 13.264993804693223
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 4.855079943829394,
+              "fde_m": 9.920130731736092
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.3736070692539215,
+              "fde_m": 0.7781316288746893
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 7.1680982016748,
+              "fde_m": 14.638581881600041
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 6.22093021453813,
+              "fde_m": 12.720233164554418
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.3800516584340264,
+              "fde_m": 0.7790434255319483
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 10.039966193529276,
+              "fde_m": 20.527934147761417
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 4.755290013292561,
+              "fde_m": 9.07078423059505
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.4936813766306097,
+              "fde_m": 1.1861870776523242
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 6.094652727672032,
+              "fde_m": 11.548800478662763
+            }
+          },
+          "123": {
+            "all": {
+              "count": 279,
+              "ade_m": 4.82460489265594,
+              "fde_m": 9.818881690235122
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 4.793686705827713,
+              "fde_m": 9.582035242021083
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.42001860216259956,
+              "fde_m": 0.9133275002241135
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 6.089588366172932,
+              "fde_m": 12.150541239590556
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 4.855745512482931,
+              "fde_m": 10.057432069731274
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.5158526271581649,
+              "fde_m": 1.0080187843604522
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 7.697342044540814,
+              "fde_m": 15.982643149438358
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 6.116111610084772,
+              "fde_m": 12.533639434104165
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.4544509530067444,
+              "fde_m": 0.7596983581781387
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 7.606022309315832,
+              "fde_m": 15.632044980400487
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 4.884169482170267,
+              "fde_m": 9.99679678488285
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.5377362847328186,
+              "fde_m": 1.1030430674552918
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 5.401602005674725,
+              "fde_m": 11.055576989338512
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.788364785412947,
+              "fde_m": 6.0730480983232455
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.6203341313770839,
+              "fde_m": 1.2358520834573679
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.823607701063156,
+              "fde_m": 12.845122519135476
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 4.773634502862362,
+              "fde_m": 9.62916167112107
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.3734875228255987,
+              "fde_m": 0.7758144997060299
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 7.044678105461982,
+              "fde_m": 14.198631178948187
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.756599052354347,
+              "fde_m": 11.740978049677471
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.3798840755925459,
+              "fde_m": 0.7788347777198342
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 9.272143460237062,
+              "fde_m": 18.908533265957466
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 4.721725033029266,
+              "fde_m": 9.110106227190599
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.43419213457541034,
+              "fde_m": 1.027112061327154
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 6.069235372543335,
+              "fde_m": 11.650475822176253
+            }
+          }
+        }
+      }
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000002.pt",
+      "sha256": "48605219583ecff7c3c427abcb676ba4afe6451cda15aa17fd92e64b1913e1da",
+      "epoch": 2,
+      "updates_in_epoch": null,
+      "training_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+      "trials": {
+        "source_disjoint_dev": {
+          "17": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.7518920365947976,
+              "fde_m": 7.753336447160891
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 4.126682441575187,
+              "fde_m": 8.422599673510662
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.4241234320215881,
+              "fde_m": 0.6579216738464311
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 5.223736962924401,
+              "fde_m": 10.723245006744508
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.374405297765629,
+              "fde_m": 7.079258377456086
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.3856785142963583,
+              "fde_m": 0.5556296095590699
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 5.331309739322889,
+              "fde_m": 11.350681975483894
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.819091508165002,
+              "fde_m": 8.131340775017938
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.41004555523395536,
+              "fde_m": 0.7796000450849533
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.716208864199488,
+              "fde_m": 10.066009388158196
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 4.961506959922771,
+              "fde_m": 10.570545235846906
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.45999627709388735,
+              "fde_m": 0.6363300859928132
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 5.497401088830971,
+              "fde_m": 11.753189896543821
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 3.067861176095903,
+              "fde_m": 6.454253987292759
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.4454853433583464,
+              "fde_m": 0.6757057919166982
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 6.739187341928482,
+              "fde_m": 14.544221460819244
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.6428995040502956,
+              "fde_m": 7.3581662369059755
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.21100956480950117,
+              "fde_m": 0.22233194136060774
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 5.414197537206834,
+              "fde_m": 11.041177486219715
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 3.220200175462767,
+              "fde_m": 6.6025201366391295
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.27283959528979135,
+              "fde_m": 0.22610975889598622
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 5.147320554806636,
+              "fde_m": 10.771711537471184
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 3.7680095220389576,
+              "fde_m": 7.315532936350159
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.7178014002063058,
+              "fde_m": 1.3013210973956368
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 4.7266463603292195,
+              "fde_m": 9.20571380002158
+            }
+          },
+          "42": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.488162082209382,
+              "fde_m": 7.31625009023027
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 3.8049139031342096,
+              "fde_m": 7.674458468519151
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.27564865816384554,
+              "fde_m": 0.28701293806079775
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 4.850622123866169,
+              "fde_m": 9.86333121828459
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.1691314712059584,
+              "fde_m": 6.955464673248662
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.4604330444877798,
+              "fde_m": 0.7678011442111297
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 4.9426840125095275,
+              "fde_m": 11.006911031547046
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.8702212426190576,
+              "fde_m": 8.77405210522314
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.8167559459805489,
+              "fde_m": 1.9408973008394241
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.6737647417344546,
+              "fde_m": 10.572250737955695
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 4.50313914614789,
+              "fde_m": 9.293687664447948
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.46076410710811616,
+              "fde_m": 0.6452995896339416
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 4.9843742698431015,
+              "fde_m": 10.323257673354377
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.5891214525327086,
+              "fde_m": 5.688706248028514
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.44736004567572046,
+              "fde_m": 0.6801572766021958
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.587587422132492,
+              "fde_m": 12.70067480802536
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.5004867327974196,
+              "fde_m": 7.248840141407353
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.2107459418475628,
+              "fde_m": 0.22236553649418056
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 5.198417463610249,
+              "fde_m": 10.875407679427054
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 3.033972677449847,
+              "fde_m": 6.339469502918249
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.2723633357707192,
+              "fde_m": 0.2220991869621417
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 4.839640323932354,
+              "fde_m": 10.339288555658781
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 3.40255500279043,
+              "fde_m": 6.454899537336567
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.2859092232855884,
+              "fde_m": 0.2181879532608119
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 4.382072247777667,
+              "fde_m": 8.415008892331805
+            }
+          },
+          "123": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.548937284017122,
+              "fde_m": 7.363098808253805
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 3.886672964372805,
+              "fde_m": 7.818604676851204
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.31490259943529963,
+              "fde_m": 0.3970131576061249
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 4.944975294724658,
+              "fde_m": 10.017594756627524
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.2087718505653546,
+              "fde_m": 6.904315919019014
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.5309658765792846,
+              "fde_m": 0.9604048092595555
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 4.962097190675282,
+              "fde_m": 10.796162478980564
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.681990093862017,
+              "fde_m": 8.185877829169234
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.818716487288475,
+              "fde_m": 1.9439956158399583
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.435483148223476,
+              "fde_m": 9.828478411624307
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 4.7686179131269455,
+              "fde_m": 10.021881293109123
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.46404198706150057,
+              "fde_m": 0.6397800624370575
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 5.281067428134737,
+              "fde_m": 11.13879810628437
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.829563159185151,
+              "fde_m": 6.032589340543685
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.5856123284569809,
+              "fde_m": 1.057130058894732
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.97109432220459,
+              "fde_m": 12.998232334852219
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.6055141738120544,
+              "fde_m": 7.0370961692422
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.21170463785529137,
+              "fde_m": 0.22305984375998378
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 5.3571578052736095,
+              "fde_m": 10.554018143684633
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 3.103830955402796,
+              "fde_m": 6.446825316219136
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.27169489071649666,
+              "fde_m": 0.22250980598961606
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 4.955612228466914,
+              "fde_m": 10.516570072907667
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 3.2728262375230375,
+              "fde_m": 6.365928565840358
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.39721809463067487,
+              "fde_m": 0.5396875664591789
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 4.17658879671778,
+              "fde_m": 8.197032879931585
+            }
+          }
+        }
+      }
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000003.pt",
+      "sha256": "d4f7ecf96abc47fa3bf5344691c325f98ecc23a3624e2898d53641beae1e25ce",
+      "epoch": 3,
+      "updates_in_epoch": null,
+      "training_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+      "trials": {
+        "source_disjoint_dev": {
+          "17": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.800749221636403,
+              "fde_m": 8.119033823998171
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 3.4575372677828584,
+              "fde_m": 7.184543322026729
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.435754859354347,
+              "fde_m": 1.0637842882424593
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 4.352880203613529,
+              "fde_m": 8.998101554259106
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 4.146430326237096,
+              "fde_m": 9.060247279221205
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.2396300115368583,
+              "fde_m": 0.6154208088463003
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 6.704454341814632,
+              "fde_m": 14.58959794434763
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 4.874534134753048,
+              "fde_m": 10.432882489326099
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3791667804121971,
+              "fde_m": 0.7816744819283485
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 6.057525543790114,
+              "fde_m": 12.972674070220245
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.502783638365725,
+              "fde_m": 7.566055837463825
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.22826648950576783,
+              "fde_m": 0.4597467064857483
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.892607108468101,
+              "fde_m": 8.41204501972312
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.315807224561771,
+              "fde_m": 5.449327691147725
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.21084879338741302,
+              "fde_m": 0.6015172238860812
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.262749028205872,
+              "fde_m": 12.236262345314026
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.4461153774185385,
+              "fde_m": 7.2354614858297595
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.6544737303629518,
+              "fde_m": 1.7417407101020217
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.886962679124648,
+              "fde_m": 10.07093027330214
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.377149537205696,
+              "fde_m": 11.558797282534977
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.20495391856221593,
+              "fde_m": 0.5405245528501623
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 8.758969749395664,
+              "fde_m": 18.763052528867355
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 3.422977472776952,
+              "fde_m": 6.742711975846602
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.21193121509118515,
+              "fde_m": 0.35222839360887354
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 4.432163439478193,
+              "fde_m": 8.751149673121317
+            }
+          },
+          "42": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.503079274996421,
+              "fde_m": 7.433064331878043
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 3.156638171736683,
+              "fde_m": 6.4426736430398055
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.40293731400743127,
+              "fde_m": 0.9752371544018388
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.9725495369897947,
+              "fde_m": 8.062654824858463
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.852012760293998,
+              "fde_m": 8.430580133585622
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.23962912437590686,
+              "fde_m": 0.6150690588084134
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 6.217263950478463,
+              "fde_m": 13.547879051594506
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 4.253435476217419,
+              "fde_m": 9.587501070772609
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3788725547492504,
+              "fde_m": 0.780417087674141
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 5.27305729765641,
+              "fde_m": 11.905154750535363
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.7053250483375915,
+              "fde_m": 7.901803257300498
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 1.2452250272035599,
+              "fde_m": 4.091287696361542
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.998194098472595,
+              "fde_m": 8.355436062174183
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 1.9406790950646002,
+              "fde_m": 4.408897841970126
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.21088172176054545,
+              "fde_m": 0.6011312412364143
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.362395417690277,
+              "fde_m": 9.739771082997322
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.0908847958483596,
+              "fde_m": 6.375514453078838
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.27055081352591515,
+              "fde_m": 0.42747110966593027
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.546541044788976,
+              "fde_m": 9.445472307743564
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.53749475021695,
+              "fde_m": 11.628453273412793
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.2050698872874765,
+              "fde_m": 0.5407619178295135
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 9.02408023751699,
+              "fde_m": 18.878097621294167
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.6632061166607817,
+              "fde_m": 5.0204429921248686
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.21264144507321445,
+              "fde_m": 0.35560115494511346
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 3.433383584874017,
+              "fde_m": 6.486536140952792
+            }
+          },
+          "123": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.489566885869563,
+              "fde_m": 7.416728666753218
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.999509720184973,
+              "fde_m": 6.12764604919191
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.24356802320107818,
+              "fde_m": 0.403919477481395
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.816085037809831,
+              "fde_m": 7.823565033402432
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.9831496426741855,
+              "fde_m": 8.715085259980436
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.23949357623403722,
+              "fde_m": 0.6135460005565123
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 6.434353019509997,
+              "fde_m": 14.019664536984195
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 4.545492688193917,
+              "fde_m": 9.967301179965338
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.37904742658138274,
+              "fde_m": 0.7776922672986984
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 5.641925651776163,
+              "fde_m": 12.38561931487761
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.264999512028187,
+              "fde_m": 6.991537777984396
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.2273499548435211,
+              "fde_m": 0.4543430030345917
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.6266244593120756,
+              "fde_m": 7.769775251192706
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.1960083913678923,
+              "fde_m": 5.272819351094465
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.21061325445771217,
+              "fde_m": 0.5995473196463925
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.975561583042145,
+              "fde_m": 11.815400195121764
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.1647332148983125,
+              "fde_m": 6.381557959429127
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.2713395142927766,
+              "fde_m": 0.42957455944269896
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.658097705533428,
+              "fde_m": 9.453549391680188
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.35036624448244,
+              "fde_m": 11.159792224335115
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.20497066483778112,
+              "fde_m": 0.5400460239718942
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 8.714663354250101,
+              "fde_m": 18.103472432264915
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.5594331013119738,
+              "fde_m": 4.985542331052863
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.2105449763211337,
+              "fde_m": 0.3436832102862271
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 3.2976550834519522,
+              "fde_m": 6.444412340436663
+            }
+          }
+        }
+      }
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000004.pt",
+      "sha256": "152c537000c2408b25ff7e038d547365d76bdd4abcf79804a345292081b11f5f",
+      "epoch": 4,
+      "updates_in_epoch": null,
+      "training_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+      "trials": {
+        "source_disjoint_dev": {
+          "17": {
+            "all": {
+              "count": 279,
+              "ade_m": 4.412283404459877,
+              "fde_m": 9.717876556366148
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 4.063446424316083,
+              "fde_m": 8.625244865779365
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.22946104616858065,
+              "fde_m": 0.3544840277172625
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 5.199442091915342,
+              "fde_m": 11.075840669649619
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 4.763630003165856,
+              "fde_m": 10.81836890659744
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.302714592218399,
+              "fde_m": 0.7493569991805337
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 7.684467474619548,
+              "fde_m": 17.411174322168034
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 5.67023554413269,
+              "fde_m": 12.7320160647699
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3437018975615501,
+              "fde_m": 0.5946081485599279
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 7.071954924809305,
+              "fde_m": 15.926070779561996
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.626524752917442,
+              "fde_m": 8.2435837535465
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.20426772385835648,
+              "fde_m": 0.2697383239865303
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 4.033936303995905,
+              "fde_m": 9.192851066589355
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.413090406296154,
+              "fde_m": 5.761833769812559
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.3716043803308691,
+              "fde_m": 1.0341919494260634
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.271170842647552,
+              "fde_m": 12.380532318353653
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.9229043151469942,
+              "fde_m": 8.467849743968628
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.25048861652612686,
+              "fde_m": 0.3407385074533522
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 5.818344675725506,
+              "fde_m": 12.6624878015249
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 6.375463367894638,
+              "fde_m": 14.326708975746188
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.16513887924306533,
+              "fde_m": 0.37124581678825264
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 10.436060148936052,
+              "fde_m": 23.451434887372532
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 4.653463765330937,
+              "fde_m": 9.176019713606523
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.21032699942588806,
+              "fde_m": 0.4129982861605557
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 6.049878177472523,
+              "fde_m": 11.9301121622324
+            }
+          },
+          "42": {
+            "all": {
+              "count": 279,
+              "ade_m": 4.234578995080832,
+              "fde_m": 9.25045948337403
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 3.8571492744875804,
+              "fde_m": 7.992086239877556
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.22828774084337056,
+              "fde_m": 0.3337109148269519
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 4.932367506678458,
+              "fde_m": 10.261234484336994
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 4.61472403740497,
+              "fde_m": 10.517885771787746
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.2944369368932464,
+              "fde_m": 0.7359150263057513
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 7.4434834484543115,
+              "fde_m": 16.922747569424764
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 5.099343795639773,
+              "fde_m": 11.529866212241663
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3353301420807838,
+              "fde_m": 0.6173428619280458
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 6.353031599207928,
+              "fde_m": 14.401582883376824
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.60310743764994,
+              "fde_m": 7.611317101469699
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.19802247136831283,
+              "fde_m": 0.2559195473790169
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 4.00847469554061,
+              "fde_m": 8.486959667432876
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.354995464129994,
+              "fde_m": 5.6123823947273195
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.3580197008060558,
+              "fde_m": 0.9991923988397632
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.150761532783508,
+              "fde_m": 12.070848388969898
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.7680972272411304,
+              "fde_m": 8.121333718775436
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.2503606164827943,
+              "fde_m": 0.3406241307966411
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 5.5837032198905945,
+              "fde_m": 12.137183828699973
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 6.596240854193998,
+              "fde_m": 14.864143933581058
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.1656575579853619,
+              "fde_m": 0.37203003882485275
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 10.800853009407337,
+              "fde_m": 24.339756864767807
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 4.207701721269151,
+              "fde_m": 8.249075761550795
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.20993868058378046,
+              "fde_m": 0.3590150404382836
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 5.464141534055982,
+              "fde_m": 10.728809131043297
+            }
+          },
+          "123": {
+            "all": {
+              "count": 279,
+              "ade_m": 4.2074395405883,
+              "fde_m": 9.241999762927225
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 3.7972787101353918,
+              "fde_m": 7.96436779530985
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.2328402316197753,
+              "fde_m": 0.3435479267500341
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 4.853408629695575,
+              "fde_m": 10.222388497105351
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 4.620551168382597,
+              "fde_m": 10.528823327433935
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.300136689435352,
+              "fde_m": 0.7491875664077022
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 7.449393981979007,
+              "fde_m": 16.932156266201112
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 5.438651213577638,
+              "fde_m": 12.293128560685242
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3408403255045414,
+              "fde_m": 0.6091540846973658
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 6.780180394649506,
+              "fde_m": 15.36785868594521
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.4076329631374236,
+              "fde_m": 7.491620808047183
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.20263269245624543,
+              "fde_m": 0.265380297601223
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.7891806144089926,
+              "fde_m": 8.351887535481225
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.3088446316930153,
+              "fde_m": 5.550171358200411
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.3676420591239418,
+              "fde_m": 1.0267143084534578
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 5.026528233289719,
+              "fde_m": 11.883011227846145
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 3.88816765838481,
+              "fde_m": 8.220719750415771
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.2506683897227049,
+              "fde_m": 0.34055489720776677
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 5.7655866357588,
+              "fde_m": 12.287901610136032
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 6.287832833306734,
+              "fde_m": 14.116931311786175
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.16500805931932785,
+              "fde_m": 0.37445733345606746
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 10.291218262452345,
+              "fde_m": 23.102395066848167
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 4.102530221900214,
+              "fde_m": 8.18546706729609
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.22063906490802765,
+              "fde_m": 0.38343216478824615
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 5.322553156954902,
+              "fde_m": 10.637535179512842
+            }
+          }
+        }
+      }
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000005.pt",
+      "sha256": "23048afc9b1b7b7beb885c721f99b6fce100de2047dbcbf498fbdeccf5adb542",
+      "epoch": 5,
+      "updates_in_epoch": null,
+      "training_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+      "trials": {
+        "source_disjoint_dev": {
+          "17": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.1288955212173497,
+              "fde_m": 6.809033249347975
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.983375981450081,
+              "fde_m": 6.218921609941337
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.15308936964720488,
+              "fde_m": 0.2628691907739267
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.8219794219842664,
+              "fde_m": 7.983677882287237
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.2754619641484117,
+              "fde_m": 7.403390296232358
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.23154440874403173,
+              "fde_m": 0.6293591996485537
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 5.2685032206631845,
+              "fde_m": 11.838767799947943
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.9541152683086693,
+              "fde_m": 8.501041436878344
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.29096304401755335,
+              "fde_m": 0.6024400219321251
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.9181026957537,
+              "fde_m": 10.579620756601033
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.478367101480352,
+              "fde_m": 7.587923244592991
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.16632053703069688,
+              "fde_m": 0.47989972233772277
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.87265835915293,
+              "fde_m": 8.434116521051951
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 1.900472570831577,
+              "fde_m": 4.732566471910104
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.2762139354433332,
+              "fde_m": 0.803711159553911
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.174434660375118,
+              "fde_m": 10.232963909208774
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 2.705462818767162,
+              "fde_m": 5.630349536129135
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.17137533333152533,
+              "fde_m": 0.22716159815900028
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.01337894028233,
+              "fde_m": 8.419091697662108
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 4.052767365997614,
+              "fde_m": 9.15949003615005
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.12301893225487541,
+              "fde_m": 0.35802607610821724
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 6.622218264983251,
+              "fde_m": 14.914293394638943
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.761578938073438,
+              "fde_m": 5.421526189083639
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.12047743729569695,
+              "fde_m": 0.21615726568482138
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 3.5916394097464424,
+              "fde_m": 7.057499279294695
+            }
+          },
+          "42": {
+            "all": {
+              "count": 279,
+              "ade_m": 2.938153883969698,
+              "fde_m": 6.384583422453494
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.7275028459727766,
+              "fde_m": 5.4725943419284055
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.1547365509904921,
+              "fde_m": 0.27378516586031765
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.489803970411972,
+              "fde_m": 7.01298224594858
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.1503203970601232,
+              "fde_m": 7.303133575500344
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.22793928615071557,
+              "fde_m": 0.6160989634015344
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 5.063784219679379,
+              "fde_m": 11.681549095326947
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.46276145397375,
+              "fde_m": 7.7370509359364705
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.2898816213011742,
+              "fde_m": 0.5997313216328621
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.297729830992849,
+              "fde_m": 9.615292939700579
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.390061930139014,
+              "fde_m": 6.943984575411107
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.17347197830677033,
+              "fde_m": 0.5349410980939865
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.772989305357138,
+              "fde_m": 7.706965941758383
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 1.8311171107925475,
+              "fde_m": 4.645425691424559
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.26929613708385397,
+              "fde_m": 0.7776063018079314
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.017666473984718,
+              "fde_m": 10.060372836887836
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 2.6739191771187683,
+              "fde_m": 5.432924259295489
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.1712083164602518,
+              "fde_m": 0.22722964198328555
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 3.965640911652196,
+              "fde_m": 8.119734384359852
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 4.274148001920345,
+              "fde_m": 9.785504392586475
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.12338545217233546,
+              "fde_m": 0.35971490118433447
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 6.988108130601736,
+              "fde_m": 15.94852059850326
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.1052888346754988,
+              "fde_m": 4.009749839973191
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.12226151607253334,
+              "fde_m": 0.22279504957524213
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 2.728525991950716,
+              "fde_m": 5.199935631241117
+            }
+          },
+          "123": {
+            "all": {
+              "count": 279,
+              "ade_m": 2.896302706024553,
+              "fde_m": 6.267387293612979
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.604378349600094,
+              "fde_m": 5.325417258643678
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.153893509414047,
+              "fde_m": 0.2650110905524343
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.330447931877441,
+              "fde_m": 6.824796864004047
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.190327237675087,
+              "fde_m": 7.216134091423784
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.23929709588939493,
+              "fde_m": 0.649048424647613
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 5.122549354320481,
+              "fde_m": 11.516011611336754
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.6371971454160907,
+              "fde_m": 7.6816652317841845
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.29064737185835837,
+              "fde_m": 0.5962244123220444
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.517868138457599,
+              "fde_m": 9.546254921116327
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.053855693245188,
+              "fde_m": 6.567242240018033
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.16421028226613998,
+              "fde_m": 0.46637914776802064
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.397861099314122,
+              "fde_m": 7.293535465285892
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 1.889642695741107,
+              "fde_m": 4.732370426878333
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.29165680094489027,
+              "fde_m": 0.8423636683395931
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.1268229484558105,
+              "fde_m": 10.17837988883257
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 2.651147931180102,
+              "fde_m": 5.245446982060341
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.1714041791856289,
+              "fde_m": 0.22705566743388772
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 3.931015674144991,
+              "fde_m": 7.835584434770769
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 4.143422643285851,
+              "fde_m": 9.469044816095469
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.1228515369927182,
+              "fde_m": 0.3617197952288039
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 6.772257597400592,
+              "fde_m": 15.42383425281598
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.0973434477396635,
+              "fde_m": 4.138304842878943
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.12373400208624927,
+              "fde_m": 0.22868804362687198
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 2.717620702087879,
+              "fde_m": 5.3670415512153085
+            }
+          }
+        }
+      }
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000006.pt",
+      "sha256": "ebc57db6e9f5cf61647d5327778dc9a198f8dc8d6ae9d7b38bf0f1cc6fdd40e7",
+      "epoch": 6,
+      "updates_in_epoch": null,
+      "training_identity": "f9cda56bcb3626589e1e47026daa69d1b085207c4938cf6163f0f794ab902ca7",
+      "trials": {
+        "source_disjoint_dev": {
+          "17": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.428650946880434,
+              "fde_m": 7.32406685924271
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.9991846081667712,
+              "fde_m": 6.142928284100656
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.1616630187490955,
+              "fde_m": 0.1998160686925985
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.8399317457720086,
+              "fde_m": 7.90385042199934
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.8612069714841226,
+              "fde_m": 8.51370283420593
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.30085357319224965,
+              "fde_m": 0.6722033893012188
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 6.1923907441752295,
+              "fde_m": 13.648017946941158
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 4.434378423107167,
+              "fde_m": 9.323112310764069
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.30110092312097547,
+              "fde_m": 0.5758118536323309
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 5.5220830283666915,
+              "fde_m": 11.625033483693475
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.403641589620012,
+              "fde_m": 7.461245911076982
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.15305036753416063,
+              "fde_m": 0.2919316545128822
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.790616735106423,
+              "fde_m": 8.31473570352509
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.2301149841708443,
+              "fde_m": 5.2801458136139745
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.4089667033404112,
+              "fde_m": 0.953023062054334
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.77972257733345,
+              "fde_m": 11.338117665797473
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 2.9260541982156165,
+              "fde_m": 5.927408377659765
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.18172008404508233,
+              "fde_m": 0.16168391553219408
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.342484708755247,
+              "fde_m": 8.903266164564318
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.04214152295229,
+              "fde_m": 11.219727999639026
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.12263938828426249,
+              "fde_m": 0.26637777280719843
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 8.258739072542925,
+              "fde_m": 18.381533917182914
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.660655285110292,
+              "fde_m": 5.016156700075321
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.1364039470526305,
+              "fde_m": 0.2134102979166941
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 3.4539914199284145,
+              "fde_m": 6.525591283610889
+            }
+          },
+          "42": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.3021187136036523,
+              "fde_m": 6.959209955477666
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.914474633176412,
+              "fde_m": 5.723479033234928
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.16513716452755034,
+              "fde_m": 0.20964459830429405
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.7290931424057043,
+              "fde_m": 7.357207754695857
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.6925516003649013,
+              "fde_m": 8.203831028240137
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.2978198071772402,
+              "fde_m": 0.6659918711097403
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 5.91529265542825,
+              "fde_m": 13.139320952551705
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 3.869011932363113,
+              "fde_m": 8.086205407977104
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3002278745174408,
+              "fde_m": 0.5736669778823853
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 4.808165631796184,
+              "fde_m": 10.06318920537045
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.482836973476917,
+              "fde_m": 7.223381766930539
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.15166741907596587,
+              "fde_m": 0.30258924663066866
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.8794047775722684,
+              "fde_m": 8.04728563839481
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.281860745201508,
+              "fde_m": 5.360394490785741
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.4032514180455889,
+              "fde_m": 0.9406325570640287
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.911913803219795,
+              "fde_m": 11.54806119799614
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 2.794296793956706,
+              "fde_m": 5.525598795252278
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.18156714690849185,
+              "fde_m": 0.1607920911628753
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.142802418239655,
+              "fde_m": 8.294531287685517
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.070297300642313,
+              "fde_m": 11.509202739180521
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.12275123201748904,
+              "fde_m": 0.26795126673053293
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 8.305231268589313,
+              "fde_m": 18.85925177885936
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.456546990767769,
+              "fde_m": 4.393151700658643
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.14736161990599198,
+              "fde_m": 0.2384552230889147
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 3.182290964467185,
+              "fde_m": 5.698913450751986
+            }
+          },
+          "123": {
+            "all": {
+              "count": 279,
+              "ade_m": 3.298030309539328,
+              "fde_m": 7.012684679767084
+            },
+            "city:sg-one-north": {
+              "count": 140,
+              "ade_m": 2.8066551574638914,
+              "fde_m": 5.612180932238698
+            },
+            "city:sg-one-north/endpoint:near_start": {
+              "count": 32,
+              "ade_m": 0.1799881076440215,
+              "fde_m": 0.23989289882592857
+            },
+            "city:sg-one-north/endpoint:other": {
+              "count": 108,
+              "ade_m": 3.5849268759290376,
+              "fde_m": 7.203969979175815
+            },
+            "city:us-ma-boston": {
+              "count": 139,
+              "ade_m": 3.7929405346512794,
+              "fde_m": 8.42326399382445
+            },
+            "city:us-ma-boston/endpoint:near_start": {
+              "count": 55,
+              "ade_m": 0.31331267993558537,
+              "fde_m": 0.7049548538909717
+            },
+            "city:us-ma-boston/endpoint:other": {
+              "count": 84,
+              "ade_m": 6.071268296667507,
+              "fde_m": 13.476918787828513
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d": {
+              "count": 48,
+              "ade_m": 4.237967504498859,
+              "fde_m": 8.877325122089436
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:near_start": {
+              "count": 10,
+              "ade_m": 0.3017738625407219,
+              "fde_m": 0.5741862662136554
+            },
+            "source:2b805ded14a0dc0f34964e878ca47a3f5f1447227f83d7540fcb3d77351bb26d/endpoint:other": {
+              "count": 38,
+              "ade_m": 5.273807936593106,
+              "fde_m": 11.062361663109378
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce": {
+              "count": 47,
+              "ade_m": 3.105143701459499,
+              "fde_m": 6.6142834131705
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:near_start": {
+              "count": 5,
+              "ade_m": 0.15371221005916597,
+              "fde_m": 0.2935030058026314
+            },
+            "source:5a0e0c94b3108f8fcb745c4341b55ae057ee3853f6ec1ac455be5967dee7abce/endpoint:other": {
+              "count": 42,
+              "ade_m": 3.456504593292872,
+              "fde_m": 7.366757271190484
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f": {
+              "count": 48,
+              "ade_m": 2.1930105444043875,
+              "fde_m": 5.24939209901883
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:near_start": {
+              "count": 28,
+              "ade_m": 0.43317942853484837,
+              "fde_m": 1.0159275435310389
+            },
+            "source:7c2e682d77cf4e67e68a80ae4e81bb1e958cee738b3c85891444b73239fa0d2f/endpoint:other": {
+              "count": 20,
+              "ade_m": 4.656774106621742,
+              "fde_m": 11.176242476701736
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd": {
+              "count": 47,
+              "ade_m": 2.858030469652186,
+              "fde_m": 5.647733858845969
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:near_start": {
+              "count": 16,
+              "ade_m": 0.18156774016097188,
+              "fde_m": 0.16025099414400756
+            },
+            "source:a7a945339ae4885ac52b3f0210391e1ac6e56ab90937a76c4c8b594dd947abfd/endpoint:other": {
+              "count": 31,
+              "ade_m": 4.239430588099264,
+              "fde_m": 8.479983079337305
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27": {
+              "count": 43,
+              "ade_m": 5.082134603934232,
+              "fde_m": 11.459331826241904
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:near_start": {
+              "count": 17,
+              "ade_m": 0.12267263365142486,
+              "fde_m": 0.2696872401763411
+            },
+            "source:ad9ff4bef867a771d6d5c5889adc15c32890cd30d3db6054ac156fb76fadce27/endpoint:other": {
+              "count": 26,
+              "ade_m": 8.324859738349915,
+              "fde_m": 18.77563790174631
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576": {
+              "count": 46,
+              "ade_m": 2.4491855652759904,
+              "fde_m": 4.551967798448775
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:near_start": {
+              "count": 11,
+              "ade_m": 0.18963405015793713,
+              "fde_m": 0.3313674388284033
+            },
+            "source:c51940dd5dd751fde6d82713dfb21fb0f038ad6ca77beb54090c8a3e5c7ca576/endpoint:other": {
+              "count": 35,
+              "ade_m": 3.159330327170236,
+              "fde_m": 5.878442197186606
+            }
+          }
+        }
+      }
+    }
+  ]
+}

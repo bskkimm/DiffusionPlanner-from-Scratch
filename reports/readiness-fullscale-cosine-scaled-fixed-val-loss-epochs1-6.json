@@ -1,0 +1,119 @@
+{
+  "kind": "held_out_diffusion_loss_diagnostic",
+  "evaluator_sha256": "446baf8c87487848d0f9ed65c6e4ef7f55bca5a2a2590bfb0271610d0f3005b3",
+  "dataset_identity": "3ab4637e44ef1fa8b11512eb66b720df49228c1c17c07698a890901ec1eec53e",
+  "samples": 1600,
+  "model": {
+    "future_len": 80,
+    "time_len": 21,
+    "agent_state_dim": 11,
+    "agent_num": 32,
+    "static_objects_state_dim": 10,
+    "static_objects_num": 5,
+    "lane_len": 20,
+    "lane_state_dim": 12,
+    "lane_num": 70,
+    "route_len": 20,
+    "route_state_dim": 12,
+    "route_num": 25,
+    "predicted_neighbor_num": 10,
+    "hidden_dim": 192,
+    "num_heads": 6,
+    "encoder_depth": 3,
+    "decoder_depth": 3,
+    "encoder_drop_path_rate": 0.1,
+    "decoder_drop_path_rate": 0.1,
+    "diffusion_model_type": "x_start"
+  },
+  "batch_size": 16,
+  "device": "cuda",
+  "torch": "2.15.0+cu132",
+  "weights": "model",
+  "note": "Fixed draws allow a controlled comparison; loss is not a nuPlan driving score.",
+  "results": [
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000001.pt",
+      "sha256": "1a1a54f247815ffe7949b43b3f11694fc566b7773603f488058088bd8b6fdabd",
+      "epoch": 1,
+      "trials": [
+        {
+          "seed": 42,
+          "ego_planning_loss": 0.06566139873117209,
+          "neighbor_prediction_loss": 0.07529571095847148,
+          "loss": 0.1409571096896436
+        }
+      ],
+      "mean_loss": 0.1409571096896436
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000002.pt",
+      "sha256": "48605219583ecff7c3c427abcb676ba4afe6451cda15aa17fd92e64b1913e1da",
+      "epoch": 2,
+      "trials": [
+        {
+          "seed": 42,
+          "ego_planning_loss": 0.05490442902897485,
+          "neighbor_prediction_loss": 0.0677979266132363,
+          "loss": 0.12270235564221116
+        }
+      ],
+      "mean_loss": 0.12270235564221116
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000003.pt",
+      "sha256": "d4f7ecf96abc47fa3bf5344691c325f98ecc23a3624e2898d53641beae1e25ce",
+      "epoch": 3,
+      "trials": [
+        {
+          "seed": 42,
+          "ego_planning_loss": 0.09342010981403291,
+          "neighbor_prediction_loss": 0.05842423387923958,
+          "loss": 0.1518443436932725
+        }
+      ],
+      "mean_loss": 0.1518443436932725
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000004.pt",
+      "sha256": "152c537000c2408b25ff7e038d547365d76bdd4abcf79804a345292081b11f5f",
+      "epoch": 4,
+      "trials": [
+        {
+          "seed": 42,
+          "ego_planning_loss": 0.05252904494060204,
+          "neighbor_prediction_loss": 0.05314413771546143,
+          "loss": 0.10567318265606346
+        }
+      ],
+      "mean_loss": 0.10567318265606346
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000005.pt",
+      "sha256": "23048afc9b1b7b7beb885c721f99b6fce100de2047dbcbf498fbdeccf5adb542",
+      "epoch": 5,
+      "trials": [
+        {
+          "seed": 42,
+          "ego_planning_loss": 0.0428333009313792,
+          "neighbor_prediction_loss": 0.05108990776697162,
+          "loss": 0.09392320869835083
+        }
+      ],
+      "mean_loss": 0.09392320869835083
+    },
+    {
+      "checkpoint": "checkpoints/preflight-fullscale-cosine-scaled-20261228/epochs/epoch-000006.pt",
+      "sha256": "ebc57db6e9f5cf61647d5327778dc9a198f8dc8d6ae9d7b38bf0f1cc6fdd40e7",
+      "epoch": 6,
+      "trials": [
+        {
+          "seed": 42,
+          "ego_planning_loss": 0.03461702806525864,
+          "neighbor_prediction_loss": 0.05097737044093293,
+          "loss": 0.08559439850619158
+        }
+      ],
+      "mean_loss": 0.08559439850619158
+    }
+  ]
+}
