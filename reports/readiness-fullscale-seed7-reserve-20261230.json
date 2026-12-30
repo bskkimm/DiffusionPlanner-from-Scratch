@@ -1,0 +1,2138 @@
+{
+  "schema_version": 1,
+  "status": "practical full-data six-epoch run readiness gate passed",
+  "paper_claim": "This is a practical single-GPU full-data recipe, not the paper appendix C.1 500-epoch/eight-A100 recipe or official nuPlan closed-loop reproduction.",
+  "training_run": {
+    "name": "preflight-fullscale-cosine-seed7-20261230",
+    "recipe_identity": "a9d1259d95fa97cc34e6f31c84bf609ec262af73ec89a0435e923f3a26b5cd54",
+    "code_revision": "8b157fe54e24f33a6aba52be9df5661805b0dd51",
+    "code_source_sha256": "3d3619270babafeb83666caeb1952b52efe09fb351841085569bbfdaa3312741",
+    "environment": {
+      "python": "3.11.15",
+      "torch": "2.15.0+cu132",
+      "cuda": "13.2",
+      "gpu": "NVIDIA GeForce RTX 4090"
+    },
+    "data": {
+      "train_manifest": "data/practical-split-v3/train.json",
+      "train_scenes": 998065,
+      "train_manifest_sha256": "d4002eea89d67ef77eeaedebfdc1ed85beaa2aa68a2f4e5b824b975678b02729",
+      "validation_manifest": "data/practical-split-v3/validation.json",
+      "validation_scenes": 1600,
+      "validation_manifest_sha256": "26ce5c31ccc6c5819680ebe9f69dc787591f45880246b1be95a5f42cc7316ebf"
+    },
+    "recipe": {
+      "seed": 7,
+      "epochs": 6,
+      "batch_size": 16,
+      "effective_batch_size": 16,
+      "precision": "fp32",
+      "optimizer": "AdamW",
+      "lr": 0.0001,
+      "warmup_steps": 2500,
+      "cosine_end_epoch": 6,
+      "cosine_decay_updates": 371780,
+      "min_lr_factor": 0.1,
+      "augmentation": true,
+      "workers": 1,
+      "persistent_workers": false,
+      "pin_memory": true,
+      "checkpoint_steps": 10000,
+      "open_loop_seeds": [
+        17,
+        42,
+        123
+      ],
+      "open_loop_steps": 10,
+      "open_loop_temperature": 0.5,
+      "open_loop_batch_size": 8
+    },
+    "timing": {
+      "active_seconds": 14420.6,
+      "active_hours": 4.005722222222222,
+      "training_samples_per_second_approx": 415.26635507537827,
+      "per_epoch_seconds": [
+        2397.4,
+        2400.4,
+        2405.5,
+        2404.999999999999,
+        2407.4000000000015,
+        2404.8999999999996
+      ]
+    },
+    "epoch_metrics": [
+      {
+        "epoch": 1,
+        "train_loss": 0.338548,
+        "active_seconds_cumulative": 2397.4,
+        "validation_loss_seed42": 0.152199,
+        "open_loop_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 6.432669016678507,
+            "fde_m_mean3": 13.335381214072306,
+            "ade_m_by_sampling_seed": {
+              "17": 6.425502537926659,
+              "42": 6.3910468697827305,
+              "123": 6.481457642326132
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 13.305270330477505,
+              "42": 13.279640120957048,
+              "123": 13.421233190782369
+            }
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.392243166538802,
+            "fde_m_mean3": 14.66712238368663,
+            "ade_m_by_sampling_seed": {
+              "17": 6.335540027329416,
+              "42": 6.226947279590549,
+              "123": 6.614242192696441
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 14.487208734633345,
+              "42": 14.319180990484627,
+              "123": 15.194977425941914
+            }
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 6.924777898142735,
+            "fde_m_mean3": 15.234805937608082,
+            "ade_m_by_sampling_seed": {
+              "17": 6.801352524161339,
+              "42": 6.691664155721664,
+              "123": 7.281317014545202
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 14.901790283024312,
+              "42": 14.758776458352804,
+              "123": 16.043851071447133
+            }
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.7535875877738,
+            "fde_m_mean3": 9.493435414979857,
+            "ade_m_by_sampling_seed": {
+              "17": 4.766055280566215,
+              "42": 4.634255079627037,
+              "123": 4.860452403128147
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 9.553046473562718,
+              "42": 9.188895405381919,
+              "123": 9.738364365994931
+            }
+          }
+        },
+        "open_loop_groups_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 6.432669016678506,
+            "fde_m_mean3": 13.335381214072306
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.7535875877738,
+            "fde_m_mean3": 9.493435414979857
+          },
+          "city:sg-one-north/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 3.316859531636332,
+            "fde_m_mean3": 9.762464392418956
+          },
+          "city:sg-one-north/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.887054128507882,
+            "fde_m_mean3": 9.468443652048355
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 6.924777898142735,
+            "fde_m_mean3": 15.234805937608082
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.392243166538802,
+            "fde_m_mean3": 14.66712238368663
+          },
+          "city:us-ma-boston/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 7.958521788903312,
+            "fde_m_mean3": 16.336779895220317
+          },
+          "city:us-nv-las-vegas-strip": {
+            "count": 1100,
+            "ade_m_mean3": 7.178309730431347,
+            "fde_m_mean3": 14.80024547008854
+          },
+          "city:us-nv-las-vegas-strip/endpoint:near_start": {
+            "count": 432,
+            "ade_m_mean3": 1.1035944265945827,
+            "fde_m_mean3": 3.6461120016734907
+          },
+          "city:us-nv-las-vegas-strip/endpoint:other": {
+            "count": 668,
+            "ade_m_mean3": 11.106868130517398,
+            "fde_m_mean3": 22.013697054452763
+          },
+          "city:us-pa-pittsburgh-hazelwood": {
+            "count": 100,
+            "ade_m_mean3": 0.6045662602782249,
+            "fde_m_mean3": 1.1069165490070978
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.5387260882100698,
+            "fde_m_mean3": 1.0584012018036597
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.733398490481907,
+            "fde_m_mean3": 2.675579441918267
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291": {
+            "count": 200,
+            "ade_m_mean3": 6.046997216145198,
+            "fde_m_mean3": 12.459435661137105
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:near_start": {
+            "count": 86,
+            "ade_m_mean3": 0.5705747416084127,
+            "fde_m_mean3": 1.968983293619267
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:other": {
+            "count": 114,
+            "ade_m_mean3": 10.178333468865931,
+            "fde_m_mean3": 20.37328569277337
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b": {
+            "count": 200,
+            "ade_m_mean3": 9.512722851907213,
+            "fde_m_mean3": 18.93583279753725
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:near_start": {
+            "count": 52,
+            "ade_m_mean3": 1.0946275357825634,
+            "fde_m_mean3": 3.143381812251531
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:other": {
+            "count": 148,
+            "ade_m_mean3": 12.47043201703209,
+            "fde_m_mean3": 24.484531792367363
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1": {
+            "count": 200,
+            "ade_m_mean3": 6.315717701812585,
+            "fde_m_mean3": 12.812498806218306
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:near_start": {
+            "count": 89,
+            "ade_m_mean3": 0.9983581394961711,
+            "fde_m_mean3": 3.422033886672852
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:other": {
+            "count": 111,
+            "ade_m_mean3": 10.579186179705927,
+            "fde_m_mean3": 20.341790498466462
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f": {
+            "count": 200,
+            "ade_m_mean3": 9.24881625123322,
+            "fde_m_mean3": 19.737936841398476
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:near_start": {
+            "count": 79,
+            "ade_m_mean3": 2.029068711815001,
+            "fde_m_mean3": 7.148993526329974
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:other": {
+            "count": 121,
+            "ade_m_mean3": 13.962535719117843,
+            "fde_m_mean3": 27.957164295038243
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388": {
+            "count": 200,
+            "ade_m_mean3": 6.924777898142735,
+            "fde_m_mean3": 15.234805937608082
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.392243166538802,
+            "fde_m_mean3": 14.66712238368663
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 7.958521788903312,
+            "fde_m_mean3": 16.336779895220317
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e": {
+            "count": 200,
+            "ade_m_mean3": 6.671621353204052,
+            "fde_m_mean3": 14.04957182029883
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:near_start": {
+            "count": 69,
+            "ade_m_mean3": 1.0345965179700205,
+            "fde_m_mean3": 3.7536098908111093
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:other": {
+            "count": 131,
+            "ade_m_mean3": 9.64074130458686,
+            "fde_m_mean3": 19.472635737357248
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c": {
+            "count": 200,
+            "ade_m_mean3": 4.7535875877738,
+            "fde_m_mean3": 9.493435414979857
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 3.316859531636332,
+            "fde_m_mean3": 9.762464392418956
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.887054128507882,
+            "fde_m_mean3": 9.468443652048355
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266": {
+            "count": 100,
+            "ade_m_mean3": 3.3696562861402826,
+            "fde_m_mean3": 6.812148317794005
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:near_start": {
+            "count": 57,
+            "ade_m_mean3": 0.8811450923046871,
+            "fde_m_mean3": 2.000024215345494
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:other": {
+            "count": 43,
+            "ade_m_mean3": 6.668380426806073,
+            "fde_m_mean3": 13.191010500109472
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5": {
+            "count": 100,
+            "ade_m_mean3": 0.6045662602782249,
+            "fde_m_mean3": 1.1069165490070978
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.5387260882100698,
+            "fde_m_mean3": 1.0584012018036597
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.733398490481907,
+            "fde_m_mean3": 2.675579441918267
+          }
+        }
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.179586,
+        "active_seconds_cumulative": 4797.8,
+        "validation_loss_seed42": 0.149539,
+        "open_loop_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 6.206042770113175,
+            "fde_m_mean3": 13.07244573732838,
+            "ade_m_by_sampling_seed": {
+              "17": 6.261027277633548,
+              "42": 6.158749807467684,
+              "123": 6.1983512252382935
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 13.193991097873077,
+              "42": 12.98459461985156,
+              "123": 13.038751494260504
+            }
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 14.729723321819547,
+            "fde_m_mean3": 29.274995577907323,
+            "ade_m_by_sampling_seed": {
+              "17": 14.7341236206844,
+              "42": 14.619420809276177,
+              "123": 14.835625535498062
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 29.261734644346166,
+              "42": 29.04258046028289,
+              "123": 29.52067162909291
+            }
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 12.839937473287184,
+            "fde_m_mean3": 26.08387268913289,
+            "ade_m_by_sampling_seed": {
+              "17": 12.795210778191686,
+              "42": 12.746943792253733,
+              "123": 12.977657849416136
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 25.995672000497578,
+              "42": 25.858024835065006,
+              "123": 26.39792123183608
+            }
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 7.548365203142166,
+            "fde_m_mean3": 15.139271104087433,
+            "ade_m_by_sampling_seed": {
+              "17": 7.558744324594736,
+              "42": 7.470052123367786,
+              "123": 7.616299161463976
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 15.161724474132061,
+              "42": 14.928052181303501,
+              "123": 15.328036656826734
+            }
+          }
+        },
+        "open_loop_groups_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 6.206042770113175,
+            "fde_m_mean3": 13.07244573732838
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 7.548365203142166,
+            "fde_m_mean3": 15.139271104087433
+          },
+          "city:sg-one-north/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.6882933471717086,
+            "fde_m_mean3": 2.1321581590409373
+          },
+          "city:sg-one-north/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 8.185639637849805,
+            "fde_m_mean3": 16.34758214269831
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 12.839937473287184,
+            "fde_m_mean3": 26.08387268913289
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 14.729723321819547,
+            "fde_m_mean3": 29.274995577907323
+          },
+          "city:us-ma-boston/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 9.171529649665544,
+            "fde_m_mean3": 19.8893400226884
+          },
+          "city:us-nv-las-vegas-strip": {
+            "count": 1100,
+            "ade_m_mean3": 5.282350952702038,
+            "fde_m_mean3": 11.4195798139816
+          },
+          "city:us-nv-las-vegas-strip/endpoint:near_start": {
+            "count": 432,
+            "ade_m_mean3": 0.9187569126923695,
+            "fde_m_mean3": 1.8626458818368892
+          },
+          "city:us-nv-las-vegas-strip/endpoint:other": {
+            "count": 668,
+            "ade_m_mean3": 8.104315960612483,
+            "fde_m_mean3": 17.600111937763803
+          },
+          "city:us-pa-pittsburgh-hazelwood": {
+            "count": 100,
+            "ade_m_mean3": 0.41421848922967913,
+            "fde_m_mean3": 1.0974662570158642
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.35307901821185633,
+            "fde_m_mean3": 1.053240896909917
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.3910613854726157,
+            "fde_m_mean3": 2.5274195671081543
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291": {
+            "count": 200,
+            "ade_m_mean3": 4.097881250530482,
+            "fde_m_mean3": 8.963997233435512
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:near_start": {
+            "count": 86,
+            "ade_m_mean3": 0.45993132981681084,
+            "fde_m_mean3": 0.9458633679174637
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:other": {
+            "count": 114,
+            "ade_m_mean3": 6.84229961177062,
+            "fde_m_mean3": 15.012764886370178
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b": {
+            "count": 200,
+            "ade_m_mean3": 8.361598485857249,
+            "fde_m_mean3": 17.91611758515239
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:near_start": {
+            "count": 52,
+            "ade_m_mean3": 1.5013237968087196,
+            "fde_m_mean3": 3.074743004181446
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:other": {
+            "count": 148,
+            "ade_m_mean3": 10.77196526849592,
+            "fde_m_mean3": 23.130654600088125
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1": {
+            "count": 200,
+            "ade_m_mean3": 3.9329577292253575,
+            "fde_m_mean3": 8.554321509251992
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:near_start": {
+            "count": 89,
+            "ade_m_mean3": 0.5352176392681144,
+            "fde_m_mean3": 1.20918519923303
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:other": {
+            "count": 111,
+            "ade_m_mean3": 6.6572718554072905,
+            "fde_m_mean3": 14.443665037105035
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f": {
+            "count": 200,
+            "ade_m_mean3": 5.769871472716332,
+            "fde_m_mean3": 13.085259110977253
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:near_start": {
+            "count": 79,
+            "ade_m_mean3": 0.5422616092967584,
+            "fde_m_mean3": 1.335088702068047
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:other": {
+            "count": 121,
+            "ade_m_mean3": 9.1829390694944,
+            "fde_m_mean3": 20.756857972992353
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388": {
+            "count": 200,
+            "ade_m_mean3": 12.839937473287184,
+            "fde_m_mean3": 26.08387268913289
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 14.729723321819547,
+            "fde_m_mean3": 29.274995577907323
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 9.171529649665544,
+            "fde_m_mean3": 19.8893400226884
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e": {
+            "count": 200,
+            "ade_m_mean3": 5.388552988270919,
+            "fde_m_mean3": 11.093728964428108
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:near_start": {
+            "count": 69,
+            "ade_m_mean3": 1.730394009662711,
+            "fde_m_mean3": 2.885442834113531
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:other": {
+            "count": 131,
+            "ade_m_mean3": 7.315369549522569,
+            "fde_m_mean3": 15.417177384212119
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c": {
+            "count": 200,
+            "ade_m_mean3": 7.548365203142166,
+            "fde_m_mean3": 15.139271104087433
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.6882933471717086,
+            "fde_m_mean3": 2.1321581590409373
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 8.185639637849805,
+            "fde_m_mean3": 16.34758214269831
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266": {
+            "count": 100,
+            "ade_m_mean3": 3.004136626521747,
+            "fde_m_mean3": 6.388529147307078
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:near_start": {
+            "count": 57,
+            "ade_m_mean3": 1.217716329627567,
+            "fde_m_mean3": 2.6534577078289456
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:other": {
+            "count": 43,
+            "ade_m_mean3": 5.372182136358217,
+            "fde_m_mean3": 11.33967035777809
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5": {
+            "count": 100,
+            "ade_m_mean3": 0.41421848922967913,
+            "fde_m_mean3": 1.0974662570158642
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.35307901821185633,
+            "fde_m_mean3": 1.053240896909917
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.3910613854726157,
+            "fde_m_mean3": 2.5274195671081543
+          }
+        }
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.156227,
+        "active_seconds_cumulative": 7203.3,
+        "validation_loss_seed42": 0.105297,
+        "open_loop_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 4.15739195374151,
+            "fde_m_mean3": 9.044418746399849,
+            "ade_m_by_sampling_seed": {
+              "17": 4.186967895515263,
+              "42": 4.151592285446823,
+              "123": 4.133615680262446
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 9.090327817518265,
+              "42": 9.042720099964646,
+              "123": 9.000208321716636
+            }
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 11.526209950334193,
+            "fde_m_mean3": 24.36888670680499,
+            "ade_m_by_sampling_seed": {
+              "17": 11.538109648182537,
+              "42": 11.653510796527067,
+              "123": 11.38700940629298
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 24.387412880857784,
+              "42": 24.677596204208605,
+              "123": 24.041651035348576
+            }
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 9.478881697133184,
+            "fde_m_mean3": 19.98255829135577,
+            "ade_m_by_sampling_seed": {
+              "17": 9.484891827553511,
+              "42": 9.588195883780719,
+              "123": 9.363557380065322
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 19.94233158558607,
+              "42": 20.19430009305477,
+              "123": 19.811043195426464
+            }
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.297481489131848,
+            "fde_m_mean3": 8.998491481232145,
+            "ade_m_by_sampling_seed": {
+              "17": 4.376194452494383,
+              "42": 4.224005969688296,
+              "123": 4.292244045212865
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 9.203805858120322,
+              "42": 8.817721497043967,
+              "123": 8.97394708853215
+            }
+          }
+        },
+        "open_loop_groups_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 4.15739195374151,
+            "fde_m_mean3": 9.044418746399849
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.297481489131848,
+            "fde_m_mean3": 8.998491481232145
+          },
+          "city:sg-one-north/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.7415952033856336,
+            "fde_m_mean3": 2.296795919245365
+          },
+          "city:sg-one-north/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.627809723326852,
+            "fde_m_mean3": 9.62105336403966
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 9.478881697133184,
+            "fde_m_mean3": 19.98255829135577
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 11.526209950334197,
+            "fde_m_mean3": 24.36888670680499
+          },
+          "city:us-ma-boston/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 5.504656264448868,
+            "fde_m_mean3": 11.467920779013168
+          },
+          "city:us-nv-las-vegas-strip": {
+            "count": 1100,
+            "ade_m_mean3": 3.507096059191408,
+            "fde_m_mean3": 7.817986198041702
+          },
+          "city:us-nv-las-vegas-strip/endpoint:near_start": {
+            "count": 432,
+            "ade_m_mean3": 0.5703736557510256,
+            "fde_m_mean3": 1.6562371293663471
+          },
+          "city:us-nv-las-vegas-strip/endpoint:other": {
+            "count": 668,
+            "ade_m_mean3": 5.406293781176804,
+            "fde_m_mean3": 11.802829907125163
+          },
+          "city:us-pa-pittsburgh-hazelwood": {
+            "count": 100,
+            "ade_m_mean3": 0.387488236228625,
+            "fde_m_mean3": 0.7507522187630337
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.3164080727550992,
+            "fde_m_mean3": 0.6913979940398044
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.68574685520596,
+            "fde_m_mean3": 2.669872151480781
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291": {
+            "count": 200,
+            "ade_m_mean3": 3.2516546546791996,
+            "fde_m_mean3": 7.369030016312997
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:near_start": {
+            "count": 86,
+            "ade_m_mean3": 0.43280655870488455,
+            "fde_m_mean3": 1.3631246634000957
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:other": {
+            "count": 114,
+            "ade_m_mean3": 5.378154095501928,
+            "fde_m_mean3": 11.899800721142027
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b": {
+            "count": 200,
+            "ade_m_mean3": 5.540567196706931,
+            "fde_m_mean3": 11.734102809776862
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:near_start": {
+            "count": 52,
+            "ade_m_mean3": 1.7436798413594563,
+            "fde_m_mean3": 3.62517255009749
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:other": {
+            "count": 148,
+            "ade_m_mean3": 6.8746086999371245,
+            "fde_m_mean3": 14.583186414529074
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1": {
+            "count": 200,
+            "ade_m_mean3": 2.5991082407534125,
+            "fde_m_mean3": 6.149262624724457
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:near_start": {
+            "count": 89,
+            "ade_m_mean3": 0.3121592770801502,
+            "fde_m_mean3": 1.152665432737896
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:other": {
+            "count": 111,
+            "ade_m_mean3": 4.432788040455397,
+            "fde_m_mean3": 10.155543256137106
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f": {
+            "count": 200,
+            "ade_m_mean3": 3.1813085569441317,
+            "fde_m_mean3": 7.441134484385451
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:near_start": {
+            "count": 79,
+            "ade_m_mean3": 0.34820369008598445,
+            "fde_m_mean3": 1.4426240018148462
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:other": {
+            "count": 121,
+            "ade_m_mean3": 5.031021651834988,
+            "fde_m_mean3": 11.357517361435681
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388": {
+            "count": 200,
+            "ade_m_mean3": 9.478881697133184,
+            "fde_m_mean3": 19.98255829135577
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 11.526209950334197,
+            "fde_m_mean3": 24.36888670680499
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 5.504656264448868,
+            "fde_m_mean3": 11.467920779013168
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e": {
+            "count": 200,
+            "ade_m_mean3": 3.6904750511298574,
+            "fde_m_mean3": 7.830869214981795
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:near_start": {
+            "count": 69,
+            "ade_m_mean3": 0.504295189815443,
+            "fde_m_mean3": 1.5067345271075983
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:other": {
+            "count": 131,
+            "ade_m_mean3": 5.368691924646611,
+            "fde_m_mean3": 11.161901989510952
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c": {
+            "count": 200,
+            "ade_m_mean3": 4.297481489131848,
+            "fde_m_mean3": 8.998491481232145
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.7415952033856336,
+            "fde_m_mean3": 2.296795919245365
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.627809723326852,
+            "fde_m_mean3": 9.62105336403966
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266": {
+            "count": 100,
+            "ade_m_mean3": 2.05182925067842,
+            "fde_m_mean3": 4.949049878095587
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:near_start": {
+            "count": 57,
+            "ade_m_mean3": 0.49863277563051867,
+            "fde_m_mean3": 1.5655709509002536
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:other": {
+            "count": 43,
+            "ade_m_mean3": 4.110717601323313,
+            "fde_m_mean3": 9.434126595540564
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5": {
+            "count": 100,
+            "ade_m_mean3": 0.387488236228625,
+            "fde_m_mean3": 0.7507522187630337
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.3164080727550992,
+            "fde_m_mean3": 0.6913979940398044
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.68574685520596,
+            "fde_m_mean3": 2.669872151480781
+          }
+        }
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.140797,
+        "active_seconds_cumulative": 9608.3,
+        "validation_loss_seed42": 0.101276,
+        "open_loop_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 3.2902617119423425,
+            "fde_m_mean3": 6.985006781655926,
+            "ade_m_by_sampling_seed": {
+              "17": 3.341306156869978,
+              "42": 3.248686348046176,
+              "123": 3.2807926309108733
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 7.101074862529058,
+              "42": 6.898811458956043,
+              "123": 6.955134023482678
+            }
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.154402916630109,
+            "fde_m_mean3": 12.894195999762024,
+            "ade_m_by_sampling_seed": {
+              "17": 6.23274534827832,
+              "42": 6.001466425756614,
+              "123": 6.228996975855394
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 13.013392207748963,
+              "42": 12.60659590431235,
+              "123": 13.062599887224762
+            }
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 5.992665466715891,
+            "fde_m_mean3": 12.476210685608287,
+            "ade_m_by_sampling_seed": {
+              "17": 5.975130372941494,
+              "42": 5.810729895681143,
+              "123": 6.192136131525039
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 12.352700041942299,
+              "42": 12.117803564816713,
+              "123": 12.958128450065852
+            }
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 5.065280601854126,
+            "fde_m_mean3": 10.32936943532278,
+            "ade_m_by_sampling_seed": {
+              "17": 5.190913634225726,
+              "42": 4.911232440695167,
+              "123": 5.0936957306414845
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 10.650628145076334,
+              "42": 9.871013217195868,
+              "123": 10.46646694369614
+            }
+          }
+        },
+        "open_loop_groups_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 3.2902617119423425,
+            "fde_m_mean3": 6.985006781655926
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 5.065280601854126,
+            "fde_m_mean3": 10.32936943532278
+          },
+          "city:sg-one-north/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.7156381726849314,
+            "fde_m_mean3": 2.11688348899285
+          },
+          "city:sg-one-north/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 5.469345745547439,
+            "fde_m_mean3": 11.092277965856164
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 5.992665466715891,
+            "fde_m_mean3": 12.476210685608287
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.154402916630109,
+            "fde_m_mean3": 12.894195999762026
+          },
+          "city:us-ma-boston/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 5.67870453452947,
+            "fde_m_mean3": 11.664827428721622
+          },
+          "city:us-nv-las-vegas-strip": {
+            "count": 1100,
+            "ade_m_mean3": 2.752726715019706,
+            "fde_m_mean3": 5.968937776683774
+          },
+          "city:us-nv-las-vegas-strip/endpoint:near_start": {
+            "count": 432,
+            "ade_m_mean3": 0.38565186294439585,
+            "fde_m_mean3": 0.8543429731705404
+          },
+          "city:us-nv-las-vegas-strip/endpoint:other": {
+            "count": 668,
+            "ade_m_mean3": 4.283529613367812,
+            "fde_m_mean3": 9.276579925063588
+          },
+          "city:us-pa-pittsburgh-hazelwood": {
+            "count": 100,
+            "ade_m_mean3": 0.2483013887206713,
+            "fde_m_mean3": 0.49063272111117845
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.18015922908111126,
+            "fde_m_mean3": 0.4279719573986489
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.4515645503997803,
+            "fde_m_mean3": 2.516664081149631
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291": {
+            "count": 200,
+            "ade_m_mean3": 2.2636052658036347,
+            "fde_m_mean3": 4.935667872490982
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:near_start": {
+            "count": 86,
+            "ade_m_mean3": 0.20262613496923634,
+            "fde_m_mean3": 0.5369245105300301
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:other": {
+            "count": 114,
+            "ade_m_mean3": 3.8183789960822168,
+            "fde_m_mean3": 8.254018128005386
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b": {
+            "count": 200,
+            "ade_m_mean3": 4.179172797873616,
+            "fde_m_mean3": 8.670936367015043
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:near_start": {
+            "count": 52,
+            "ade_m_mean3": 0.9099676348268986,
+            "fde_m_mean3": 1.6077238609775517
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:other": {
+            "count": 148,
+            "ade_m_mean3": 5.327812449754895,
+            "fde_m_mean3": 11.152605625893083
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1": {
+            "count": 200,
+            "ade_m_mean3": 1.6573837230851254,
+            "fde_m_mean3": 3.7984240917962357
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:near_start": {
+            "count": 89,
+            "ade_m_mean3": 0.23245408009277302,
+            "fde_m_mean3": 0.43738614751918986
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:other": {
+            "count": 111,
+            "ade_m_mean3": 2.7998948782771915,
+            "fde_m_mean3": 6.493310371441794
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f": {
+            "count": 200,
+            "ade_m_mean3": 2.1499071144809325,
+            "fde_m_mean3": 4.910309379147365
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:near_start": {
+            "count": 79,
+            "ade_m_mean3": 0.2151267321678154,
+            "fde_m_mean3": 0.6572054584868221
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:other": {
+            "count": 121,
+            "ade_m_mean3": 3.4131108351647033,
+            "fde_m_mean3": 7.687129294289373
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388": {
+            "count": 200,
+            "ade_m_mean3": 5.992665466715891,
+            "fde_m_mean3": 12.476210685608287
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.154402916630109,
+            "fde_m_mean3": 12.894195999762026
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 5.67870453452947,
+            "fde_m_mean3": 11.664827428721622
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e": {
+            "count": 200,
+            "ade_m_mean3": 3.8164722486461202,
+            "fde_m_mean3": 8.03773463477691
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:near_start": {
+            "count": 69,
+            "ade_m_mean3": 0.7291467475214443,
+            "fde_m_mean3": 1.5134335494991662
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:other": {
+            "count": 131,
+            "ade_m_mean3": 5.4426207950400345,
+            "fde_m_mean3": 11.474198565190378
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c": {
+            "count": 200,
+            "ade_m_mean3": 5.065280601854126,
+            "fde_m_mean3": 10.32936943532278
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.7156381726849314,
+            "fde_m_mean3": 2.11688348899285
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 5.469345745547439,
+            "fde_m_mean3": 11.092277965856164
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266": {
+            "count": 100,
+            "ade_m_mean3": 2.1469115654379127,
+            "fde_m_mean3": 4.952170853068431
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:near_start": {
+            "count": 57,
+            "ade_m_mean3": 0.243208589914598,
+            "fde_m_mean3": 0.7723772362833135
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:other": {
+            "count": 43,
+            "ade_m_mean3": 4.6704248120618415,
+            "fde_m_mean3": 10.49282750787661
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5": {
+            "count": 100,
+            "ade_m_mean3": 0.2483013887206713,
+            "fde_m_mean3": 0.49063272111117845
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.18015922908111126,
+            "fde_m_mean3": 0.4279719573986489
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.4515645503997803,
+            "fde_m_mean3": 2.516664081149631
+          }
+        }
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.130629,
+        "active_seconds_cumulative": 12015.7,
+        "validation_loss_seed42": 0.09547,
+        "open_loop_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 3.917027004693324,
+            "fde_m_mean3": 8.652668409325997,
+            "ade_m_by_sampling_seed": {
+              "17": 3.9953530001756734,
+              "42": 3.846838741560932,
+              "123": 3.9088892723433672
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 8.813727252971148,
+              "42": 8.518596283021033,
+              "123": 8.625681691985811
+            }
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.265237906928917,
+            "fde_m_mean3": 13.047189717246878,
+            "ade_m_by_sampling_seed": {
+              "17": 6.525171401374267,
+              "42": 5.9924420148811555,
+              "123": 6.278100304531328
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 13.56348632065805,
+              "42": 12.496994267027317,
+              "123": 13.081088564055266
+            }
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 6.372722780182958,
+            "fde_m_mean3": 13.408161768900852,
+            "ade_m_by_sampling_seed": {
+              "17": 6.520798623561859,
+              "42": 6.079689092561603,
+              "123": 6.517680624425411
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 13.664699822468684,
+              "42": 12.817239993591793,
+              "123": 13.742545490642078
+            }
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.243837649884323,
+            "fde_m_mean3": 8.816875451381009,
+            "ade_m_by_sampling_seed": {
+              "17": 4.307835838533938,
+              "42": 4.209473859034478,
+              "123": 4.214203252084554
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 8.972074405550957,
+              "42": 8.636846333667636,
+              "123": 8.84170561492443
+            }
+          }
+        },
+        "open_loop_groups_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 3.9170270046933244,
+            "fde_m_mean3": 8.652668409325997
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.243837649884323,
+            "fde_m_mean3": 8.816875451381009
+          },
+          "city:sg-one-north/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.9827093524383564,
+            "fde_m_mean3": 2.8405796616685155
+          },
+          "city:sg-one-north/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.546783994455806,
+            "fde_m_mean3": 9.372050470097468
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 6.372722780182958,
+            "fde_m_mean3": 13.408161768900852
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.265237906928917,
+            "fde_m_mean3": 13.047189717246878
+          },
+          "city:us-ma-boston/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 6.58136988708786,
+            "fde_m_mean3": 14.108872222111506
+          },
+          "city:us-nv-las-vegas-strip": {
+            "count": 1100,
+            "ade_m_mean3": 3.7263902739796677,
+            "fde_m_mean3": 8.39364880611753
+          },
+          "city:us-nv-las-vegas-strip/endpoint:near_start": {
+            "count": 432,
+            "ade_m_mean3": 0.7864184149104044,
+            "fde_m_mean3": 2.068946217066022
+          },
+          "city:us-nv-las-vegas-strip/endpoint:other": {
+            "count": 668,
+            "ade_m_mean3": 5.627689440323862,
+            "fde_m_mean3": 12.483875630174794
+          },
+          "city:us-pa-pittsburgh-hazelwood": {
+            "count": 100,
+            "ade_m_mean3": 0.4490182011822859,
+            "fde_m_mean3": 1.6624832413593928
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.392818624364961,
+            "fde_m_mean3": 1.6488357522233654
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.2661378516091246,
+            "fde_m_mean3": 2.103752056757609
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291": {
+            "count": 200,
+            "ade_m_mean3": 2.8040984096502264,
+            "fde_m_mean3": 6.1805457527314624
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:near_start": {
+            "count": 86,
+            "ade_m_mean3": 0.3297933946226457,
+            "fde_m_mean3": 1.0490639577367047
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:other": {
+            "count": 114,
+            "ade_m_mean3": 4.670679385899104,
+            "fde_m_mean3": 10.051663598078385
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b": {
+            "count": 200,
+            "ade_m_mean3": 5.93625018765529,
+            "fde_m_mean3": 12.900928749566276
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:near_start": {
+            "count": 52,
+            "ade_m_mean3": 2.0160774932457852,
+            "fde_m_mean3": 4.1027558876726875
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:other": {
+            "count": 148,
+            "ade_m_mean3": 7.313608161366737,
+            "fde_m_mean3": 15.992178674015378
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1": {
+            "count": 200,
+            "ade_m_mean3": 2.5515862499053283,
+            "fde_m_mean3": 6.093578128530645
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:near_start": {
+            "count": 89,
+            "ade_m_mean3": 0.29704863656214564,
+            "fde_m_mean3": 0.9594729102115508
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:other": {
+            "count": 111,
+            "ade_m_mean3": 4.359278570513826,
+            "fde_m_mean3": 10.210112943218926
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f": {
+            "count": 200,
+            "ade_m_mean3": 3.425491984176139,
+            "fde_m_mean3": 8.078392834576468
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:near_start": {
+            "count": 79,
+            "ade_m_mean3": 0.39799876847473376,
+            "fde_m_mean3": 1.4395125123833301
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:other": {
+            "count": 121,
+            "ade_m_mean3": 5.402119786163007,
+            "fde_m_mean3": 12.412868416834797
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388": {
+            "count": 200,
+            "ade_m_mean3": 6.372722780182958,
+            "fde_m_mean3": 13.408161768900852
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 6.265237906928917,
+            "fde_m_mean3": 13.047189717246878
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 6.58136988708786,
+            "fde_m_mean3": 14.108872222111506
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e": {
+            "count": 200,
+            "ade_m_mean3": 4.387640535160899,
+            "fde_m_mean3": 9.446235731393097
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:near_start": {
+            "count": 69,
+            "ade_m_mean3": 1.059638561617925,
+            "fde_m_mean3": 2.4006491938362946
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:other": {
+            "count": 131,
+            "ade_m_mean3": 6.140557605194985,
+            "fde_m_mean3": 13.157269861861948
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c": {
+            "count": 200,
+            "ade_m_mean3": 4.243837649884323,
+            "fde_m_mean3": 8.816875451381009
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.9827093524383564,
+            "fde_m_mean3": 2.8405796616685155
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.546783994455806,
+            "fde_m_mean3": 9.372050470097468
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266": {
+            "count": 100,
+            "ade_m_mean3": 2.780158280680577,
+            "fde_m_mean3": 6.930774473696947
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:near_start": {
+            "count": 57,
+            "ade_m_mean3": 1.325266693680607,
+            "fde_m_mean3": 3.955483989234556
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:other": {
+            "count": 43,
+            "ade_m_mean3": 4.708735500657281,
+            "fde_m_mean3": 10.874764185658721
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5": {
+            "count": 100,
+            "ade_m_mean3": 0.4490182011822859,
+            "fde_m_mean3": 1.6624832413593928
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.392818624364961,
+            "fde_m_mean3": 1.6488357522233654
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.2661378516091246,
+            "fde_m_mean3": 2.103752056757609
+          }
+        }
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.125043,
+        "active_seconds_cumulative": 14420.6,
+        "validation_loss_seed42": 0.092396,
+        "open_loop_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 3.948428863217123,
+            "fde_m_mean3": 8.483123045093961,
+            "ade_m_by_sampling_seed": {
+              "17": 4.017306083627045,
+              "42": 3.8912470977706834,
+              "123": 3.93673340825364
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 8.609903072490123,
+              "42": 8.38722776470473,
+              "123": 8.452238298087032
+            }
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 5.686789168703435,
+            "fde_m_mean3": 12.055326409374524,
+            "ade_m_by_sampling_seed": {
+              "17": 6.036437678066167,
+              "42": 5.313283053311435,
+              "123": 5.710646774732705
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 12.729746608345797,
+              "42": 11.237104804339735,
+              "123": 12.19912781543804
+            }
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 6.296667076796293,
+            "fde_m_mean3": 13.405173738126953,
+            "ade_m_by_sampling_seed": {
+              "17": 6.5163113632798195,
+              "42": 5.919233068674803,
+              "123": 6.454456798434258
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 13.798323487788439,
+              "42": 12.589098891988396,
+              "123": 13.828098834604026
+            }
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.177020670125882,
+            "fde_m_mean3": 8.606892964852355,
+            "ade_m_by_sampling_seed": {
+              "17": 4.2512662119418385,
+              "42": 4.0681182663142685,
+              "123": 4.211677532121539
+            },
+            "fde_m_by_sampling_seed": {
+              "17": 8.795490721836686,
+              "42": 8.317406856566668,
+              "123": 8.707781316153705
+            }
+          }
+        },
+        "open_loop_groups_mean3": {
+          "all": {
+            "count": 1600,
+            "ade_m_mean3": 3.948428863217123,
+            "fde_m_mean3": 8.483123045093961
+          },
+          "city:sg-one-north": {
+            "count": 200,
+            "ade_m_mean3": 4.177020670125882,
+            "fde_m_mean3": 8.606892964852355
+          },
+          "city:sg-one-north/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.4740946549995273,
+            "fde_m_mean3": 1.227018353985805
+          },
+          "city:sg-one-north/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.521008332733248,
+            "fde_m_mean3": 9.292455087173288
+          },
+          "city:us-ma-boston": {
+            "count": 200,
+            "ade_m_mean3": 6.296667076796293,
+            "fde_m_mean3": 13.405173738126955
+          },
+          "city:us-ma-boston/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 5.686789168703435,
+            "fde_m_mean3": 12.055326409374524
+          },
+          "city:us-ma-boston/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 7.4805477219177225,
+            "fde_m_mean3": 16.025465611587553
+          },
+          "city:us-nv-las-vegas-strip": {
+            "count": 1100,
+            "ade_m_mean3": 3.8177747517146847,
+            "fde_m_mean3": 8.289493998508958
+          },
+          "city:us-nv-las-vegas-strip/endpoint:near_start": {
+            "count": 432,
+            "ade_m_mean3": 0.43278130345092514,
+            "fde_m_mean3": 0.7797227152587306
+          },
+          "city:us-nv-las-vegas-strip/endpoint:other": {
+            "count": 668,
+            "ade_m_mean3": 6.006872311070889,
+            "fde_m_mean3": 13.14611255294623
+          },
+          "city:us-pa-pittsburgh-hazelwood": {
+            "count": 100,
+            "ade_m_mean3": 0.23196404876808327,
+            "fde_m_mean3": 0.5214013319462537
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.16337414728509603,
+            "fde_m_mean3": 0.46163994148117565
+          },
+          "city:us-pa-pittsburgh-hazelwood/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.4497041967180038,
+            "fde_m_mean3": 2.453686290317112
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291": {
+            "count": 200,
+            "ade_m_mean3": 3.4013526648283,
+            "fde_m_mean3": 7.128334338866796
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:near_start": {
+            "count": 86,
+            "ade_m_mean3": 0.19787853840709657,
+            "fde_m_mean3": 0.267848793568826
+          },
+          "source:10c8d4097d28dd8bd625a2e689b110f6c3cdc39ac3363bfbf56fcea136858291/endpoint:other": {
+            "count": 114,
+            "ade_m_mean3": 5.8180085847600855,
+            "fde_m_mean3": 12.303788346723158
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b": {
+            "count": 200,
+            "ade_m_mean3": 6.242268044799566,
+            "fde_m_mean3": 13.619145719942948
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:near_start": {
+            "count": 52,
+            "ade_m_mean3": 1.2054335706126997,
+            "fde_m_mean3": 2.1119564992781634
+          },
+          "source:125570b448ef412833b5b4fe1e78012daf827476ecf945cbfc094d54a84bba0b/endpoint:other": {
+            "count": 148,
+            "ade_m_mean3": 8.011966643838194,
+            "fde_m_mean3": 17.66221220287922
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1": {
+            "count": 200,
+            "ade_m_mean3": 2.723416118261715,
+            "fde_m_mean3": 5.766389559370777
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:near_start": {
+            "count": 89,
+            "ade_m_mean3": 0.2729140165983961,
+            "fde_m_mean3": 0.3354331796591201
+          },
+          "source:180c6a98315444ac30b1d049e009f0a98777194eb3af65bba9f3c3b5545866b1/endpoint:other": {
+            "count": 111,
+            "ade_m_mean3": 4.688233118694466,
+            "fde_m_mean3": 10.120940170130572
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f": {
+            "count": 200,
+            "ade_m_mean3": 3.5495496162399647,
+            "fde_m_mean3": 7.82333011114349
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:near_start": {
+            "count": 79,
+            "ade_m_mean3": 0.23144216907804024,
+            "fde_m_mean3": 0.42744174923449124
+          },
+          "source:292c4cb4e72e1c1295b9dd0c52a9bd1a56826319f6a2d593664964e30cccc47f/endpoint:other": {
+            "count": 121,
+            "ade_m_mean3": 5.71591728835395,
+            "fde_m_mean3": 12.652050611893992
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388": {
+            "count": 200,
+            "ade_m_mean3": 6.296667076796293,
+            "fde_m_mean3": 13.405173738126955
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:near_start": {
+            "count": 132,
+            "ade_m_mean3": 5.686789168703435,
+            "fde_m_mean3": 12.055326409374524
+          },
+          "source:6acb0d583b58b592ebe99fc37ff4a213eeb164391e1ea3144999bdb68924f388/endpoint:other": {
+            "count": 68,
+            "ade_m_mean3": 7.4805477219177225,
+            "fde_m_mean3": 16.025465611587553
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e": {
+            "count": 200,
+            "ade_m_mean3": 3.936600887315969,
+            "fde_m_mean3": 8.544631824257472
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:near_start": {
+            "count": 69,
+            "ade_m_mean3": 0.5712408715328157,
+            "fde_m_mean3": 1.2185346244469932
+          },
+          "source:6ddbbdc835ed87bf3d32e87e2441be32e733450493c73f72871cba557420140e/endpoint:other": {
+            "count": 131,
+            "ade_m_mean3": 5.709195094102515,
+            "fde_m_mean3": 12.403415845531697
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c": {
+            "count": 200,
+            "ade_m_mean3": 4.177020670125882,
+            "fde_m_mean3": 8.606892964852355
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.4740946549995273,
+            "fde_m_mean3": 1.227018353985805
+          },
+          "source:9407295f9c0c3234a5d92b3d7f6e8cc10b1cdb73759754304d5918786382213c/endpoint:other": {
+            "count": 183,
+            "ade_m_mean3": 4.521008332733248,
+            "fde_m_mean3": 9.292455087173288
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266": {
+            "count": 100,
+            "ade_m_mean3": 2.289147605970502,
+            "fde_m_mean3": 5.420770876435564
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:near_start": {
+            "count": 57,
+            "ade_m_mean3": 0.4433776165919694,
+            "fde_m_mean3": 0.9874234827431408
+          },
+          "source:95f77e5b0f68743926c2120e85ef1fe27e2996e7f3b628c195fcc9a769b76266/endpoint:other": {
+            "count": 43,
+            "ade_m_mean3": 4.735865963983906,
+            "fde_m_mean3": 11.297533700632494
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5": {
+            "count": 100,
+            "ade_m_mean3": 0.23196404876808327,
+            "fde_m_mean3": 0.5214013319462537
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:near_start": {
+            "count": 97,
+            "ade_m_mean3": 0.16337414728509603,
+            "fde_m_mean3": 0.46163994148117565
+          },
+          "source:a673174b9755f7779a462719704cc06419db74fcbcd00587a05fd6a92d2ff4c5/endpoint:other": {
+            "count": 3,
+            "ade_m_mean3": 2.4497041967180038,
+            "fde_m_mean3": 2.453686290317112
+          }
+        }
+      }
+    ],
+    "checkpoints": {
+      "epoch1": {
+        "path": "checkpoints/preflight-fullscale-cosine-seed7-20261230/epochs/epoch-000001.pt",
+        "sha256": "220284fa9196a6d7cf6132a123cb78aa9fae3f6bf6865fedc4e4e58812148ffb"
+      },
+      "epoch6": {
+        "path": "checkpoints/preflight-fullscale-cosine-seed7-20261230/epochs/epoch-000006.pt",
+        "sha256": "e16770325121f264767a19ee72639d0d883d21c5f00fa4330a25682f2231b609"
+      }
+    },
+    "stdout": {
+      "path": "artifacts/readiness-20261230/fullscale-cosine-seed7-20261230.stdout",
+      "sha256": "978778d35832afc16b7ee8f41912ef06a8aef0e78ed7567aa61ccebde3692903"
+    },
+    "session_json_sha256": "b2fbbbc9f34362c8c403a5db880fc984583434e550e23f7875f18c562a0599d6",
+    "resource_observations": {
+      "during_run": "CPU threads limited to one, with nice 10 and ionice best-effort class 2 priority 7; observed GPU utilization was roughly 66\u201370% and GPU memory about 3.6 GiB.",
+      "post_run_snapshot": {
+        "cpu_logical_cores": 32,
+        "load_average_1_5_15": [
+          0.24,
+          0.4,
+          1.05
+        ],
+        "ram_total_gib": 62,
+        "ram_available_gib": 53,
+        "swap_total_gib": 2,
+        "swap_used_gib": 2,
+        "disk_free_gib": 28,
+        "gpu_utilization_percent": 0,
+        "gpu_memory_used_mib": 324,
+        "gpu_memory_total_mib": 24564,
+        "gpu_power_w": 20.37
+      },
+      "interpretation": "There is ample RAM and the tested run fit easily in GPU memory. Swap is fully allocated, so retain the one-thread/one-worker recipe and monitor interactive responsiveness. Scheduler priority is best effort and does not reserve resources."
+    }
+  },
+  "reserve_assessment": {
+    "protocol": "reports/readiness-final-reserve-protocol-20261230.json",
+    "protocol_sha256": "149132481d66329d9a23b7d79f9e60f83826f2dcf4585d519c15a537404ba71c",
+    "manifest": "data/reserved-final-20261222/test.json",
+    "manifest_sha256": "c9778098880eb2b503dae1cf54fa0900e3177a06025a28a8ccb12b8d3c003f63",
+    "scenes": 274,
+    "source_logs": 6,
+    "cities": [
+      "Boston",
+      "Singapore"
+    ],
+    "settings": {
+      "seeds": [
+        17,
+        42,
+        123
+      ],
+      "steps": 10,
+      "temperature": 0.5,
+      "batch_size": 8,
+      "near_start_m": 2.0,
+      "weights": "raw"
+    },
+    "epoch1": {
+      "checkpoint_sha256": "220284fa9196a6d7cf6132a123cb78aa9fae3f6bf6865fedc4e4e58812148ffb",
+      "report_sha256": "6ada7a716c18e30e76ad4751344d93055dc6c8791cb988c3f8ffa66ebe4feacf",
+      "metrics_mean3": {
+        "all": {
+          "count": 274,
+          "ade_m_mean3": 5.073852608202437,
+          "fde_m_mean3": 10.502203735738194,
+          "ade_m_by_sampling_seed": {
+            "17": 5.156952251374286,
+            "42": 5.137605972859982,
+            "123": 4.926999600373045
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 10.756727503381507,
+            "42": 10.601693931504757,
+            "123": 10.14818977232832
+          }
+        },
+        "city:sg-one-north": {
+          "count": 139,
+          "ade_m_mean3": 3.423174893077043,
+          "fde_m_mean3": 7.457496670796146,
+          "ade_m_by_sampling_seed": {
+            "17": 3.5286798196302045,
+            "42": 3.401992002086674,
+            "123": 3.338852857514251
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 7.805452122748327,
+            "42": 7.29490638036522,
+            "123": 7.272131509274888
+          }
+        },
+        "city:us-ma-boston": {
+          "count": 135,
+          "ade_m_mean3": 6.773439292664881,
+          "fde_m_mean3": 13.637124343345194,
+          "ade_m_by_sampling_seed": {
+            "17": 6.833469792207082,
+            "42": 6.924645542767313,
+            "123": 6.562202543020248
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 13.795448080477891,
+            "42": 14.006460373048428,
+            "123": 13.109464576509264
+          }
+        },
+        "city:sg-one-north/endpoint:near_start": {
+          "count": 32,
+          "ade_m_mean3": 1.4029719020860891,
+          "fde_m_mean3": 4.461171741597354,
+          "ade_m_by_sampling_seed": {
+            "17": 1.5236218785867095,
+            "42": 1.4189282548613846,
+            "123": 1.266365572810173
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 4.8204321805387735,
+            "42": 4.543420698493719,
+            "123": 4.019662345759571
+          }
+        },
+        "city:us-ma-boston/endpoint:near_start": {
+          "count": 31,
+          "ade_m_mean3": 1.4059782020186866,
+          "fde_m_mean3": 3.1790225140510064,
+          "ade_m_by_sampling_seed": {
+            "17": 1.5348154421775573,
+            "42": 1.3198709127403074,
+            "123": 1.363248251138195
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 3.511129275445015,
+            "42": 2.941676437854767,
+            "123": 3.084261828853238
+          }
+        }
+      },
+      "source_logs_mean3": [
+        {
+          "source_digest": "1a661165968be7befca9f3bd8b4bbd476840d4b945f3d64603c3fc61f5502d87",
+          "all": {
+            "count": 46,
+            "ade_m_mean3": 3.67399633038735,
+            "fde_m_mean3": 8.087317400220511
+          },
+          "near_start": {
+            "count": 17,
+            "ade_m_mean3": 1.5771019289306565,
+            "fde_m_mean3": 5.252140333839491
+          },
+          "other": {
+            "count": 29,
+            "ade_m_mean3": 4.903210289861963,
+            "fde_m_mean3": 9.749317749478353
+          }
+        },
+        {
+          "source_digest": "ac1838edf509c5f7cf7d58b195824f7ff9bb5b9004f43e95b49c0320a3561aad",
+          "all": {
+            "count": 46,
+            "ade_m_mean3": 3.8120297152495035,
+            "fde_m_mean3": 7.840671165697817
+          },
+          "near_start": {
+            "count": 1,
+            "ade_m_mean3": 1.9841764668623607,
+            "fde_m_mean3": 6.127982805172603
+          },
+          "other": {
+            "count": 45,
+            "ade_m_mean3": 3.852648676324774,
+            "fde_m_mean3": 7.878730907042821
+          }
+        },
+        {
+          "source_digest": "b4204b097409372fe74518d800804ab808cc4f4a306ddc913bd010f7a6eccd56",
+          "all": {
+            "count": 41,
+            "ade_m_mean3": 7.3345096981137745,
+            "fde_m_mean3": 14.53093123024072
+          },
+          "near_start": {
+            "count": 10,
+            "ade_m_mean3": 3.122125545144081,
+            "fde_m_mean3": 7.2552073707183204
+          },
+          "other": {
+            "count": 31,
+            "ade_m_mean3": 8.693343295845935,
+            "fde_m_mean3": 16.87793892686085
+          }
+        },
+        {
+          "source_digest": "c15e99a502a7c0e1fd59538767f130978948ac0ed68716b8653324d3307deedc",
+          "all": {
+            "count": 48,
+            "ade_m_mean3": 5.914447189929585,
+            "fde_m_mean3": 11.997150025227002
+          },
+          "near_start": {
+            "count": 13,
+            "ade_m_mean3": 0.4983523744039047,
+            "fde_m_mean3": 1.0987862684787848
+          },
+          "other": {
+            "count": 35,
+            "ade_m_mean3": 7.92613954998198,
+            "fde_m_mean3": 16.045113706304914
+          }
+        },
+        {
+          "source_digest": "cf08b12b5c642dbdd15bd2686dc8f093654fb1293a99736b5a59ed2080439fba",
+          "all": {
+            "count": 46,
+            "ade_m_mean3": 7.169694386314656,
+            "fde_m_mean3": 14.551747928279033
+          },
+          "near_start": {
+            "count": 8,
+            "ade_m_mean3": 0.7356859929859638,
+            "fde_m_mean3": 1.4641753422717254
+          },
+          "other": {
+            "count": 38,
+            "ade_m_mean3": 8.524222469120694,
+            "fde_m_mean3": 17.307026367438468
+          }
+        },
+        {
+          "source_digest": "d1d0c7e3e07ab12091130c45d16eec8cab23610f4ebd2b8d5a77385c0ea7de13",
+          "all": {
+            "count": 47,
+            "ade_m_mean3": 2.797108766774759,
+            "fde_m_mean3": 6.466054536349385
+          },
+          "near_start": {
+            "count": 14,
+            "ade_m_mean3": 1.1500136862908092,
+            "fde_m_mean3": 3.3816519464765276
+          },
+          "other": {
+            "count": 33,
+            "ade_m_mean3": 3.495876376677041,
+            "fde_m_mean3": 7.774588968416656
+          }
+        }
+      ],
+      "data_identity": "097805776498f9e272e98e7dc4aae0a0488ad74c37c3f02cb7617b60dda252a1"
+    },
+    "epoch6": {
+      "checkpoint_sha256": "e16770325121f264767a19ee72639d0d883d21c5f00fa4330a25682f2231b609",
+      "report_sha256": "d13bf56c6044c8c95e1a7daa07905b69f1ad0e021a502a2676cbee4c5fe5a831",
+      "metrics_mean3": {
+        "all": {
+          "count": 274,
+          "ade_m_mean3": 3.29419964890918,
+          "fde_m_mean3": 7.104918597542529,
+          "ade_m_by_sampling_seed": {
+            "17": 3.2726806800295836,
+            "42": 3.377741694395995,
+            "123": 3.232176572301962
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 7.056407455490889,
+            "42": 7.22507296328562,
+            "123": 7.033275373851079
+          }
+        },
+        "city:sg-one-north": {
+          "count": 139,
+          "ade_m_mean3": 2.7727934558400147,
+          "fde_m_mean3": 5.745138758663937,
+          "ade_m_by_sampling_seed": {
+            "17": 2.7670401254896637,
+            "42": 2.8253080887224176,
+            "123": 2.726032153307963
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 5.71033680053066,
+            "42": 5.8149395389415375,
+            "123": 5.710139936519613
+          }
+        },
+        "city:us-ma-boston": {
+          "count": 135,
+          "ade_m_mean3": 3.83105491436558,
+          "fde_m_mean3": 8.504988209424932,
+          "ade_m_by_sampling_seed": {
+            "17": 3.793303176926242,
+            "42": 3.9465437032006405,
+            "123": 3.753317862969858
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 8.442361685412902,
+            "42": 8.676988118721379,
+            "123": 8.395614824140514
+          }
+        },
+        "city:sg-one-north/endpoint:near_start": {
+          "count": 32,
+          "ade_m_mean3": 0.46945952872435254,
+          "fde_m_mean3": 0.9886455872717003,
+          "ade_m_by_sampling_seed": {
+            "17": 0.4795526082161814,
+            "42": 0.46606394345872104,
+            "123": 0.4627620344981551
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 1.0106516969390213,
+            "42": 0.983236670261249,
+            "123": 0.9720483946148306
+          }
+        },
+        "city:us-ma-boston/endpoint:near_start": {
+          "count": 31,
+          "ade_m_mean3": 0.3200912033357928,
+          "fde_m_mean3": 0.908639628640426,
+          "ade_m_by_sampling_seed": {
+            "17": 0.34641343859895585,
+            "42": 0.29011848160336096,
+            "123": 0.32374168980506157
+          },
+          "fde_m_by_sampling_seed": {
+            "17": 0.9711027453022618,
+            "42": 0.7990562187567833,
+            "123": 0.955759921862233
+          }
+        }
+      },
+      "source_logs_mean3": [
+        {
+          "source_digest": "1a661165968be7befca9f3bd8b4bbd476840d4b945f3d64603c3fc61f5502d87",
+          "all": {
+            "count": 46,
+            "ade_m_mean3": 2.8937532644232977,
+            "fde_m_mean3": 6.118568211307992
+          },
+          "near_start": {
+            "count": 17,
+            "ade_m_mean3": 0.2478273094576948,
+            "fde_m_mean3": 0.38872623779610094
+          },
+          "other": {
+            "count": 29,
+            "ade_m_mean3": 4.444813306989341,
+            "fde_m_mean3": 9.477441092332205
+          }
+        },
+        {
+          "source_digest": "ac1838edf509c5f7cf7d58b195824f7ff9bb5b9004f43e95b49c0320a3561aad",
+          "all": {
+            "count": 46,
+            "ade_m_mean3": 3.3161030590966125,
+            "fde_m_mean3": 6.787863520392473
+          },
+          "near_start": {
+            "count": 1,
+            "ade_m_mean3": 0.08222729464371999,
+            "fde_m_mean3": 0.28593312700589496
+          },
+          "other": {
+            "count": 45,
+            "ade_m_mean3": 3.387966964973343,
+            "fde_m_mean3": 6.93235086246773
+          }
+        },
+        {
+          "source_digest": "b4204b097409372fe74518d800804ab808cc4f4a306ddc913bd010f7a6eccd56",
+          "all": {
+            "count": 41,
+            "ade_m_mean3": 3.055318328726098,
+            "fde_m_mean3": 6.831173507845013
+          },
+          "near_start": {
+            "count": 10,
+            "ade_m_mean3": 0.47246746942400936,
+            "fde_m_mean3": 1.7118772891660532
+          },
+          "other": {
+            "count": 31,
+            "ade_m_mean3": 3.8884960252751584,
+            "fde_m_mean3": 8.482559384838227
+          }
+        },
+        {
+          "source_digest": "c15e99a502a7c0e1fd59538767f130978948ac0ed68716b8653324d3307deedc",
+          "all": {
+            "count": 48,
+            "ade_m_mean3": 3.194611807819456,
+            "fde_m_mean3": 7.424870860245492
+          },
+          "near_start": {
+            "count": 13,
+            "ade_m_mean3": 0.28381633357359815,
+            "fde_m_mean3": 0.5582837748986024
+          },
+          "other": {
+            "count": 35,
+            "ade_m_mean3": 4.275764412539346,
+            "fde_m_mean3": 9.975317491945766
+          }
+        },
+        {
+          "source_digest": "cf08b12b5c642dbdd15bd2686dc8f093654fb1293a99736b5a59ed2080439fba",
+          "all": {
+            "count": 46,
+            "ade_m_mean3": 5.186586851874988,
+            "fde_m_mean3": 11.123945503455142
+          },
+          "near_start": {
+            "count": 8,
+            "ade_m_mean3": 0.18856753408908844,
+            "fde_m_mean3": 0.4739208153138558
+          },
+          "other": {
+            "count": 38,
+            "ade_m_mean3": 6.238801445093071,
+            "fde_m_mean3": 13.366055964116464
+          }
+        },
+        {
+          "source_digest": "d1d0c7e3e07ab12091130c45d16eec8cab23610f4ebd2b8d5a77385c0ea7de13",
+          "all": {
+            "count": 47,
+            "ade_m_mean3": 2.1226574357414076,
+            "fde_m_mean3": 4.359115485022676
+          },
+          "near_start": {
+            "count": 14,
+            "ade_m_mean3": 0.7662438116967678,
+            "fde_m_mean3": 1.767312830225343
+          },
+          "other": {
+            "count": 33,
+            "ade_m_mean3": 2.6981056398815575,
+            "fde_m_mean3": 5.458668126451848
+          }
+        }
+      ],
+      "data_identity": "097805776498f9e272e98e7dc4aae0a0488ad74c37c3f02cb7617b60dda252a1"
+    },
+    "gate": "passed: all metrics finite; mean overall ADE decreased 5.074 to 3.294 m and FDE decreased 10.502 to 7.105 m. Both city aggregates and all six source-log aggregates improved; Boston and Singapore near-start aggregates improved.",
+    "warning": "The reserve is consumed. Do not use it for further tuning or selection."
+  },
+  "limits": [
+    "Open-loop ADE/FDE do not establish closed-loop planning quality.",
+    "A six-epoch schedule is not the paper 500-epoch schedule.",
+    "This bounded run supports the tested recipe and does not guarantee convergence if lengthened or changed.",
+    "The single Boston validation source had a temporary epoch-2/3 near-start regression before recovering; it remains a monitoring item."
+  ]
+}
