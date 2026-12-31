@@ -1,4 +1,4 @@
-"""Render fixed validation-scene trajectory triptychs from retained checkpoints.
+"""Render fixed validation-scene trajectory videos from retained checkpoints.
 
 The sidecar watches epoch checkpoints so the already-running trainer does not need
 to be restarted or have its checkpoint recipe identity changed. Scenario labels
