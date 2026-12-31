@@ -24,7 +24,6 @@ from diffusion_planner import DiffusionPlanner, PlannerConfig
 from diffusion_planner.data import NuPlanDataset, normalize_observations
 from diffusion_planner.sampling import sample_dpm_solver
 
-
 SCENARIOS = ("lane_following", "turn", "lateral_shift")
 COLORS = {
     "background": (37, 27, 20),
@@ -96,9 +95,7 @@ def select_scenarios(data_dir: Path, manifest: Path) -> list[dict]:
         for item in candidates[category]:
             item["normalized_score"] = item["score"] / maximum if maximum else 0.0
             prior = by_map[category].get(item["map_name"])
-            if prior is None or (item["score"], item["path"]) > (
-                prior["score"], prior["path"]
-            ):
+            if prior is None or (item["score"], item["path"]) > (prior["score"], prior["path"]):
                 by_map[category][item["map_name"]] = item
 
     combinations = []
@@ -111,8 +108,10 @@ def select_scenarios(data_dir: Path, manifest: Path) -> list[dict]:
     if combinations:
         selected = max(
             combinations,
-            key=lambda choices: (sum(item["normalized_score"] for item in choices),
-                                 tuple(item["path"] for item in choices)),
+            key=lambda choices: (
+                sum(item["normalized_score"] for item in choices),
+                tuple(item["path"] for item in choices),
+            ),
         )
     else:
         selected = tuple(
@@ -156,14 +155,18 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
     extent = np.maximum(high - low, 1.0)
     low -= np.maximum(extent * 0.16, 12.0)
     high += np.maximum(extent * 0.16, 12.0)
-    scale = min((plot[2] - plot[0]) / (high[0] - low[0]),
-                (plot[3] - plot[1]) / (high[1] - low[1]))
+    scale = min((plot[2] - plot[0]) / (high[0] - low[0]), (plot[3] - plot[1]) / (high[1] - low[1]))
     used = (high - low) * scale
-    offset = np.array([
-        plot[0] + ((plot[2] - plot[0]) - used[0]) / 2 - low[0] * scale,
-        plot[3] - ((plot[3] - plot[1]) - used[1]) / 2 + low[1] * scale,
-    ])
-    project = lambda points: np.rint(points * np.array([scale, -scale]) + offset).astype(int)
+    offset = np.array(
+        [
+            plot[0] + ((plot[2] - plot[0]) - used[0]) / 2 - low[0] * scale,
+            plot[3] - ((plot[3] - plot[1]) - used[1]) / 2 + low[1] * scale,
+        ]
+    )
+
+    def project(points):
+        return np.rint(points * np.array([scale, -scale]) + offset).astype(int)
+
     lane_lines = list(_masked_lines(record["lanes"]))
     route_lines = list(_masked_lines(record["route_lanes"]))
     target_pixels, prediction_pixels = project(target), project(prediction)
@@ -172,10 +175,31 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.stem + ".partial.mp4")
     command = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{width}x{height}",
-        "-framerate", "10", "-i", "-", "-an", "-c:v", "libx264", "-preset", "ultrafast",
-        "-crf", "24", "-pix_fmt", "yuv420p", str(temporary),
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        f"{width}x{height}",
+        "-framerate",
+        "10",
+        "-i",
+        "-",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "ultrafast",
+        "-crf",
+        "24",
+        "-pix_fmt",
+        "yuv420p",
+        str(temporary),
     ]
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     assert process.stdin is not None
@@ -183,10 +207,27 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
         for step in range(len(target)):
             frame = np.empty((height, width, 3), dtype=np.uint8)
             frame[:] = COLORS["background"]
-            cv2.putText(frame, f"Diffusion Planner | {record['title']}", (48, 46),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, COLORS["text"], 2, cv2.LINE_AA)
-            cv2.putText(frame, f"epoch {epoch:03d} | {record['map_name']} | {step / 10:.1f}s / 8.0s",
-                        (50, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.55, COLORS["muted"], 1, cv2.LINE_AA)
+            cv2.putText(
+                frame,
+                f"Diffusion Planner | {record['title']}",
+                (48, 46),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.9,
+                COLORS["text"],
+                2,
+                cv2.LINE_AA,
+            )
+            caption = f"epoch {epoch:03d} | {record['map_name']} | {step / 10:.1f}s / 8.0s"
+            cv2.putText(
+                frame,
+                caption,
+                (50, 82),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.55,
+                COLORS["muted"],
+                1,
+                cv2.LINE_AA,
+            )
             for x in np.linspace(low[0], high[0], 7)[1:-1]:
                 px = int(round(x * scale + offset[0]))
                 cv2.line(frame, (px, plot[1]), (px, plot[3]), COLORS["grid"], 1)
@@ -197,21 +238,45 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
                 _draw_line(cv2, frame, project(lane[:, :2]), COLORS["lane"], 1)
             for lane in route_lines:
                 _draw_line(cv2, frame, project(lane[:, :2]), COLORS["route"], 2)
-            cv2.polylines(frame, [target_pixels.reshape(-1, 1, 2)], False,
-                          COLORS["target"], 2, cv2.LINE_AA)
-            cv2.polylines(frame, [prediction_pixels.reshape(-1, 1, 2)], False,
-                          COLORS["prediction"], 2, cv2.LINE_AA)
+            cv2.polylines(
+                frame, [target_pixels.reshape(-1, 1, 2)], False, COLORS["target"], 2, cv2.LINE_AA
+            )
+            cv2.polylines(
+                frame,
+                [prediction_pixels.reshape(-1, 1, 2)],
+                False,
+                COLORS["prediction"],
+                2,
+                cv2.LINE_AA,
+            )
             cv2.circle(frame, origin, 6, COLORS["origin"], -1, cv2.LINE_AA)
             cv2.circle(frame, tuple(target_pixels[step]), 8, COLORS["target"], -1, cv2.LINE_AA)
-            cv2.circle(frame, tuple(prediction_pixels[step]), 8,
-                       COLORS["prediction"], -1, cv2.LINE_AA)
+            cv2.circle(
+                frame, tuple(prediction_pixels[step]), 8, COLORS["prediction"], -1, cv2.LINE_AA
+            )
             cv2.rectangle(frame, (48, 760), (752, 790), (29, 39, 52), -1)
             cv2.line(frame, (66, 775), (105, 775), COLORS["target"], 4, cv2.LINE_AA)
-            cv2.putText(frame, "Recorded future", (114, 781), cv2.FONT_HERSHEY_SIMPLEX,
-                        0.48, COLORS["muted"], 1, cv2.LINE_AA)
+            cv2.putText(
+                frame,
+                "Recorded future",
+                (114, 781),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.48,
+                COLORS["muted"],
+                1,
+                cv2.LINE_AA,
+            )
             cv2.line(frame, (290, 775), (329, 775), COLORS["prediction"], 4, cv2.LINE_AA)
-            cv2.putText(frame, f"Model plan (seed {seed})", (338, 781),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.48, COLORS["muted"], 1, cv2.LINE_AA)
+            cv2.putText(
+                frame,
+                f"Model plan (seed {seed})",
+                (338, 781),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.48,
+                COLORS["muted"],
+                1,
+                cv2.LINE_AA,
+            )
             process.stdin.write(frame[:, :, ::-1].tobytes())
         process.stdin.close()
         stderr = process.stderr.read() if process.stderr is not None else b""
@@ -227,9 +292,17 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
         raise
 
 
-def render_epoch(epoch_path: Path, dataset: NuPlanDataset, selected: list[dict],
-                 model: DiffusionPlanner, device: torch.device, seed: int,
-                 steps: int, temperature: float, output: Path):
+def render_epoch(
+    epoch_path: Path,
+    dataset: NuPlanDataset,
+    selected: list[dict],
+    model: DiffusionPlanner,
+    device: torch.device,
+    seed: int,
+    steps: int,
+    temperature: float,
+    output: Path,
+):
     state = torch.load(epoch_path, map_location="cpu", weights_only=False)
     model.load_state_dict(state["model"])
     model.to(device).eval()
@@ -239,10 +312,16 @@ def render_epoch(epoch_path: Path, dataset: NuPlanDataset, selected: list[dict],
     raw_routes = inputs["route_lanes"].numpy()
     inputs = normalize_observations({name: value.to(device) for name, value in inputs.items()})
     generator = torch.Generator(device="cpu").manual_seed(seed)
-    noise = torch.randn(
-        len(selected), model.config.participant_num, model.config.future_len + 1, 4,
-        generator=generator,
-    ) * temperature
+    noise = (
+        torch.randn(
+            len(selected),
+            model.config.participant_num,
+            model.config.future_len + 1,
+            4,
+            generator=generator,
+        )
+        * temperature
+    )
     with torch.inference_mode():
         encoded, result = model(inputs)
         sampled = sample_dpm_solver(
@@ -347,13 +426,21 @@ def main():
             epoch, checkpoint = pending[0]
             destination = args.output_dir / f"epoch-{epoch:06d}"
             rendered_epoch, videos = render_epoch(
-                checkpoint, dataset, selected, model, torch.device(args.device),
-                args.sampling_seed, args.steps, args.temperature, destination,
+                checkpoint,
+                dataset,
+                selected,
+                model,
+                torch.device(args.device),
+                args.sampling_seed,
+                args.steps,
+                args.temperature,
+                destination,
             )
             artifact_path = f"epoch-{rendered_epoch:06d}"
             for video in videos:
-                client.log_artifact(args.run_id, str(video),
-                                    artifact_path=f"trajectory_scenarios/{artifact_path}")
+                client.log_artifact(
+                    args.run_id, str(video), artifact_path=f"trajectory_scenarios/{artifact_path}"
+                )
             processed.add(epoch)
             atomic_json(processed_path, sorted(processed))
             print(f"rendered epoch {epoch}: {', '.join(str(path) for path in videos)}", flush=True)
