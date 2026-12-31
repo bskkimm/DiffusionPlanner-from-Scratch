@@ -107,6 +107,17 @@ python -m diffusion_planner.train --data-dir /path/to/generated-data \
 
 This runner hashes sample contents and the recipe to reject changed data or settings on resume. It runs the actual loss and optimizer on CPU by default. It is a practical baseline, not the official distributed training recipe: it implements EMA, epoch- or update-based warmup, experimental update-based cosine decay, optional `--cosine-end-epoch` schedule scaling from the prepared manifest, `--checkpoint-steps` mid-epoch recovery and `--retain-first-epochs` and `--retain-every-epochs` snapshots, `--augment` ego-state perturbation and `--val-manifest` diagnostic loss. The optional `--open-loop-manifest` reports fixed-seed overall, city, source and near-start ADE/FDE each epoch on a source-disjoint development split; these are prepared-data diagnostics, not nuPlan closed-loop scores. Official closed-loop validation remains unavailable. Augmentation expects 10 Hz raw futures with at least 21 steps. Bounded augmented real-data GPU pilots and forced-interruption recovery checks are described in the [readiness report](docs/shared-data-readiness.md), including their limits. Optional MLflow session logging has been checked against a local SQLite store with MLflow 3.14. Only load checkpoints you trust. The sampler in `sampling.py` includes an unguided DPM-Solver++ path checked against three fixed upstream CPU operator fixtures, plus a simpler deterministic alternative. The solver supports released-style collision guidance and experimental caller-provided energy guidance. The collision path matches a non-degenerate upstream CPU fixture; exact ties, checkpoint parity and real-data behavior remain unverified.
 
+For per-epoch trajectory videos, install the optional `visualization` extra and have FFmpeg available on `PATH`. Run `scripts/watch_trajectory_scenarios.py` beside training with the same validation manifest, model config, checkpoint directory, MLflow URI and run ID. It writes and logs three MP4s per epoch: lane following, turn and lateral shift. Each is an 8-second, 10 fps animation of the model plan and recorded future over a fixed validation scene and map; the sidecar runs inference on CPU. The practical split stores isolated scenario samples rather than consecutive 5 Hz frames, so these are trajectory animations, not continuous scene rollouts like the reference PlanTF and PLUTO viewers. For an exact consecutive-scene video, prepare a validation clip cache that retains per-frame inputs and timestamps.
+
+```bash
+python -m pip install '.[visualization,tracking-client]'
+PYTHONPATH=src python scripts/watch_trajectory_scenarios.py \
+  --data-dir data --validation-manifest data/practical-split-v3/validation.json \
+  --checkpoint-dir checkpoints/example --config configs/paper-model.json \
+  --output-dir artifacts/example/trajectory_videos \
+  --mlflow-uri sqlite:///mlflow.db --run-id <MLFLOW_RUN_ID> --device cpu
+```
+
 To compute diagnostic open-loop ego displacement on a separate NPZ split:
 
 ```bash
