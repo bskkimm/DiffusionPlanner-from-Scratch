@@ -383,12 +383,17 @@ def main():
     parser.add_argument("--steps", type=int, default=10)
     parser.add_argument("--temperature", type=float, default=0.5)
     parser.add_argument("--poll-seconds", type=float, default=20)
-    parser.add_argument("--idle-timeout-seconds", type=float, default=7200)
+    parser.add_argument(
+        "--idle-timeout-seconds",
+        type=float,
+        default=0,
+        help="exit after this long without a checkpoint; 0 watches until the MLflow run ends",
+    )
     parser.add_argument("--once", action="store_true", help="render one pending checkpoint")
     parser.add_argument("--start-epoch", type=int, default=1)
     args = parser.parse_args()
-    if args.steps < 2 or args.poll_seconds <= 0 or args.idle_timeout_seconds <= 0:
-        parser.error("steps, poll interval and idle timeout must be positive")
+    if args.steps < 2 or args.poll_seconds <= 0 or args.idle_timeout_seconds < 0:
+        parser.error("steps and poll interval must be positive; idle timeout cannot be negative")
 
     torch.set_num_threads(1)
     try:
@@ -471,7 +476,9 @@ def main():
         if run.info.status != "RUNNING":
             print(f"run status is {run.info.status}; no more pending checkpoints", flush=True)
             return
-        if time.monotonic() - last_checkpoint_seen > args.idle_timeout_seconds:
+        if args.idle_timeout_seconds and (
+            time.monotonic() - last_checkpoint_seen > args.idle_timeout_seconds
+        ):
             print("no new retained epoch checkpoint before idle timeout", flush=True)
             return
         if args.once:
