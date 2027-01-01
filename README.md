@@ -113,7 +113,7 @@ The live MLflow dashboard keeps four primary series: training loss, validation l
 python -m pip install '.[tracking-client]'
 PYTHONPATH=src python scripts/watch_training_dashboard.py \
   --mlflow-uri sqlite:///mlflow.db --run-id <MLFLOW_RUN_ID> \
-  --checkpoint-dir checkpoints/example
+  --checkpoint-dir checkpoints/example --open-loop-seed 17
 ```
 
 To compute diagnostic open-loop ego displacement on a separate NPZ split:

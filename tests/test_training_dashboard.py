@@ -61,8 +61,12 @@ def test_dashboard_settings_follow_training_recipe(tmp_path):
         encoding="utf-8",
     )
 
-    assert load_dashboard_settings(tmp_path, {}, None) == (42, 72, 10.0)
-    assert load_dashboard_settings(tmp_path, {}, 123) == (123, 72, 10.0)
+    assert load_dashboard_settings(tmp_path, {}) == (42, 72, 10.0)
+    assert load_dashboard_settings(tmp_path, {"dashboard.open_loop_seed": "17"}) == (
+        17,
+        72,
+        10.0,
+    )
 
 
 def test_primary_open_loop_metrics_accept_integer_seed():

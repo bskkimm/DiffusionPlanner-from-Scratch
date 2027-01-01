@@ -86,7 +86,7 @@ def estimate_live_progress(
 
 
 def load_dashboard_settings(
-    checkpoint_dir: Path, source_tags: dict[str, str], open_loop_seed: int | None
+    checkpoint_dir: Path, source_tags: dict[str, str]
 ) -> tuple[int, int, float]:
     """Read the monitored seed and prediction horizon from the training recipe."""
     session_files = sorted(
@@ -99,9 +99,7 @@ def load_dashboard_settings(
     monitor = recipe.get("open_loop_monitor", {})
     model = recipe.get("model", {})
     seeds = monitor.get("seeds", [])
-    seed = open_loop_seed
-    if seed is None:
-        seed = int(source_tags.get("dashboard.open_loop_seed", seeds[0] if seeds else 17))
+    seed = int(source_tags.get("dashboard.open_loop_seed", seeds[0] if seeds else 17))
     steps = int(source_tags.get("dashboard.future_steps", model.get("future_len", 80)))
     sample_rate_hz = float(source_tags.get("dashboard.sample_rate_hz", 10.0))
     if steps < 1 or sample_rate_hz <= 0:
@@ -130,17 +128,13 @@ def get_or_create_dashboard_run(client, source_run):
     return created
 
 
-def refresh_dashboard(
-    client, source_run_id: str, checkpoint_dir: Path, open_loop_seed: int | None
-) -> tuple[str, str]:
+def refresh_dashboard(client, source_run_id: str, checkpoint_dir: Path) -> tuple[str, str]:
     """Refresh a separate run containing only loss, validation loss, ADE, and FDE."""
     source = client.get_run(source_run_id)
     dashboard = get_or_create_dashboard_run(client, source)
     metrics = source.data.metrics
     tags = source.data.tags
-    open_loop_seed, future_steps, sample_rate_hz = load_dashboard_settings(
-        checkpoint_dir, tags, open_loop_seed
-    )
+    open_loop_seed, future_steps, sample_rate_hz = load_dashboard_settings(checkpoint_dir, tags)
     completed_metric = latest_metric(client, source_run_id, "completed_epochs")
     completed = int(metrics.get("completed_epochs", tags.get("dashboard.completed_epochs", 0)))
     total = int(metrics.get("total_epochs", tags.get("dashboard.total_epochs", 150)))
@@ -259,9 +253,6 @@ def main() -> None:
     parser.add_argument("--mlflow-uri", required=True)
     parser.add_argument("--run-id", required=True, help="source training run ID")
     parser.add_argument("--checkpoint-dir", type=Path, required=True)
-    parser.add_argument(
-        "--open-loop-seed", type=int, help="override the first seed in the training recipe"
-    )
     parser.add_argument("--refresh-seconds", type=float, default=60)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
@@ -272,9 +263,7 @@ def main() -> None:
 
     client = MlflowClient(tracking_uri=args.mlflow_uri)
     while True:
-        dashboard_run_id, description = refresh_dashboard(
-            client, args.run_id, args.checkpoint_dir, args.open_loop_seed
-        )
+        dashboard_run_id, description = refresh_dashboard(client, args.run_id, args.checkpoint_dir)
         print(f"Dashboard run: {dashboard_run_id}\n{description}", flush=True)
         if args.once or client.get_run(args.run_id).info.status != "RUNNING":
             return
