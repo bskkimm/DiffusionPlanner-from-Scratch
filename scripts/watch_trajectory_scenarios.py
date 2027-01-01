@@ -36,6 +36,7 @@ COLORS = {
     "muted": (198, 181, 166),
     "grid": (70, 55, 43),
 }
+SAMPLE_RATE_HZ = 10
 
 
 def _wrapped_angle(delta: float) -> float:
@@ -187,7 +188,7 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
         "-video_size",
         f"{width}x{height}",
         "-framerate",
-        "10",
+        str(SAMPLE_RATE_HZ),
         "-i",
         "-",
         "-an",
@@ -217,7 +218,11 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
                 2,
                 cv2.LINE_AA,
             )
-            caption = f"epoch {epoch:03d} | {record['map_name']} | {step / 10:.1f}s / 8.0s"
+            horizon_seconds = len(target) / SAMPLE_RATE_HZ
+            caption = (
+                f"epoch {epoch:03d} | {record['map_name']} | "
+                f"{(step + 1) / SAMPLE_RATE_HZ:.1f}s / {horizon_seconds:.1f}s"
+            )
             cv2.putText(
                 frame,
                 caption,
@@ -411,9 +416,12 @@ def main():
 
     client = MlflowClient(tracking_uri=args.mlflow_uri)
     source_run = client.get_run(args.run_id)
-    artifact_run_id = (
-        args.artifact_run_id or source_run.data.tags.get("dashboard.clean_run_id") or args.run_id
-    )
+    artifact_run_id = args.artifact_run_id or source_run.data.tags.get("dashboard.clean_run_id")
+    if artifact_run_id is None:
+        parser.error(
+            "source run has no metrics companion; start watch_training_dashboard.py first "
+            "or pass --artifact-run-id explicitly"
+        )
     client.get_run(artifact_run_id)
     model = DiffusionPlanner(config)
     processed_path = args.output_dir / "processed_epochs.json"
