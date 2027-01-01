@@ -1,8 +1,10 @@
-"""Render fixed validation-scene trajectory videos from retained checkpoints.
+"""Render rolling closed-loop trajectory forecasts from retained checkpoints.
 
 The sidecar watches epoch checkpoints so the already-running trainer does not need
 to be restarted or have its checkpoint recipe identity changed. Scenario labels
 are geometry-based selections from the validation manifest, not nuPlan annotations.
+Each 100 ms update advances from the model's preceding prediction; the video is not
+a ground-truth-corrected replay of observed nuPlan states.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ import torch
 from torch.utils.data import default_collate
 
 from diffusion_planner import DiffusionPlanner, PlannerConfig
+from diffusion_planner.augmentation import to_ego_frame
 from diffusion_planner.data import NuPlanDataset, normalize_observations
 from diffusion_planner.sampling import sample_dpm_solver
 
@@ -137,8 +140,132 @@ def _draw_line(cv2, frame, points, color, width):
     cv2.polylines(frame, [pixels], False, color, width, lineType=cv2.LINE_AA)
 
 
+def advance_closed_loop_inputs(inputs: dict[str, torch.Tensor], decoded: torch.Tensor, dt: float):
+    """Advance observations by one model-predicted step and reframe them at the new ego pose."""
+    if dt <= 0 or decoded.ndim != 4 or decoded.shape[2] < 1 or decoded.shape[-1] != 4:
+        raise ValueError("decoded trajectories and time step are incompatible")
+    updated = {name: value.clone() for name, value in inputs.items()}
+    ego = updated["ego_current_state"]
+    next_ego = decoded[:, 0, 0]
+    previous_yaw = torch.atan2(ego[:, 3], ego[:, 2])
+    next_yaw = torch.atan2(next_ego[:, 3], next_ego[:, 2])
+    delta_yaw = torch.atan2(torch.sin(next_yaw - previous_yaw), torch.cos(next_yaw - previous_yaw))
+    velocity = (next_ego[:, :2] - ego[:, :2]) / dt
+    acceleration = (velocity - ego[:, 4:6]) / dt
+    speed = velocity.norm(dim=-1).clamp_min(1e-3)
+    yaw_rate = delta_yaw / dt
+
+    ego[:, :2] = next_ego[:, :2]
+    ego[:, 2] = next_yaw.cos()
+    ego[:, 3] = next_yaw.sin()
+    ego[:, 4:6] = velocity
+    ego[:, 6:8] = acceleration
+    ego[:, 8] = torch.atan(3.089 * yaw_rate / speed)
+    ego[:, 9] = yaw_rate
+
+    agents = updated["neighbor_agents_past"]
+    old_latest = agents[:, :, -1].clone()
+    agents[:, :, :-1] = agents[:, :, 1:].clone()
+    agents[:, :, -1] = old_latest
+    predicted_neighbors = min(decoded.shape[1] - 1, agents.shape[1])
+    for index in range(predicted_neighbors):
+        previous = old_latest[:, index]
+        current = decoded[:, index + 1, 0]
+        valid = previous[:, :4].ne(0).any(dim=-1)
+        next_agent = torch.zeros_like(previous)
+        next_agent[:, :2] = current[:, :2]
+        agent_yaw = torch.atan2(current[:, 3], current[:, 2])
+        next_agent[:, 2] = agent_yaw.cos()
+        next_agent[:, 3] = agent_yaw.sin()
+        next_agent[:, 4:6] = (current[:, :2] - previous[:, :2]) / dt
+        next_agent[:, 6:] = previous[:, 6:]
+        next_agent[~valid] = 0
+        agents[:, index, -1] = next_agent
+
+    dummy_ego = ego.new_zeros((ego.shape[0], 1, 3))
+    dummy_neighbors = ego.new_zeros((ego.shape[0], predicted_neighbors, 1, 3))
+    reframed, _, _ = to_ego_frame(updated, dummy_ego, dummy_neighbors)
+    return reframed
+
+
+@torch.inference_mode()
+def closed_loop_forecasts(
+    model: DiffusionPlanner,
+    inputs: dict[str, torch.Tensor],
+    device: torch.device,
+    seed: int,
+    steps: int,
+    temperature: float,
+):
+    """Run a new full-horizon forecast at each 100 ms model-generated state.
+
+    The resulting 81 forecasts start at t=0, 0.1, ..., 8.0 seconds. Each next
+    observation comes from the first point of the previous forecast, so this is an
+    explicit closed-loop diagnostic without ground-truth corrections.
+    """
+    batch = inputs["ego_current_state"].shape[0]
+    horizon = model.config.future_len
+    generator = torch.Generator(device="cpu").manual_seed(seed)
+    current_inputs = {name: value.to(device).clone() for name, value in inputs.items()}
+    world_position = torch.zeros(batch, 2, device=device)
+    world_yaw = torch.zeros(batch, device=device)
+    history = [world_position.cpu().numpy().copy()]
+    forecasts = []
+
+    for timestamp in range(horizon + 1):
+        normalized = normalize_observations(current_inputs)
+        encoded, result = model(normalized)
+        current = result["current_states"]
+        noise = torch.randn(
+            batch,
+            model.config.participant_num,
+            horizon + 1,
+            4,
+            generator=generator,
+        ).to(device) * temperature
+        sampled = sample_dpm_solver(
+            model, encoded, normalized, current, noise, steps=steps
+        )
+        decoded = model.normalizer.inverse(sampled[:, :, 1:])
+
+        cosine = world_yaw.cos()
+        sine = world_yaw.sin()
+        local_xy = decoded[:, 0, :, :2]
+        forecast_world = torch.stack(
+            (
+                world_position[:, None, 0]
+                + cosine[:, None] * local_xy[..., 0]
+                - sine[:, None] * local_xy[..., 1],
+                world_position[:, None, 1]
+                + sine[:, None] * local_xy[..., 0]
+                + cosine[:, None] * local_xy[..., 1],
+            ),
+            dim=-1,
+        )
+        forecasts.append(forecast_world.cpu().numpy())
+        if timestamp == horizon:
+            break
+
+        next_ego = decoded[:, 0, 0]
+        next_local = next_ego[:, :2]
+        world_position = world_position + torch.stack(
+            (
+                cosine * next_local[:, 0] - sine * next_local[:, 1],
+                sine * next_local[:, 0] + cosine * next_local[:, 1],
+            ),
+            dim=-1,
+        )
+        world_yaw = world_yaw + torch.atan2(next_ego[:, 3], next_ego[:, 2])
+        history.append(world_position.cpu().numpy().copy())
+        current_inputs = advance_closed_loop_inputs(
+            current_inputs, decoded, 1 / SAMPLE_RATE_HZ
+        )
+
+    return np.stack(history, axis=1), np.stack(forecasts, axis=1)
+
+
 def render_video(record: dict, output: Path, epoch: int, seed: int):
-    """Animate one fixed 8-second DP scene and write an MP4 via FFmpeg."""
+    """Animate successive eight-second forecasts from a model-driven rollout."""
     try:
         import cv2
     except ImportError as exc:
@@ -148,9 +275,9 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
 
     width = height = 800
     plot = (48, 118, 752, 742)
-    target = np.asarray(record["target"], dtype=np.float64)
-    prediction = np.asarray(record["prediction"], dtype=np.float64)
-    trajectory_points = np.concatenate((target, prediction), axis=0)
+    rollout = np.asarray(record["rollout"], dtype=np.float64)
+    forecasts = np.asarray(record["forecasts"], dtype=np.float64)
+    trajectory_points = np.concatenate((rollout, forecasts.reshape(-1, 2)), axis=0)
     low = trajectory_points.min(axis=0)
     high = trajectory_points.max(axis=0)
     extent = np.maximum(high - low, 1.0)
@@ -170,7 +297,6 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
 
     lane_lines = list(_masked_lines(record["lanes"]))
     route_lines = list(_masked_lines(record["route_lanes"]))
-    target_pixels, prediction_pixels = project(target), project(prediction)
     origin = tuple(project(np.array([[0.0, 0.0]]))[0])
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -205,12 +331,12 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     assert process.stdin is not None
     try:
-        for step in range(len(target)):
+        for step in range(len(forecasts)):
             frame = np.empty((height, width, 3), dtype=np.uint8)
             frame[:] = COLORS["background"]
             cv2.putText(
                 frame,
-                f"Diffusion Planner | {record['title']}",
+                f"Diffusion Planner | {record['title']} | rolling forecasts",
                 (48, 46),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.9,
@@ -218,10 +344,10 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
                 2,
                 cv2.LINE_AA,
             )
-            horizon_seconds = len(target) / SAMPLE_RATE_HZ
+            horizon_seconds = len(forecasts[step]) / SAMPLE_RATE_HZ
             caption = (
-                f"epoch {epoch:03d} | {record['map_name']} | "
-                f"{(step + 1) / SAMPLE_RATE_HZ:.1f}s / {horizon_seconds:.1f}s"
+                f"epoch {epoch:03d} | closed-loop t={step / SAMPLE_RATE_HZ:.1f}s | "
+                f"{horizon_seconds:.1f}s forecast | update {step + 1}/{len(forecasts)}"
             )
             cv2.putText(
                 frame,
@@ -243,27 +369,21 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
                 _draw_line(cv2, frame, project(lane[:, :2]), COLORS["lane"], 1)
             for lane in route_lines:
                 _draw_line(cv2, frame, project(lane[:, :2]), COLORS["route"], 2)
-            cv2.polylines(
-                frame, [target_pixels.reshape(-1, 1, 2)], False, COLORS["target"], 2, cv2.LINE_AA
-            )
-            cv2.polylines(
-                frame,
-                [prediction_pixels.reshape(-1, 1, 2)],
-                False,
-                COLORS["prediction"],
-                2,
-                cv2.LINE_AA,
-            )
-            cv2.circle(frame, origin, 6, COLORS["origin"], -1, cv2.LINE_AA)
-            cv2.circle(frame, tuple(target_pixels[step]), 8, COLORS["target"], -1, cv2.LINE_AA)
-            cv2.circle(
-                frame, tuple(prediction_pixels[step]), 8, COLORS["prediction"], -1, cv2.LINE_AA
-            )
+            for prior in range(max(0, step - 7), step):
+                path = np.concatenate((rollout[prior : prior + 1], forecasts[prior]), axis=0)
+                _draw_line(cv2, frame, project(path), COLORS["muted"], 1)
+            current_position = rollout[step]
+            current_forecast = np.concatenate((current_position[None], forecasts[step]), axis=0)
+            _draw_line(cv2, frame, project(rollout[: step + 1]), COLORS["target"], 3)
+            _draw_line(cv2, frame, project(current_forecast), COLORS["prediction"], 3)
+            current_pixel = tuple(project(current_position[None])[0])
+            cv2.circle(frame, origin, 4, COLORS["origin"], -1, cv2.LINE_AA)
+            cv2.circle(frame, current_pixel, 8, COLORS["target"], -1, cv2.LINE_AA)
             cv2.rectangle(frame, (48, 760), (752, 790), (29, 39, 52), -1)
             cv2.line(frame, (66, 775), (105, 775), COLORS["target"], 4, cv2.LINE_AA)
             cv2.putText(
                 frame,
-                "Recorded future",
+                "Model rollout",
                 (114, 781),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.48,
@@ -274,7 +394,7 @@ def render_video(record: dict, output: Path, epoch: int, seed: int):
             cv2.line(frame, (290, 775), (329, 775), COLORS["prediction"], 4, cv2.LINE_AA)
             cv2.putText(
                 frame,
-                f"Model plan (seed {seed})",
+                f"Current re-prediction (seed {seed})",
                 (338, 781),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.48,
@@ -312,31 +432,12 @@ def render_epoch(
     model.load_state_dict(state["model"])
     model.to(device).eval()
     samples = [dataset[dataset.files.index(item["path"])] for item in selected]
-    inputs, ego, _, _ = default_collate(samples)
+    inputs, _, _, _ = default_collate(samples)
     raw_lanes = inputs["lanes"].numpy()
     raw_routes = inputs["route_lanes"].numpy()
-    inputs = normalize_observations({name: value.to(device) for name, value in inputs.items()})
-    generator = torch.Generator(device="cpu").manual_seed(seed)
-    noise = (
-        torch.randn(
-            len(selected),
-            model.config.participant_num,
-            model.config.future_len + 1,
-            4,
-            generator=generator,
-        )
-        * temperature
-    )
-    with torch.inference_mode():
-        encoded, result = model(inputs)
-        sampled = sample_dpm_solver(
-            model, encoded, inputs, result["current_states"], noise.to(device), steps=steps
-        )
-        predicted = model.normalizer.inverse(sampled[:, :, 1:])[:, 0, :, :2].cpu().numpy()
-    targets = ego[:, :, :2].numpy()
+    rollout, forecasts = closed_loop_forecasts(model, inputs, device, seed, steps, temperature)
     records = []
     for index, selection in enumerate(selected):
-        distances = np.linalg.norm(predicted[index] - targets[index], axis=-1)
         records.append(
             {
                 "category": selection["category"],
@@ -346,10 +447,8 @@ def render_epoch(
                 "token": selection["token"],
                 "lanes": raw_lanes[index],
                 "route_lanes": raw_routes[index],
-                "target": targets[index],
-                "prediction": predicted[index],
-                "ade_m": float(distances.mean()),
-                "fde_m": float(distances[-1]),
+                "rollout": rollout[index],
+                "forecasts": forecasts[index],
             }
         )
     videos = []
