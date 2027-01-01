@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import time
@@ -38,6 +39,76 @@ def format_duration(seconds: float) -> str:
     return f"{hours:.1f} h"
 
 
+def estimate_live_progress(
+    metrics,
+    source_tags,
+    dashboard_tags,
+    completed: int,
+    trainer_pid: int | None,
+    completed_metric,
+    now: float | None = None,
+) -> tuple[float, float]:
+    """Advance elapsed and remaining time between epoch updates without new metrics."""
+    active_seconds = float(
+        metrics.get(
+            "active_seconds",
+            source_tags.get(
+                "dashboard.active_seconds", dashboard_tags.get("dashboard.active_seconds", 0.0)
+            ),
+        )
+    )
+    remaining_seconds = float(
+        metrics.get(
+            "remaining_seconds",
+            source_tags.get(
+                "dashboard.remaining_seconds",
+                dashboard_tags.get("dashboard.remaining_seconds", 0.0),
+            ),
+        )
+    )
+    if trainer_pid is None:
+        return active_seconds, remaining_seconds
+
+    dashboard_completed = int(dashboard_tags.get("dashboard.completed_epochs", -1))
+    if completed > dashboard_completed and completed_metric and completed_metric.step == completed:
+        anchor = completed_metric.timestamp / 1000
+    else:
+        updated_at = dashboard_tags.get("dashboard.updated_at")
+        anchor = (
+            datetime.fromisoformat(updated_at).timestamp() if updated_at else (now or time.time())
+        )
+        active_seconds = float(dashboard_tags.get("dashboard.active_seconds", active_seconds))
+        remaining_seconds = float(
+            dashboard_tags.get("dashboard.remaining_seconds", remaining_seconds)
+        )
+    age = max(0.0, (now or time.time()) - anchor)
+    return active_seconds + age, max(0.0, remaining_seconds - age)
+
+
+def load_dashboard_settings(
+    checkpoint_dir: Path, source_tags: dict[str, str], open_loop_seed: int | None
+) -> tuple[int, int, float]:
+    """Read the monitored seed and prediction horizon from the training recipe."""
+    session_files = sorted(
+        checkpoint_dir.glob("session-*.json"), key=lambda path: path.stat().st_mtime
+    )
+    recipe = {}
+    if session_files:
+        session = json.loads(session_files[-1].read_text(encoding="utf-8"))
+        recipe = session.get("recipe", {})
+    monitor = recipe.get("open_loop_monitor", {})
+    model = recipe.get("model", {})
+    seeds = monitor.get("seeds", [])
+    seed = open_loop_seed
+    if seed is None:
+        seed = int(source_tags.get("dashboard.open_loop_seed", seeds[0] if seeds else 17))
+    steps = int(source_tags.get("dashboard.future_steps", model.get("future_len", 80)))
+    sample_rate_hz = float(source_tags.get("dashboard.sample_rate_hz", 10.0))
+    if steps < 1 or sample_rate_hz <= 0:
+        raise ValueError("dashboard prediction steps and sample rate must be positive")
+    return seed, steps, sample_rate_hz
+
+
 def get_or_create_dashboard_run(client, source_run):
     """Return the clean companion run, creating it once for the source run."""
     dashboard_run_id = source_run.data.tags.get("dashboard.clean_run_id")
@@ -60,29 +131,28 @@ def get_or_create_dashboard_run(client, source_run):
 
 
 def refresh_dashboard(
-    client, source_run_id: str, checkpoint_dir: Path, open_loop_seed: int
+    client, source_run_id: str, checkpoint_dir: Path, open_loop_seed: int | None
 ) -> tuple[str, str]:
     """Refresh a separate run containing only loss, validation loss, ADE, and FDE."""
     source = client.get_run(source_run_id)
     dashboard = get_or_create_dashboard_run(client, source)
     metrics = source.data.metrics
     tags = source.data.tags
+    open_loop_seed, future_steps, sample_rate_hz = load_dashboard_settings(
+        checkpoint_dir, tags, open_loop_seed
+    )
     completed_metric = latest_metric(client, source_run_id, "completed_epochs")
     completed = int(metrics.get("completed_epochs", tags.get("dashboard.completed_epochs", 0)))
     total = int(metrics.get("total_epochs", tags.get("dashboard.total_epochs", 150)))
     trainer_pid = find_trainer_pid(checkpoint_dir) if source.info.status == "RUNNING" else None
-    metric_age = (
-        max(0.0, (time.time() * 1000 - completed_metric.timestamp) / 1000)
-        if completed_metric
-        else 0.0
+    active_seconds, remaining_seconds = estimate_live_progress(
+        metrics,
+        tags,
+        dashboard.data.tags,
+        completed,
+        trainer_pid,
+        completed_metric,
     )
-    active_seconds = float(metrics.get("active_seconds", tags.get("dashboard.active_seconds", 0.0)))
-    remaining_seconds = float(
-        metrics.get("remaining_seconds", tags.get("dashboard.remaining_seconds", 0.0))
-    )
-    if trainer_pid is not None and completed_metric:
-        active_seconds += metric_age
-        remaining_seconds = max(0.0, remaining_seconds - metric_age)
 
     sources = {
         "training_loss": "loss",
@@ -144,8 +214,9 @@ def refresh_dashboard(
             f"{params.get('optimizer', 'AdamW')} lr "
             f"{params.get('learning_rate', params.get('lr', '0.0001'))}.",
             f"Completed: {completed}/{total} epochs ({100 * completed / total:.1f}%); {activity}.",
-            f"Primary metrics: {loss_text}; {validation_text}; {ade_text}; {fde_text} "
-            f"(8-second horizon: all 80 future points at 10 Hz; fixed seed {open_loop_seed}).",
+            f"Primary metrics: {loss_text}; {validation_text}; {ade_text}; {fde_text}. "
+            f"ADE averages all {future_steps} target points; FDE uses the final point "
+            f"({future_steps / sample_rate_hz:g}-second horizon; seed {open_loop_seed}).",
             f"Elapsed active time: {format_duration(active_seconds)}; "
             f"last epoch {epoch_seconds / 60:.1f} min; "
             f"estimated time remaining {format_duration(remaining_seconds)} (provisional).",
@@ -160,6 +231,8 @@ def refresh_dashboard(
         "dashboard.completed_epochs": str(completed),
         "dashboard.current_epoch": str(completed + 1 if trainer_pid else completed),
         "dashboard.open_loop_seed": str(open_loop_seed),
+        "dashboard.future_steps": str(future_steps),
+        "dashboard.sample_rate_hz": str(sample_rate_hz),
         "dashboard.trainer_detected": str(trainer_pid is not None).lower(),
         "dashboard.trainer_pid": str(trainer_pid or "none"),
         "dashboard.total_epochs": str(total),
@@ -186,7 +259,9 @@ def main() -> None:
     parser.add_argument("--mlflow-uri", required=True)
     parser.add_argument("--run-id", required=True, help="source training run ID")
     parser.add_argument("--checkpoint-dir", type=Path, required=True)
-    parser.add_argument("--open-loop-seed", type=int, default=17)
+    parser.add_argument(
+        "--open-loop-seed", type=int, help="override the first seed in the training recipe"
+    )
     parser.add_argument("--refresh-seconds", type=float, default=60)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()

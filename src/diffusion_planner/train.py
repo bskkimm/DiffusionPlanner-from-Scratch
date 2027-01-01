@@ -66,6 +66,11 @@ def should_retain_epoch(epoch, *, first_epochs, every_epochs):
     )
 
 
+def select_primary_open_loop_metrics(open_loop, seed):
+    """Select overall ADE/FDE for the first configured seed."""
+    return open_loop[str(seed)]["all"]
+
+
 def configure_compilation(model, *, enabled):
     """Compile in place, retaining native checkpoint keys."""
     if enabled:
@@ -730,7 +735,7 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
             if validation is not None:
                 primary_metrics["validation_loss"] = validation["loss"]
             if open_loop is not None and args.open_loop_seeds:
-                primary = open_loop[args.open_loop_seeds[0]]["all"]
+                primary = select_primary_open_loop_metrics(open_loop, args.open_loop_seeds[0])
                 primary_metrics["open_loop_seed_" + str(args.open_loop_seeds[0]) + "_all_ade_m"] = (
                     primary["ade_m"]
                 )
@@ -762,6 +767,9 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                     "dashboard.active_seconds": str(elapsed),
                     "dashboard.remaining_seconds": str(progress["remaining_seconds"]),
                     "dashboard.epoch_seconds": str(time.monotonic() - epoch_started),
+                    "dashboard.open_loop_seed": str(args.open_loop_seeds[0]),
+                    "dashboard.future_steps": str(config.future_len),
+                    "dashboard.sample_rate_hz": "10",
                 },
             )
             if validation is not None:
