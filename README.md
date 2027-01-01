@@ -116,7 +116,7 @@ PYTHONPATH=src python scripts/watch_training_dashboard.py \
   --checkpoint-dir checkpoints/example
 ```
 
-For trajectory artifacts, start the metrics watcher first, then install OpenCV and FFmpeg and run the separate CPU sidecar. It renders three MP4s per retained epoch (lane following, turn, and lateral shift) and uploads them under `trajectory_scenarios/epoch-NNNNNN` in the metrics companion run. The frame count follows `future_len`; the default paper config renders 80 points over 8 seconds at 10 Hz. The sidecar uses fixed scenes from the validation manifest and does not update the run description.
+For trajectory artifacts, start the metrics watcher first, then install OpenCV and FFmpeg and run the separate CPU sidecar. It renders three MP4s per retained epoch (lane following, turn, and lateral shift) and uploads them under `trajectory_scenarios/epoch-NNNNNN` in the metrics companion run. Each video re-runs the planner every 100 ms at the current model-generated ego state, showing a fresh 8-second forecast each time from t=0 through t=8 seconds. The first point of each forecast advances the next input, so this is an explicitly closed-loop model diagnostic with no ground-truth corrections after t=0; it is not a real observed-scene replay. Scenario examples are selected geometrically from the validation manifest, not from nuPlan scenario labels. The CPU sidecar does not update the run description.
 
 ```bash
 python -m pip install '.[tracking-client,visualization]'
