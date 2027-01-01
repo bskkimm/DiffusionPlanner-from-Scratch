@@ -66,6 +66,11 @@ def should_retain_epoch(epoch, *, first_epochs, every_epochs):
     )
 
 
+def select_primary_open_loop_metrics(open_loop, seed):
+    """Select overall ADE/FDE for the first configured seed."""
+    return open_loop[str(seed)]["all"]
+
+
 def configure_compilation(model, *, enabled):
     """Compile in place, retaining native checkpoint keys."""
     if enabled:
@@ -113,7 +118,7 @@ def main(argv=None):
         type=int,
         nargs="+",
         default=[17, 42, 123],
-        help="fixed sampling seeds for open-loop monitoring (default: 17 42 123)",
+        help=("fixed diagnostic seeds; only the first seed's overall ADE/FDE are logged"),
     )
     parser.add_argument("--open-loop-steps", type=int, default=10)
     parser.add_argument("--open-loop-temperature", type=float, default=0.5)
@@ -726,36 +731,19 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                 elapsed_seconds=estimate_elapsed,
                 now=datetime.now(timezone.utc),
             )
+            primary_metrics = {"loss": training["loss"]}
+            if validation is not None:
+                primary_metrics["validation_loss"] = validation["loss"]
+            if open_loop is not None and args.open_loop_seeds:
+                primary = select_primary_open_loop_metrics(open_loop, args.open_loop_seeds[0])
+                primary_metrics["open_loop_seed_" + str(args.open_loop_seeds[0]) + "_all_ade_m"] = (
+                    primary["ade_m"]
+                )
+                primary_metrics["open_loop_seed_" + str(args.open_loop_seeds[0]) + "_all_fde_m"] = (
+                    primary["fde_m"]
+                )
             tracker.log(
-                {
-                    **training,
-                    **(
-                        {f"validation_{name}": value for name, value in validation.items()}
-                        if validation
-                        else {}
-                    ),
-                    **(
-                        {
-                            (
-                                f"open_loop_seed_{seed}_"
-                                f"{group.replace(':', '_').replace('/', '_')}_{metric}"
-                            ): value
-                            for seed, groups in open_loop.items()
-                            for group, values in groups.items()
-                            for metric, value in values.items()
-                        }
-                        if open_loop
-                        else {}
-                    ),
-                    "learning_rate": optimizer.param_groups[0]["lr"],
-                    "active_seconds": elapsed,
-                    "session_wall_seconds": wall_elapsed,
-                    "remaining_seconds": progress["remaining_seconds"],
-                    "epoch_seconds": time.monotonic() - epoch_started,
-                    "completed_epochs": progress["completed_epochs"],
-                    "total_epochs": progress["total_epochs"],
-                    "fraction_complete": progress["fraction_complete"],
-                },
+                primary_metrics,
                 step=epoch + 1,
                 tags={
                     "finish_utc": progress["finish"].isoformat(),
@@ -774,6 +762,14 @@ def _run_locked(args, config, identity, output, checkpoint, parser, recipe):
                         if args.log_trajectory
                         else {}
                     ),
+                    "dashboard.completed_epochs": str(progress["completed_epochs"]),
+                    "dashboard.total_epochs": str(progress["total_epochs"]),
+                    "dashboard.active_seconds": str(elapsed),
+                    "dashboard.remaining_seconds": str(progress["remaining_seconds"]),
+                    "dashboard.epoch_seconds": str(time.monotonic() - epoch_started),
+                    "dashboard.open_loop_seed": str(args.open_loop_seeds[0]),
+                    "dashboard.future_steps": str(config.future_len),
+                    "dashboard.sample_rate_hz": "10",
                 },
             )
             if validation is not None:
