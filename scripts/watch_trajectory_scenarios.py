@@ -216,16 +216,17 @@ def closed_loop_forecasts(
         normalized = normalize_observations(current_inputs)
         encoded, result = model(normalized)
         current = result["current_states"]
-        noise = torch.randn(
-            batch,
-            model.config.participant_num,
-            horizon + 1,
-            4,
-            generator=generator,
-        ).to(device) * temperature
-        sampled = sample_dpm_solver(
-            model, encoded, normalized, current, noise, steps=steps
+        noise = (
+            torch.randn(
+                batch,
+                model.config.participant_num,
+                horizon + 1,
+                4,
+                generator=generator,
+            ).to(device)
+            * temperature
         )
+        sampled = sample_dpm_solver(model, encoded, normalized, current, noise, steps=steps)
         decoded = model.normalizer.inverse(sampled[:, :, 1:])
 
         cosine = world_yaw.cos()
@@ -257,9 +258,7 @@ def closed_loop_forecasts(
         )
         world_yaw = world_yaw + torch.atan2(next_ego[:, 3], next_ego[:, 2])
         history.append(world_position.cpu().numpy().copy())
-        current_inputs = advance_closed_loop_inputs(
-            current_inputs, decoded, 1 / SAMPLE_RATE_HZ
-        )
+        current_inputs = advance_closed_loop_inputs(current_inputs, decoded, 1 / SAMPLE_RATE_HZ)
 
     return np.stack(history, axis=1), np.stack(forecasts, axis=1)
 
