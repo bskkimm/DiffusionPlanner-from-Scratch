@@ -118,6 +118,14 @@ PYTHONPATH=src python scripts/watch_training_dashboard.py \
 
 For trajectory artifacts, start the metrics watcher first, then install OpenCV and FFmpeg and run the separate CPU sidecar. It renders three MP4s per retained epoch (lane following, turn, and lateral shift) and uploads them under `trajectory_scenarios/epoch-NNNNNN` in the metrics companion run. Each video re-runs the planner every 100 ms at the current model-generated ego state, showing a fresh 8-second forecast each time from t=0 through t=8 seconds. The first point of each forecast advances the next input, so this is an explicitly closed-loop model diagnostic with no ground-truth corrections after t=0; it is not a real observed-scene replay. Scenario examples are selected geometrically from the validation manifest, not from nuPlan scenario labels. The CPU sidecar does not update the run description.
 
+### Trained-model inference preview
+
+This preview comes from the epoch 109 checkpoint of the active 150-epoch training run. It shows the planner re-predicting a complete 8-second trajectory every 100 ms while the model-driven ego state advances. The path is a diagnostic closed-loop rollout; after its initial state, it is not corrected with recorded future observations and is not an official nuPlan closed-loop evaluation.
+
+![Rolling Diffusion Planner inference from the trained epoch 109 checkpoint: the ego advances and a fresh 8-second forecast is generated at each 100 ms update.](docs/assets/trained-rolling-inference-epoch-109.gif)
+
+The GIF is a compact 5 fps README preview. Full 10 fps MP4s, including lane-following and lateral-shift examples, are logged in MLflow under `trajectory_scenarios/epoch-000109/` in the metrics companion run. The legend distinguishes the model-generated rollout, the current forecast regenerated at each timestamp, and recent forecasts.
+
 ```bash
 python -m pip install '.[tracking-client,visualization]'
 PYTHONPATH=src python scripts/watch_trajectory_scenarios.py \
